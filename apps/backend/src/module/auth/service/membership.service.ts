@@ -3,6 +3,7 @@ import type { AuthMembership } from "@repo/contracts/types/auth.types";
 import { prisma } from "../config/database.js";
 import {
   SHOP_ROLE_PERMISSIONS,
+  STAFF_GRANTABLE_PERMISSIONS,
   buildPermissions,
   isRoleKey,
   isValidPermission,
@@ -54,6 +55,30 @@ export const resolveEffectivePermissions = (
     return { ...stored, ...buildPermissions("SUPER_ADMIN") };
   }
   return stored;
+};
+
+/**
+ * Checks the permissions a shop admin wants to give a staff member and returns them as a permission map.
+ * Every one must be on the grantable-to-staff list AND held by the admin, otherwise nothing is granted (400).
+ */
+export const resolveGrantedPermissions = (
+  requested: readonly string[],
+  adminPermissions: PermissionMap,
+): Record<string, true> => {
+  const unique = [...new Set(requested)];
+  const denied = unique.filter(
+    (permission) =>
+      !(STAFF_GRANTABLE_PERMISSIONS as readonly string[]).includes(permission) ||
+      !hasPermission(adminPermissions, permission),
+  );
+  if (denied.length > 0) {
+    throw new AppError(
+      "PERMISSION_NOT_GRANTABLE",
+      `You cannot give staff these permissions: ${denied.join(", ")}.`,
+      400,
+    );
+  }
+  return Object.fromEntries(unique.map((permission) => [permission, true as const]));
 };
 
 /**
@@ -115,6 +140,7 @@ export const getMembershipForUser = async (
   try {
     const membership = await prisma.membership.findUnique({
       where: { userId },
+      include:{shop:true}
     });
 
     if (!membership) return null;
@@ -123,6 +149,7 @@ export const getMembershipForUser = async (
       id: membership.id,
       role: membership.role,
       shopId: membership.shopId,
+      shopName: membership.shop?.name ?? null,
       title: membership.title,
       permissions: resolveEffectivePermissions(
         membership.role,

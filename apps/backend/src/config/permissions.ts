@@ -5,18 +5,38 @@ export const SHOP_PERMISSIONS = {
   DELETE: "shop:delete",
 } as const;
 
+// The shop admin's own shop only. The shop always comes from the session (membership.shopId), never from the request.
+export const SHOP_OWN_PERMISSIONS = {
+  READ: "shop:read-own",
+  UPDATE: "shop:update-own",
+} as const;
+
+// Managing the staff of the caller's own shop.
+export const STAFF_PERMISSIONS = {
+  CREATE: "staff:create",
+  READ: "staff:read",
+  UPDATE: "staff:update", // also covers blocking and unblocking a staff member
+  DELETE: "staff:delete",
+} as const;
+
 export const MEDIA_PERMISSIONS = {
   UPLOAD: "media:upload",
   READ: "media:read",
   DELETE: "media:delete",
+  // Direct browser-to-ImageKit uploads skip this server's file checks, so this is kept apart from UPLOAD.
+  DIRECT_UPLOAD: "media:direct-upload",
 } as const;
 
 export type Permission =
   | (typeof SHOP_PERMISSIONS)[keyof typeof SHOP_PERMISSIONS]
+  | (typeof SHOP_OWN_PERMISSIONS)[keyof typeof SHOP_OWN_PERMISSIONS]
+  | (typeof STAFF_PERMISSIONS)[keyof typeof STAFF_PERMISSIONS]
   | (typeof MEDIA_PERMISSIONS)[keyof typeof MEDIA_PERMISSIONS];
 
 export const ALL_PERMISSIONS: readonly Permission[] = [
   ...Object.values(SHOP_PERMISSIONS),
+  ...Object.values(SHOP_OWN_PERMISSIONS),
+  ...Object.values(STAFF_PERMISSIONS),
   ...Object.values(MEDIA_PERMISSIONS),
 ];
 
@@ -31,12 +51,26 @@ export const SHOP_ROLE_PERMISSIONS = {
     MEDIA_PERMISSIONS.UPLOAD,
     MEDIA_PERMISSIONS.READ,
     MEDIA_PERMISSIONS.DELETE,
+    MEDIA_PERMISSIONS.DIRECT_UPLOAD,
   ],
 
-  ADMIN: [],
+  // A shop admin: their own shop, their own staff, and logo upload through the checked endpoint only.
+  ADMIN: [
+    SHOP_OWN_PERMISSIONS.READ,
+    SHOP_OWN_PERMISSIONS.UPDATE,
+    STAFF_PERMISSIONS.CREATE,
+    STAFF_PERMISSIONS.READ,
+    STAFF_PERMISSIONS.UPDATE,
+    STAFF_PERMISSIONS.DELETE,
+    MEDIA_PERMISSIONS.UPLOAD,
+  ],
 
   STAFF: [],
 } as const;
+
+// The only permissions a shop admin may give to staff (and only ones the admin holds themselves).
+// Empty until the pharmacy features add permissions that staff can be given.
+export const STAFF_GRANTABLE_PERMISSIONS: readonly Permission[] = [];
 
 export type RoleKey = keyof typeof SHOP_ROLE_PERMISSIONS;
 

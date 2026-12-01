@@ -72,7 +72,17 @@ export type Membership = Prisma.MembershipModel
  */
 export type Shop = Prisma.ShopModel
 /**
+ * Model ShopStatusLog
+ * 
+ */
+export type ShopStatusLog = Prisma.ShopStatusLogModel
+/**
  * Model TwoFactor
  * 
  */
 export type TwoFactor = Prisma.TwoFactorModel
+/**
+ * Model StaffStatusLog
+ * 
+ */
+export type StaffStatusLog = Prisma.StaffStatusLogModel

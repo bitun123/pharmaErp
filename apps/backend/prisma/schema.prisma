@@ -37,6 +37,8 @@ model User {
   address       String?
   membership    Membership?
   shop          Shop?
+  shopStatusActions ShopStatusLog[]
+  staffStatusActions StaffStatusLog[]
 
   // Sign-in needs an emailed code while this is true (Better Auth two-factor plugin).
   twoFactorEnabled Boolean? @default(false)
@@ -102,11 +104,18 @@ model Membership {
   title       String?
   permissions Json         @default("{}")
 
+  // false = blocked staff member: cannot sign in and existing sessions stop working.
+  isActive  Boolean   @default(true)
+  // Set when a staff member is removed (soft remove). The user and membership rows stay for history.
+  deletedAt DateTime?
+
   // Shop this member belongs to. Null for platform-level users (SUPER_ADMIN).
   shopId String?
   shop   Shop?   @relation(fields: [shopId], references: [id], onDelete: SetNull)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  statusLogs StaffStatusLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -139,6 +148,30 @@ model Shop {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
+
+  statusLogs ShopStatusLog[]
+}
+
+enum ShopStatusAction {
+  DEACTIVATED
+  ACTIVATED
+  DELETED
+}
+
+// History of every block / unblock / delete of a shop, with the reason and who did it.
+// Shops are only soft-deleted, so Restrict keeps this history safe from a hard delete.
+model ShopStatusLog {
+  id            String           @id @default(cuid())
+  shopId        String
+  shop          Shop             @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  action        ShopStatusAction
+  reason        String? // Required for DEACTIVATED and DELETED, optional for ACTIVATED (enforced in code)
+  performedById String?
+  performedBy   User?            @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+
+  @@index([shopId, createdAt])
+  @@map("shop_status_log")
 }
 
 // Required by the Better Auth two-factor plugin. Codes are emailed, so only its
@@ -156,4 +189,26 @@ model TwoFactor {
   @@index([secret])
   @@index([userId])
   @@map("twoFactor")
+}
+
+enum StaffStatusAction {
+  BLOCKED
+  UNBLOCKED
+  REMOVED
+}
+
+// History of every block / unblock / removal of a staff member, with the reason and who did it.
+// Staff are only soft-removed, so Restrict keeps this history safe from a hard delete.
+model StaffStatusLog {
+  id            String            @id @default(cuid())
+  membershipId  String
+  membership    Membership        @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  action        StaffStatusAction
+  reason        String? // Required for BLOCKED and REMOVED, optional for UNBLOCKED (enforced in code)
+  performedById String?
+  performedBy   User?             @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now())
+
+  @@index([membershipId, createdAt])
+  @@map("staff_status_log")
 }

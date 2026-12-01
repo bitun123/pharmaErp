@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { prisma } from "../auth/config/database.js";
 import { hashPassword } from "better-auth/crypto";
 import { AppError } from "../../error/app-error.js";
@@ -10,13 +9,22 @@ import {
   safeDeleteFile,
 } from "../../services/imagekit.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import type { ShopStatusAction } from "../../generated/prisma/enums.js";
 import type {
   CreateShopInput,
   UpdateShopInput,
   ListShopsQuery,
   SetAdminPasswordInput,
+  DeleteShopInput,
+  SetShopStatusInput,
 } from "@repo/contracts";
 import { logger } from "../../config/logger.js";
+import { isUniqueViolation } from "../../utils/prisma-errors.js";
+import {
+  buildPasswordSetupUrl,
+  createPasswordSetupToken,
+  passwordSetupIdentifier,
+} from "../auth/service/password-setup.service.js";
 
 /** Converts a shop name into a clean, URL-safe slug. */
 export const slugify = (text: string): string => {
@@ -27,14 +35,6 @@ export const slugify = (text: string): string => {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-};
-
-const isUniqueViolation = (error: unknown, field?: string): boolean => {
-  const e = error as { code?: string; meta?: { target?: unknown } } | null;
-  if (e?.code !== "P2002") return false;
-  if (!field) return true;
-  const target = e.meta?.target;
-  return Array.isArray(target) ? target.includes(field) : String(target ?? "").includes(field);
 };
 
 const SORTABLE_FIELDS = new Set(["createdAt", "updatedAt", "name", "slug", "shopCode", "isActive"]);
@@ -85,6 +85,20 @@ const revokeShopSessions = async (
   }
 };
 
+/** Records who blocked / unblocked / deleted a shop and why. Runs inside the caller's transaction. */
+const recordShopStatusLog = (
+  tx: Prisma.TransactionClient,
+  entry: { shopId: string; action: ShopStatusAction; reason?: string; performedById: string },
+) =>
+  tx.shopStatusLog.create({
+    data: {
+      shopId: entry.shopId,
+      action: entry.action,
+      reason: entry.reason ?? null,
+      performedById: entry.performedById,
+    },
+  });
+
 /**
  * Finds an available unique slug by appending incremental numeric suffixes if collisions occur.
  * Soft-deleted shops are included because the DB unique index still covers them.
@@ -129,36 +143,21 @@ export const createShopService = async (input: CreateShopInput) => {
     const normalizedEmail = input.adminEmail.trim().toLowerCase();
     const adminName = input.adminName.trim();
     const shopName = input.name.trim();
-    const publicWebUrl = (process.env.PUBLIC_WEB_URL || "http://localhost:3000").replace(/\/+$/, "");
     const rawPassword = input.adminPassword?.trim() || undefined;
 
     // ---- Pre-checks (read-only, fail fast with friendly messages) ----
+    // A shop's admin is always a brand-new account, created together with the shop. An email that already
+    // has any account (super admin, another shop's admin or staff, a self-registered user) is refused.
     const existingUser = await prisma.user.findUnique({
       where: { email: normalizedEmail },
-      select: {
-        id: true,
-        name: true,
-        membership: { select: { role: true } },
-        shop: { select: { name: true } },
-        accounts: { where: { providerId: "credential" }, select: { id: true } },
-      },
+      select: { id: true },
     });
-
     if (existingUser) {
-      if (existingUser.membership?.role === "SUPER_ADMIN") {
-        throw new AppError(
-          "ADMIN_IS_SUPER_ADMIN",
-          "This email belongs to a Super Administrator and cannot be assigned as a shop admin.",
-          409
-        );
-      }
-      if (existingUser.shop) {
-        throw new AppError(
-          "ADMIN_ALREADY_ASSIGNED",
-          `User '${existingUser.name}' (${normalizedEmail}) is already the administrator of '${existingUser.shop.name}'. Each shop must have a distinct admin.`,
-          409
-        );
-      }
+      throw new AppError(
+        "EMAIL_ALREADY_EXISTS",
+        "An account with this email already exists. A shop's admin must be a new account.",
+        409
+      );
     }
 
     let finalSlug: string;
@@ -183,25 +182,21 @@ export const createShopService = async (input: CreateShopInput) => {
     // Validate the logo before anything is written. The URL is taken from ImageKit, not the client.
     const logoInfo = input.logoFileId ? await resolveLogo(input.logoFileId) : null;
 
-    // A credential already on file is never overwritten from here.
-    const hasCredential = (existingUser?.accounts.length ?? 0) > 0;
-    const needsSetupToken = !rawPassword && !hasCredential;
-    const hashedPassword = rawPassword && !hasCredential ? await hashPassword(rawPassword) : null;
-    const setupToken = needsSetupToken ? crypto.randomBytes(32).toString("hex") : null;
-    const setupIdentifier = `set-admin-password:${normalizedEmail}`;
+    const needsSetupToken = !rawPassword;
+    const hashedPassword = rawPassword ? await hashPassword(rawPassword) : null;
 
     // ---- Single atomic write ----
-    const shop = await prisma.$transaction(async (tx) => {
-      const adminUser = existingUser
-        ? await tx.user.update({
-          where: { id: existingUser.id },
-          data: { emailVerified: true, twoFactorEnabled: true },
-          select: { id: true },
-        })
-        : await tx.user.create({
-          data: { name: adminName, email: normalizedEmail, emailVerified: true, twoFactorEnabled: true },
-          select: { id: true },
-        });
+    const { shop, setupToken } = await prisma.$transaction(async (tx) => {
+      const adminUser = await tx.user.create({
+        data: {
+          name: adminName,
+          email: normalizedEmail,
+          emailVerified: true,
+          twoFactorEnabled: true,
+          phoneNumber: input.adminPhone,
+        },
+        select: { id: true },
+      });
 
       if (hashedPassword) {
         await tx.account.create({
@@ -214,16 +209,7 @@ export const createShopService = async (input: CreateShopInput) => {
         });
       }
 
-      if (setupToken) {
-        await tx.verification.deleteMany({ where: { identifier: setupIdentifier } });
-        await tx.verification.create({
-          data: {
-            identifier: setupIdentifier,
-            value: setupToken,
-            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 48),
-          },
-        });
-      }
+      const setupToken = needsSetupToken ? await createPasswordSetupToken(tx, normalizedEmail) : null;
 
       const created = await tx.shop.create({
         data: {
@@ -239,21 +225,19 @@ export const createShopService = async (input: CreateShopInput) => {
       });
 
       await createMembershipForUser(adminUser.id, "ADMIN", created.id, tx);
-      return created;
+      return { shop: created, setupToken };
     });
 
     // The logo is now attached to a shop, so the cleanup script must not touch it.
     if (logoInfo) void markFileAttached(logoInfo.logoFileId, logoInfo.tags);
 
-    const setupUrl = setupToken
-      ? `${publicWebUrl}/set-password?token=${setupToken}&email=${encodeURIComponent(normalizedEmail)}`
-      : undefined;
+    const setupUrl = setupToken ? buildPasswordSetupUrl(setupToken, normalizedEmail) : undefined;
 
     // Email failures must never fail (or crash) a shop that is already created.
     void Promise.resolve(
       sendShopAdminWelcomeEmail({
         email: normalizedEmail,
-        name: existingUser?.name ?? adminName,
+        name: adminName,
         shopName: shop.name,
         password: hashedPassword ? rawPassword : undefined,
         setupUrl,
@@ -264,7 +248,7 @@ export const createShopService = async (input: CreateShopInput) => {
       ...shop,
       adminCredentials: {
         email: normalizedEmail,
-        hasDirectLogin: Boolean(hashedPassword) || hasCredential,
+        hasDirectLogin: Boolean(hashedPassword),
         setupUrl: setupUrl || null,
       },
     };
@@ -300,7 +284,7 @@ export const setAdminPasswordService = async (input: SetAdminPasswordInput) => {
     // 1. Verify token
     const verification = await prisma.verification.findFirst({
       where: {
-        identifier: `set-admin-password:${normalizedEmail}`,
+        identifier: passwordSetupIdentifier(normalizedEmail),
         value: token,
         expiresAt: { gt: new Date() },
       },
@@ -354,7 +338,7 @@ export const setAdminPasswordService = async (input: SetAdminPasswordInput) => {
 
       // 4. Invalidate used verification token (all tokens for this email)
       await tx.verification.deleteMany({
-        where: { identifier: `set-admin-password:${normalizedEmail}` },
+        where: { identifier: passwordSetupIdentifier(normalizedEmail) },
       });
     });
 
@@ -491,7 +475,8 @@ export const getShopByIdService = async (idOrSlug: string) => {
  */
 export const updateShopService = async (
   shopId: string,
-  input: UpdateShopInput
+  // Any subset of the fields may be sent; a missing field means "unchanged".
+  input: Partial<UpdateShopInput>
 ) => {
   try {
     if (!shopId || !shopId.trim()) {
@@ -508,6 +493,15 @@ export const updateShopService = async (
         "SHOP_NOT_FOUND",
         `Shop with ID '${shopId}' does not exist.`,
         404
+      );
+    }
+
+    // A blocked shop is read-only. It must be unblocked (PATCH /:id/status) before it is edited.
+    if (!existingShop.isActive) {
+      throw new AppError(
+        "SHOP_BLOCKED",
+        "This shop is blocked. Unblock it before editing.",
+        409
       );
     }
 
@@ -536,50 +530,7 @@ export const updateShopService = async (
       finalSlug = requestedSlug;
     }
 
-    // 3. Validate adminId if being updated
-    const currentAdminId = existingShop.adminId;
-    let finalAdminId = currentAdminId;
-    if (input.adminId && input.adminId !== currentAdminId) {
-      const newAdmin = await prisma.user.findUnique({
-        where: { id: input.adminId },
-        select: { id: true, name: true, membership: { select: { role: true } } },
-      });
-
-      if (!newAdmin) {
-        throw new AppError(
-          "ADMIN_NOT_FOUND",
-          `User with ID '${input.adminId}' does not exist.`,
-          404
-        );
-      }
-
-      if (newAdmin.membership?.role === "SUPER_ADMIN") {
-        throw new AppError(
-          "ADMIN_IS_SUPER_ADMIN",
-          "A Super Administrator cannot be assigned as a shop admin.",
-          409
-        );
-      }
-
-      const adminConflict = await prisma.shop.findFirst({
-        where: {
-          adminId: input.adminId,
-          id: { not: existingShop.id },
-        },
-        select: { id: true },
-      });
-
-      if (adminConflict) {
-        throw new AppError(
-          "ADMIN_ALREADY_ASSIGNED",
-          `User '${newAdmin.name}' is already assigned as admin to another shop.`,
-          409
-        );
-      }
-      finalAdminId = input.adminId;
-    }
-
-    // 3b. Logo: undefined = unchanged, null = remove, string = new ImageKit file id
+    // 3. Logo: undefined = unchanged, null = remove, string = new ImageKit file id
     let logoData: { logo?: string | null; logoFileId?: string | null } = {};
     let newLogoInfo: Awaited<ReturnType<typeof resolveLogo>> | null = null;
     let logoToDelete: string | null = null;
@@ -592,10 +543,17 @@ export const updateShopService = async (
       logoToDelete = existingShop.logoFileId;
     }
 
-    // 4. Perform update (shop + admin hand-over in one transaction)
-    const adminChanged = finalAdminId !== currentAdminId;
-    const isBeingBlocked = existingShop.isActive && input.isActive === false;
+    // 4. Perform update. The shop's admin never changes: only the admin's phone can be edited here.
     const updatedShop = await prisma.$transaction(async (tx) => {
+      // Written first so the admin returned below already carries the new phone.
+      if (input.adminPhone !== undefined && existingShop.adminId) {
+        await tx.user.update({
+          where: { id: existingShop.adminId },
+          data: { phoneNumber: input.adminPhone },
+          select: { id: true },
+        });
+      }
+
       const updated = await tx.shop.update({
         where: { id: existingShop.id },
         data: {
@@ -604,27 +562,10 @@ export const updateShopService = async (
           ...logoData,
           // undefined = unchanged, null = cleared
           address: input.address !== undefined ? input.address : existingShop.address,
-          adminId: finalAdminId,
-          isActive: input.isActive !== undefined ? input.isActive : existingShop.isActive,
         },
         include: { admin: { select: adminSelect } },
       });
 
-      // Move the shop link and ADMIN role from the old admin to the new one
-      if (adminChanged && finalAdminId) {
-        if (currentAdminId) {
-          await tx.membership.updateMany({
-            where: { userId: currentAdminId, shopId: updated.id },
-            data: { shopId: null },
-          });
-        }
-        await createMembershipForUser(finalAdminId, "ADMIN", updated.id, tx);
-      }
-
-      // Blocking a shop signs everyone in it out right away.
-      if (isBeingBlocked) {
-        await revokeShopSessions(tx, updated.id, currentAdminId);
-      }
       return updated;
     });
 
@@ -637,9 +578,6 @@ export const updateShopService = async (
     if (error instanceof AppError) throw error;
     if (isUniqueViolation(error, "slug")) {
       throw new AppError("SLUG_ALREADY_EXISTS", "That slug was just taken.", 409);
-    }
-    if (isUniqueViolation(error, "adminId")) {
-      throw new AppError("ADMIN_ALREADY_ASSIGNED", "That user is already a shop administrator.", 409);
     }
     if (isUniqueViolation(error, "logoFileId")) {
       throw new AppError("LOGO_ALREADY_IN_USE", "This image is already the logo of another shop.", 409);
@@ -654,9 +592,14 @@ export const updateShopService = async (
 };
 
 /**
- * Service to delete a shop.
+ * Service to delete a shop (soft delete). Needs a reason; records who did it.
+ * Everyone tied to the shop is signed out, and its pending admin setup links are removed.
  */
-export const deleteShopService = async (shopId: string) => {
+export const deleteShopService = async (
+  shopId: string,
+  input: DeleteShopInput,
+  actorId: string,
+) => {
   try {
     if (!shopId || !shopId.trim()) {
       throw new AppError("INVALID_SHOP_ID", "Shop ID is required.", 400);
@@ -664,7 +607,14 @@ export const deleteShopService = async (shopId: string) => {
 
     const existingShop = await prisma.shop.findFirst({
       where: { id: shopId.trim(), deletedAt: null },
-      select: { id: true, name: true, slug: true, adminId: true, logoFileId: true },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        adminId: true,
+        logoFileId: true,
+        admin: { select: { email: true } },
+      },
     });
 
     if (!existingShop) {
@@ -676,11 +626,9 @@ export const deleteShopService = async (shopId: string) => {
     }
 
     await prisma.$transaction(async (tx) => {
-      // Sign everyone out first (needs the member list while it is still intact).
-      await revokeShopSessions(tx, existingShop.id, existingShop.adminId);
-
-      await tx.shop.update({
-        where: { id: existingShop.id },
+      // Guarded write: a concurrent delete of the same shop makes this update match nothing.
+      const { count } = await tx.shop.updateMany({
+        where: { id: existingShop.id, deletedAt: null },
         data: {
           deletedAt: new Date(),
           isActive: false,
@@ -692,6 +640,26 @@ export const deleteShopService = async (shopId: string) => {
           logo: null,
           logoFileId: null,
         },
+      });
+      if (count === 0) {
+        throw new AppError("SHOP_NOT_FOUND", `Shop with ID '${shopId}' was not found.`, 404);
+      }
+
+      // Sign everyone out (the member list is still intact here).
+      await revokeShopSessions(tx, existingShop.id, existingShop.adminId);
+
+      // An invited admin must not be able to set a password for a removed shop.
+      if (existingShop.admin) {
+        await tx.verification.deleteMany({
+          where: { identifier: passwordSetupIdentifier(existingShop.admin.email) },
+        });
+      }
+
+      await recordShopStatusLog(tx, {
+        shopId: existingShop.id,
+        action: "DELETED",
+        reason: input.reason,
+        performedById: actorId,
       });
     });
 
@@ -709,6 +677,79 @@ export const deleteShopService = async (shopId: string) => {
     throw new AppError(
       "SHOP_DELETE_FAILED",
       "Failed to delete the shop. Please try again.",
+      500
+    );
+  }
+};
+
+/**
+ * Service to block (isActive: false) or unblock (isActive: true) a shop.
+ * Blocking needs a reason and signs out everyone tied to the shop; both actions are logged.
+ */
+export const setShopStatusService = async (
+  shopId: string,
+  input: SetShopStatusInput,
+  actorId: string,
+) => {
+  try {
+    if (!shopId || !shopId.trim()) {
+      throw new AppError("INVALID_SHOP_ID", "Shop ID is required.", 400);
+    }
+
+    const existingShop = await prisma.shop.findFirst({
+      where: { id: shopId.trim(), deletedAt: null },
+      select: { id: true, name: true, isActive: true, adminId: true },
+    });
+
+    if (!existingShop) {
+      throw new AppError("SHOP_NOT_FOUND", `Shop with ID '${shopId}' does not exist.`, 404);
+    }
+
+    if (existingShop.isActive === input.isActive) {
+      throw new AppError(
+        input.isActive ? "SHOP_ALREADY_ACTIVE" : "SHOP_ALREADY_BLOCKED",
+        `Shop '${existingShop.name}' is already ${input.isActive ? "active" : "blocked"}.`,
+        409
+      );
+    }
+
+    return await prisma.$transaction(async (tx) => {
+      // Guarded write: only changes the shop if its state is still what we just read.
+      const { count } = await tx.shop.updateMany({
+        where: { id: existingShop.id, deletedAt: null, isActive: existingShop.isActive },
+        data: { isActive: input.isActive },
+      });
+      if (count === 0) {
+        throw new AppError(
+          "SHOP_STATE_CHANGED",
+          "The shop was changed by someone else. Please refresh and try again.",
+          409
+        );
+      }
+
+      // Blocking signs everyone in the shop out right away.
+      if (!input.isActive) {
+        await revokeShopSessions(tx, existingShop.id, existingShop.adminId);
+      }
+
+      await recordShopStatusLog(tx, {
+        shopId: existingShop.id,
+        action: input.isActive ? "ACTIVATED" : "DEACTIVATED",
+        reason: input.reason,
+        performedById: actorId,
+      });
+
+      return tx.shop.findUniqueOrThrow({
+        where: { id: existingShop.id },
+        include: { admin: { select: adminSelect } },
+      });
+    });
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    logger.error({ err: error }, "setShopStatusService failed");
+    throw new AppError(
+      "SHOP_STATUS_UPDATE_FAILED",
+      "Failed to change the shop status. Please try again.",
       500
     );
   }

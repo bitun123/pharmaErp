@@ -3,16 +3,15 @@ import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { requireUser } from "@/lib/dal";
-import { SUPER_ADMIN_AREA_PERMISSION, hasPermission } from "@/lib/permissions";
+import { NO_ACCESS_PATH, landingPathFor } from "@/lib/permissions";
 
 export const metadata = { title: "No access | Pharma ERP" };
 
 async function ForbiddenContent() {
   const session = await requireUser();
   // Someone who does have access has no reason to be here.
-  if (hasPermission(session.membership?.permissions ?? {}, SUPER_ADMIN_AREA_PERMISSION)) {
-    redirect("/dashboard");
-  }
+  const landing = landingPathFor(session.membership?.permissions ?? {});
+  if (landing !== NO_ACCESS_PATH) redirect(landing);
 
   return (
     <AuthCard title="No access yet" subtitle="Your account doesn't have a dashboard available right now.">

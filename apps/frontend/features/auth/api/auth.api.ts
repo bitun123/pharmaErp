@@ -4,6 +4,7 @@ import type {
   AuthSession,
   ResetPasswordParams,
   SendOtpParams,
+  SetAdminPasswordInput,
   SignInParams,
   SignInResult,
   SignUpParams,
@@ -93,6 +94,18 @@ export function resetPassword(params: ResetPasswordParams) {
   return api.post<SuccessResponse>(`${AUTH}/email-otp/reset-password`, {
     email: params.email.trim().toLowerCase(),
     otp: params.otp.trim(),
+    password: params.password,
+  });
+}
+
+/**
+ * Lets a shop administrator choose their password with the setup link from the invitation email.
+ * Public endpoint: the one-time token in the link is the proof. It lives on the shop module of the backend.
+ */
+export function setAdminPassword(params: SetAdminPasswordInput) {
+  return api.post<SuccessResponse>("/api/shop/set-admin-password", {
+    email: params.email.trim().toLowerCase(),
+    token: params.token.trim(),
     password: params.password,
   });
 }

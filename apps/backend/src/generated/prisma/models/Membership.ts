@@ -29,6 +29,8 @@ export type MembershipMinAggregateOutputType = {
   userId: string | null
   role: $Enums.PlatformRole | null
   title: string | null
+  isActive: boolean | null
+  deletedAt: Date | null
   shopId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -39,6 +41,8 @@ export type MembershipMaxAggregateOutputType = {
   userId: string | null
   role: $Enums.PlatformRole | null
   title: string | null
+  isActive: boolean | null
+  deletedAt: Date | null
   shopId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -50,6 +54,8 @@ export type MembershipCountAggregateOutputType = {
   role: number
   title: number
   permissions: number
+  isActive: number
+  deletedAt: number
   shopId: number
   createdAt: number
   updatedAt: number
@@ -62,6 +68,8 @@ export type MembershipMinAggregateInputType = {
   userId?: true
   role?: true
   title?: true
+  isActive?: true
+  deletedAt?: true
   shopId?: true
   createdAt?: true
   updatedAt?: true
@@ -72,6 +80,8 @@ export type MembershipMaxAggregateInputType = {
   userId?: true
   role?: true
   title?: true
+  isActive?: true
+  deletedAt?: true
   shopId?: true
   createdAt?: true
   updatedAt?: true
@@ -83,6 +93,8 @@ export type MembershipCountAggregateInputType = {
   role?: true
   title?: true
   permissions?: true
+  isActive?: true
+  deletedAt?: true
   shopId?: true
   createdAt?: true
   updatedAt?: true
@@ -167,6 +179,8 @@ export type MembershipGroupByOutputType = {
   role: $Enums.PlatformRole
   title: string | null
   permissions: runtime.JsonValue
+  isActive: boolean
+  deletedAt: Date | null
   shopId: string | null
   createdAt: Date
   updatedAt: Date
@@ -199,11 +213,14 @@ export type MembershipWhereInput = {
   role?: Prisma.EnumPlatformRoleFilter<"Membership"> | $Enums.PlatformRole
   title?: Prisma.StringNullableFilter<"Membership"> | string | null
   permissions?: Prisma.JsonFilter<"Membership">
+  isActive?: Prisma.BoolFilter<"Membership"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Membership"> | Date | string | null
   shopId?: Prisma.StringNullableFilter<"Membership"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  statusLogs?: Prisma.StaffStatusLogListRelationFilter
 }
 
 export type MembershipOrderByWithRelationInput = {
@@ -212,11 +229,14 @@ export type MembershipOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   permissions?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shopId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   shop?: Prisma.ShopOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
+  statusLogs?: Prisma.StaffStatusLogOrderByRelationAggregateInput
 }
 
 export type MembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -228,11 +248,14 @@ export type MembershipWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumPlatformRoleFilter<"Membership"> | $Enums.PlatformRole
   title?: Prisma.StringNullableFilter<"Membership"> | string | null
   permissions?: Prisma.JsonFilter<"Membership">
+  isActive?: Prisma.BoolFilter<"Membership"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Membership"> | Date | string | null
   shopId?: Prisma.StringNullableFilter<"Membership"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  statusLogs?: Prisma.StaffStatusLogListRelationFilter
 }, "id" | "userId">
 
 export type MembershipOrderByWithAggregationInput = {
@@ -241,6 +264,8 @@ export type MembershipOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   permissions?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shopId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -258,6 +283,8 @@ export type MembershipScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumPlatformRoleWithAggregatesFilter<"Membership"> | $Enums.PlatformRole
   title?: Prisma.StringNullableWithAggregatesFilter<"Membership"> | string | null
   permissions?: Prisma.JsonWithAggregatesFilter<"Membership">
+  isActive?: Prisma.BoolWithAggregatesFilter<"Membership"> | boolean
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Membership"> | Date | string | null
   shopId?: Prisma.StringNullableWithAggregatesFilter<"Membership"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Membership"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Membership"> | Date | string
@@ -268,10 +295,13 @@ export type MembershipCreateInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   shop?: Prisma.ShopCreateNestedOneWithoutMembersInput
   user: Prisma.UserCreateNestedOneWithoutMembershipInput
+  statusLogs?: Prisma.StaffStatusLogCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipUncheckedCreateInput = {
@@ -280,9 +310,12 @@ export type MembershipUncheckedCreateInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   shopId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusLogs?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipUpdateInput = {
@@ -290,10 +323,13 @@ export type MembershipUpdateInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shop?: Prisma.ShopUpdateOneWithoutMembersNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipNestedInput
+  statusLogs?: Prisma.StaffStatusLogUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateInput = {
@@ -302,9 +338,12 @@ export type MembershipUncheckedUpdateInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shopId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusLogs?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipCreateManyInput = {
@@ -313,6 +352,8 @@ export type MembershipCreateManyInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   shopId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -323,6 +364,8 @@ export type MembershipUpdateManyMutationInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -333,6 +376,8 @@ export type MembershipUncheckedUpdateManyInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shopId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -349,6 +394,8 @@ export type MembershipCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   title?: Prisma.SortOrder
   permissions?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   shopId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -359,6 +406,8 @@ export type MembershipMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   shopId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -369,6 +418,8 @@ export type MembershipMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   shopId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -382,6 +433,11 @@ export type MembershipListRelationFilter = {
 
 export type MembershipOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type MembershipScalarRelationFilter = {
+  is?: Prisma.MembershipWhereInput
+  isNot?: Prisma.MembershipWhereInput
 }
 
 export type MembershipCreateNestedOneWithoutUserInput = {
@@ -458,14 +514,31 @@ export type MembershipUncheckedUpdateManyWithoutShopNestedInput = {
   deleteMany?: Prisma.MembershipScalarWhereInput | Prisma.MembershipScalarWhereInput[]
 }
 
+export type MembershipCreateNestedOneWithoutStatusLogsInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutStatusLogsInput, Prisma.MembershipUncheckedCreateWithoutStatusLogsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutStatusLogsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipUpdateOneRequiredWithoutStatusLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutStatusLogsInput, Prisma.MembershipUncheckedCreateWithoutStatusLogsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutStatusLogsInput
+  upsert?: Prisma.MembershipUpsertWithoutStatusLogsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutStatusLogsInput, Prisma.MembershipUpdateWithoutStatusLogsInput>, Prisma.MembershipUncheckedUpdateWithoutStatusLogsInput>
+}
+
 export type MembershipCreateWithoutUserInput = {
   id?: string
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   shop?: Prisma.ShopCreateNestedOneWithoutMembersInput
+  statusLogs?: Prisma.StaffStatusLogCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipUncheckedCreateWithoutUserInput = {
@@ -473,9 +546,12 @@ export type MembershipUncheckedCreateWithoutUserInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   shopId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusLogs?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutUserInput = {
@@ -499,9 +575,12 @@ export type MembershipUpdateWithoutUserInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shop?: Prisma.ShopUpdateOneWithoutMembersNestedInput
+  statusLogs?: Prisma.StaffStatusLogUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutUserInput = {
@@ -509,9 +588,12 @@ export type MembershipUncheckedUpdateWithoutUserInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shopId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusLogs?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipCreateWithoutShopInput = {
@@ -519,9 +601,12 @@ export type MembershipCreateWithoutShopInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMembershipInput
+  statusLogs?: Prisma.StaffStatusLogCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipUncheckedCreateWithoutShopInput = {
@@ -530,8 +615,11 @@ export type MembershipUncheckedCreateWithoutShopInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  statusLogs?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutShopInput = {
@@ -569,9 +657,79 @@ export type MembershipScalarWhereInput = {
   role?: Prisma.EnumPlatformRoleFilter<"Membership"> | $Enums.PlatformRole
   title?: Prisma.StringNullableFilter<"Membership"> | string | null
   permissions?: Prisma.JsonFilter<"Membership">
+  isActive?: Prisma.BoolFilter<"Membership"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Membership"> | Date | string | null
   shopId?: Prisma.StringNullableFilter<"Membership"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
+}
+
+export type MembershipCreateWithoutStatusLogsInput = {
+  id?: string
+  role?: $Enums.PlatformRole
+  title?: string | null
+  permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  shop?: Prisma.ShopCreateNestedOneWithoutMembersInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipInput
+}
+
+export type MembershipUncheckedCreateWithoutStatusLogsInput = {
+  id?: string
+  userId: string
+  role?: $Enums.PlatformRole
+  title?: string | null
+  permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  shopId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type MembershipCreateOrConnectWithoutStatusLogsInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutStatusLogsInput, Prisma.MembershipUncheckedCreateWithoutStatusLogsInput>
+}
+
+export type MembershipUpsertWithoutStatusLogsInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutStatusLogsInput, Prisma.MembershipUncheckedUpdateWithoutStatusLogsInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutStatusLogsInput, Prisma.MembershipUncheckedCreateWithoutStatusLogsInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutStatusLogsInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutStatusLogsInput, Prisma.MembershipUncheckedUpdateWithoutStatusLogsInput>
+}
+
+export type MembershipUpdateWithoutStatusLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  shop?: Prisma.ShopUpdateOneWithoutMembersNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutStatusLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shopId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MembershipCreateManyShopInput = {
@@ -580,6 +738,8 @@ export type MembershipCreateManyShopInput = {
   role?: $Enums.PlatformRole
   title?: string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -589,9 +749,12 @@ export type MembershipUpdateWithoutShopInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipNestedInput
+  statusLogs?: Prisma.StaffStatusLogUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutShopInput = {
@@ -600,8 +763,11 @@ export type MembershipUncheckedUpdateWithoutShopInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusLogs?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutShopInput = {
@@ -610,10 +776,41 @@ export type MembershipUncheckedUpdateManyWithoutShopInput = {
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type MembershipCountOutputType
+ */
+
+export type MembershipCountOutputType = {
+  statusLogs: number
+}
+
+export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  statusLogs?: boolean | MembershipCountOutputTypeCountStatusLogsArgs
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MembershipCountOutputType
+   */
+  select?: Prisma.MembershipCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountStatusLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffStatusLogWhereInput
+}
 
 
 export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -622,11 +819,15 @@ export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   role?: boolean
   title?: boolean
   permissions?: boolean
+  isActive?: boolean
+  deletedAt?: boolean
   shopId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   shop?: boolean | Prisma.Membership$shopArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  statusLogs?: boolean | Prisma.Membership$statusLogsArgs<ExtArgs>
+  _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["membership"]>
 
 export type MembershipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -635,6 +836,8 @@ export type MembershipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   role?: boolean
   title?: boolean
   permissions?: boolean
+  isActive?: boolean
+  deletedAt?: boolean
   shopId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -648,6 +851,8 @@ export type MembershipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   role?: boolean
   title?: boolean
   permissions?: boolean
+  isActive?: boolean
+  deletedAt?: boolean
   shopId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -661,15 +866,19 @@ export type MembershipSelectScalar = {
   role?: boolean
   title?: boolean
   permissions?: boolean
+  isActive?: boolean
+  deletedAt?: boolean
   shopId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "role" | "title" | "permissions" | "shopId" | "createdAt" | "updatedAt", ExtArgs["result"]["membership"]>
+export type MembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "role" | "title" | "permissions" | "isActive" | "deletedAt" | "shopId" | "createdAt" | "updatedAt", ExtArgs["result"]["membership"]>
 export type MembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   shop?: boolean | Prisma.Membership$shopArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  statusLogs?: boolean | Prisma.Membership$statusLogsArgs<ExtArgs>
+  _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MembershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   shop?: boolean | Prisma.Membership$shopArgs<ExtArgs>
@@ -685,6 +894,7 @@ export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     shop: Prisma.$ShopPayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs>
+    statusLogs: Prisma.$StaffStatusLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -692,6 +902,8 @@ export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.Internal
     role: $Enums.PlatformRole
     title: string | null
     permissions: runtime.JsonValue
+    isActive: boolean
+    deletedAt: Date | null
     shopId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1091,6 +1303,7 @@ export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   shop<T extends Prisma.Membership$shopArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$shopArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  statusLogs<T extends Prisma.Membership$statusLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$statusLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1125,6 +1338,8 @@ export interface MembershipFieldRefs {
   readonly role: Prisma.FieldRef<"Membership", 'PlatformRole'>
   readonly title: Prisma.FieldRef<"Membership", 'String'>
   readonly permissions: Prisma.FieldRef<"Membership", 'Json'>
+  readonly isActive: Prisma.FieldRef<"Membership", 'Boolean'>
+  readonly deletedAt: Prisma.FieldRef<"Membership", 'DateTime'>
   readonly shopId: Prisma.FieldRef<"Membership", 'String'>
   readonly createdAt: Prisma.FieldRef<"Membership", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Membership", 'DateTime'>
@@ -1545,6 +1760,30 @@ export type Membership$shopArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.ShopInclude<ExtArgs> | null
   where?: Prisma.ShopWhereInput
+}
+
+/**
+ * Membership.statusLogs
+ */
+export type Membership$statusLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffStatusLog
+   */
+  select?: Prisma.StaffStatusLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffStatusLog
+   */
+  omit?: Prisma.StaffStatusLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffStatusLogInclude<ExtArgs> | null
+  where?: Prisma.StaffStatusLogWhereInput
+  orderBy?: Prisma.StaffStatusLogOrderByWithRelationInput | Prisma.StaffStatusLogOrderByWithRelationInput[]
+  cursor?: Prisma.StaffStatusLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffStatusLogScalarFieldEnum | Prisma.StaffStatusLogScalarFieldEnum[]
 }
 
 /**

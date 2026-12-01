@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { deleteImage, uploadImage } from "@/features/media/api/media.api";
-import { createLogoUploader, logoBlocksSubmit } from "../store/logo-upload";
+import { createLogoUploader, logoBlocksSubmit } from "../lib/logo-upload";
 
 /**
  * React wrapper around the logo uploader. The form reads the state and calls the actions;

@@ -4,12 +4,12 @@ import "dotenv/config";
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./database.js"
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP, customSession, twoFactor } from "better-auth/plugins";
 import { emailtype, sendOTPEmail } from './../service/email.service.js';
 import { createAuthSessionResponse } from '../service/auth-session.service.js';
 import { createMembershipForUser, getMembershipForUser } from '../service/membership.service.js';
-import { assertUserShopAccess } from '../../shop/shop-access.service.js';
+import { assertEmailShopAccess, assertUserShopAccess } from '../../shop/shop-access.service.js';
 import { AppError } from '../../../error/app-error.js';
 import { logger } from '../../../config/logger.js';
 
@@ -25,6 +25,38 @@ const trustedOrigins = (process.env.FRONTEND_URL ?? "http://localhost:3000")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+
+/**
+ * Emails a code unless the account belongs to a blocked or deleted shop. Nothing is shown to the caller
+ * (the senders below are not awaited, so neither the answer nor its timing reveals anything), and
+ * if the shop check itself fails nothing is sent.
+ */
+const sendOtpToShopUser = async (payload: emailtype): Promise<void> => {
+    try {
+        await assertEmailShopAccess(payload.email);
+    } catch (error) {
+        if (error instanceof AppError) {
+            logger.warn({ code: error.code, type: payload.type }, "OTP email not sent: shop is blocked or deleted");
+        } else {
+            logger.error({ err: error, type: payload.type }, "OTP email not sent: shop check failed");
+        }
+        return;
+    }
+    await sendOTPEmail(payload);
+};
+
+/** Turns our AppError into the error Better Auth sends to the client (same code and message). */
+const toApiError = (error: unknown): unknown =>
+    error instanceof AppError
+        ? new APIError("FORBIDDEN", { code: error.code, message: error.message })
+        : error;
+
+// Endpoints that email a code to the address given in the request body.
+const OTP_REQUEST_PATHS = new Set([
+    "/email-otp/send-verification-otp",
+    "/email-otp/request-password-reset",
+    "/forget-password/email-otp",
+]);
 
 export const auth = betterAuth({
     appName: "pharmaErp",
@@ -56,13 +88,7 @@ export const auth = betterAuth({
                     try {
                         await assertUserShopAccess(session.userId);
                     } catch (error) {
-                        if (error instanceof AppError) {
-                            throw new APIError("FORBIDDEN", {
-                                code: error.code,
-                                message: error.message,
-                            });
-                        }
-                        throw error;
+                        throw toApiError(error);
                     }
                 },
             },
@@ -80,6 +106,23 @@ export const auth = betterAuth({
             },
         },
     },
+    hooks: {
+        // Asking for a code (password reset, email verification) for a blocked or deleted shop's user gets a
+        // clear "shop is blocked" answer, instead of a success message and an email that never arrives.
+        before: createAuthMiddleware(async (ctx) => {
+            if (!OTP_REQUEST_PATHS.has(ctx.path ?? "")) return;
+            const email = (ctx.body as { email?: unknown } | undefined)?.email;
+            if (typeof email !== "string") return;
+
+            try {
+                await assertEmailShopAccess(email);
+            } catch (error) {
+                if (error instanceof AppError) throw toApiError(error);
+                // A failed check must not break the request: the sender re-checks and sends nothing on failure.
+                logger.error({ err: error, path: ctx.path }, "Shop check before sending a code failed");
+            }
+        }),
+    },
     plugins: [
         emailOTP({
             otpLength: 6,
@@ -89,7 +132,7 @@ export const auth = betterAuth({
             storeOTP: "hashed",
             // Not awaited: awaiting makes response time reveal whether the email exists.
             async sendVerificationOTP({ email, otp, type }: emailtype) {
-                void sendOTPEmail({ email, otp, type }).catch((error) => {
+                void sendOtpToShopUser({ email, otp, type }).catch((error) => {
                     logger.error({ err: error, type }, "Failed to send OTP email");
                 });
             }
@@ -106,7 +149,7 @@ export const auth = betterAuth({
                 storeOTP: "hashed",
                 // Not awaited: awaiting makes response time reveal whether the email exists.
                 async sendOTP({ user, otp }) {
-                    void sendOTPEmail({ email: user.email, otp, type: "sign-in" }).catch((error) => {
+                    void sendOtpToShopUser({ email: user.email, otp, type: "sign-in" }).catch((error) => {
                         logger.error({ err: error, type: "sign-in" }, "Failed to send OTP email");
                     });
                 },

@@ -16,3 +16,21 @@ export const PlatformRole = {
 } as const
 
 export type PlatformRole = (typeof PlatformRole)[keyof typeof PlatformRole]
+
+
+export const ShopStatusAction = {
+  DEACTIVATED: 'DEACTIVATED',
+  ACTIVATED: 'ACTIVATED',
+  DELETED: 'DELETED'
+} as const
+
+export type ShopStatusAction = (typeof ShopStatusAction)[keyof typeof ShopStatusAction]
+
+
+export const StaffStatusAction = {
+  BLOCKED: 'BLOCKED',
+  UNBLOCKED: 'UNBLOCKED',
+  REMOVED: 'REMOVED'
+} as const
+
+export type StaffStatusAction = (typeof StaffStatusAction)[keyof typeof StaffStatusAction]

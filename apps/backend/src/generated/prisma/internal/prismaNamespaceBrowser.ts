@@ -57,7 +57,9 @@ export const ModelName = {
   Verification: 'Verification',
   Membership: 'Membership',
   Shop: 'Shop',
-  TwoFactor: 'TwoFactor'
+  ShopStatusLog: 'ShopStatusLog',
+  TwoFactor: 'TwoFactor',
+  StaffStatusLog: 'StaffStatusLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -145,6 +147,8 @@ export const MembershipScalarFieldEnum = {
   role: 'role',
   title: 'title',
   permissions: 'permissions',
+  isActive: 'isActive',
+  deletedAt: 'deletedAt',
   shopId: 'shopId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -171,6 +175,18 @@ export const ShopScalarFieldEnum = {
 export type ShopScalarFieldEnum = (typeof ShopScalarFieldEnum)[keyof typeof ShopScalarFieldEnum]
 
 
+export const ShopStatusLogScalarFieldEnum = {
+  id: 'id',
+  shopId: 'shopId',
+  action: 'action',
+  reason: 'reason',
+  performedById: 'performedById',
+  createdAt: 'createdAt'
+} as const
+
+export type ShopStatusLogScalarFieldEnum = (typeof ShopStatusLogScalarFieldEnum)[keyof typeof ShopStatusLogScalarFieldEnum]
+
+
 export const TwoFactorScalarFieldEnum = {
   id: 'id',
   secret: 'secret',
@@ -182,6 +198,18 @@ export const TwoFactorScalarFieldEnum = {
 } as const
 
 export type TwoFactorScalarFieldEnum = (typeof TwoFactorScalarFieldEnum)[keyof typeof TwoFactorScalarFieldEnum]
+
+
+export const StaffStatusLogScalarFieldEnum = {
+  id: 'id',
+  membershipId: 'membershipId',
+  action: 'action',
+  reason: 'reason',
+  performedById: 'performedById',
+  createdAt: 'createdAt'
+} as const
+
+export type StaffStatusLogScalarFieldEnum = (typeof StaffStatusLogScalarFieldEnum)[keyof typeof StaffStatusLogScalarFieldEnum]
 
 
 export const SortOrder = {

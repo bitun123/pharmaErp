@@ -2,8 +2,11 @@ import type { z } from "zod";
 import type {
   createShopSchema,
   updateShopSchema,
+  updateMyShopSchema,
   listShopsQuerySchema,
   setAdminPasswordSchema,
+  deleteShopSchema,
+  setShopStatusSchema,
 } from "../zod/shop.zod";
 
 /**
@@ -17,6 +20,11 @@ export type CreateShopInput = z.infer<typeof createShopSchema>;
 export type UpdateShopInput = z.infer<typeof updateShopSchema>;
 
 /**
+ * Type inferred from `updateMyShopSchema`.
+ */
+export type UpdateMyShopInput = z.infer<typeof updateMyShopSchema>;
+
+/**
  * Type inferred from `listShopsQuerySchema`.
  */
 export type ListShopsQuery = z.infer<typeof listShopsQuerySchema>;
@@ -25,6 +33,16 @@ export type ListShopsQuery = z.infer<typeof listShopsQuerySchema>;
  * Type inferred from `setAdminPasswordSchema`.
  */
 export type SetAdminPasswordInput = z.infer<typeof setAdminPasswordSchema>;
+
+/**
+ * Type inferred from `deleteShopSchema`.
+ */
+export type DeleteShopInput = z.infer<typeof deleteShopSchema>;
+
+/**
+ * Type inferred from `setShopStatusSchema`.
+ */
+export type SetShopStatusInput = z.infer<typeof setShopStatusSchema>;
 
 /**
  * Complete Shop representation matching Prisma database entity.

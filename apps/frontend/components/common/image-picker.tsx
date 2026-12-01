@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, CheckCircle2, ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, ImageIcon, ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { IMAGE_ACCEPT, IMAGE_MAX_BYTES, formatBytes } from "@/lib/image-file";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,10 @@ type ImagePickerProps = {
   onPick: (file: File) => void;
   onRemove: () => void;
   onRetry?: () => void;
+  /** A picture that is already saved (for example a shop's current logo). Shown while no new file is picked. */
+  current?: { url: string; label?: string } | null;
+  /** Removes the saved picture. */
+  onRemoveCurrent?: () => void;
   /** Locks the picker (for example while the whole form is being saved). */
   disabled?: boolean;
   /** Accessible name and text of the drop area. */
@@ -37,6 +41,28 @@ function Preview({ file }: { file: File }) {
   return <img ref={ref} alt="Selected logo preview" className="size-16 shrink-0 rounded-lg border border-border bg-muted object-contain" />;
 }
 
+/** The saved picture, or an icon when it cannot be loaded (deleted file, broken link). */
+function CurrentImage({ url }: { url: string }) {
+  const [failed, setFailed] = React.useState(false);
+
+  if (!url || failed) {
+    return (
+      <div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <ImageIcon className="size-6" />
+      </div>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- remote ImageKit URL; no next/image config needed
+    <img
+      src={url}
+      alt="Current logo"
+      onError={() => setFailed(true)}
+      className="size-16 shrink-0 rounded-lg border border-border bg-muted object-contain"
+    />
+  );
+}
+
 /**
  * Choose an image by click or drag and drop and see how its upload is going.
  * It only displays state: whoever uses it checks the file, uploads it and decides what "remove" means.
@@ -49,6 +75,8 @@ export function ImagePicker({
   onPick,
   onRemove,
   onRetry,
+  current = null,
+  onRemoveCurrent,
   disabled,
   label = "Choose an image",
 }: ImagePickerProps) {
@@ -110,6 +138,31 @@ export function ImagePicker({
             onClick={onRemove}
             disabled={disabled}
             aria-label={status === "uploading" ? "Cancel upload" : "Remove logo"}
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+          >
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+      ) : current && onRemoveCurrent ? (
+        <div className="flex items-center gap-3 rounded-lg border border-input p-3">
+          <CurrentImage key={current.url} url={current.url} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{current.label ?? "Current image"}</p>
+            <label
+              htmlFor={inputId}
+              className={cn(
+                "cursor-pointer text-xs font-medium text-primary hover:underline focus-within:ring-2 focus-within:ring-ring",
+                disabled && "pointer-events-none opacity-50",
+              )}
+            >
+              Replace
+            </label>
+          </div>
+          <button
+            type="button"
+            onClick={onRemoveCurrent}
+            disabled={disabled}
+            aria-label="Remove logo"
             className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
           >
             <Trash2 className="size-4" />

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { ShopRowsSkeleton } from "@/features/shops/page/shop-list-skeleton";
+import { ShopRowsSkeleton } from "@/features/shops/components/shop-list-skeleton";
 import { ShopListPage } from "@/features/shops/page/shop-list-page";
 import { requirePermission } from "@/lib/dal";
-import { SHOP_CREATE_PERMISSION, SUPER_ADMIN_AREA_PERMISSION, hasPermission } from "@/lib/permissions";
+import { SHOP_CREATE_PERMISSION, SHOP_DELETE_PERMISSION, SHOP_UPDATE_PERMISSION, SUPER_ADMIN_AREA_PERMISSION, hasPermission } from "@/lib/permissions";
 
 export const metadata = { title: "Shop Management | Pharma ERP" };
 
@@ -10,6 +10,8 @@ export default async function ShopsPage() {
   // Same server-side check as the dashboard: layouts do not re-run on navigation.
   const session = await requirePermission(SUPER_ADMIN_AREA_PERMISSION);
   const canCreate = hasPermission(session.membership?.permissions ?? {}, SHOP_CREATE_PERMISSION);
+  const canUpdate = hasPermission(session.membership?.permissions ?? {}, SHOP_UPDATE_PERMISSION);
+  const canDelete = hasPermission(session.membership?.permissions ?? {}, SHOP_DELETE_PERMISSION);
 
   // useSearchParams (inside ShopListPage) must sit under a Suspense boundary.
   return (
@@ -20,7 +22,7 @@ export default async function ShopsPage() {
         </section>
       }
     >
-      <ShopListPage canCreate={canCreate} />
+      <ShopListPage canCreate={canCreate} canUpdate={canUpdate} canDelete={canDelete} />
     </Suspense>
   );
 }

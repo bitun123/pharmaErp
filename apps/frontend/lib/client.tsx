@@ -88,8 +88,12 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  delete: <T,>(url: string) =>
-    request<T>(url, { method: "DELETE" }),
+  /** `data` is optional: some deletes need a body (e.g. the reason for deleting a shop). */
+  delete: <T,>(url: string, data?: unknown) =>
+    request<T>(url, {
+      method: "DELETE",
+      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+    }),
 
   /** Sends a file (multipart). Pass a signal to be able to cancel it. */
   upload: <T,>(url: string, body: FormData, options?: { signal?: AbortSignal }) =>

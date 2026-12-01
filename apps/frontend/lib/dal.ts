@@ -2,7 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AuthSession } from "@repo/contracts";
-import { hasPermission } from "@/lib/permissions";
+import { SUPER_ADMIN_AREA_PERMISSION, SUPER_ADMIN_HOME, hasPermission, landingPathFor } from "@/lib/permissions";
 
 /**
  * Data Access Layer: the one place the server reads the session.
@@ -40,9 +40,37 @@ export async function requireUser(): Promise<AuthSession> {
   return session;
 }
 
-/** requireUser() plus a permission check. Users without it go to /forbidden. */
-export async function requirePermission(permission: string): Promise<AuthSession> {
+export interface RequirePermissionOptions {
+  /** When true, requires a valid `membership.shopId` (redirects to /signin if missing). */
+  requireShopId?: boolean;
+}
+
+/**
+ * requireUser() plus a permission check. Users without it go to where they belong: a shop admin to their own
+ * area, anyone else to the "no access" page (so there is no extra hop through /forbidden).
+ */
+export async function requirePermission(
+  permission: string,
+  options?: RequirePermissionOptions,
+): Promise<AuthSession> {
   const session = await requireUser();
-  if (!hasPermission(session.membership?.permissions ?? {}, permission)) redirect("/forbidden");
+  const permissions = session.membership?.permissions ?? {};
+  if (!hasPermission(permissions, permission)) redirect(landingPathFor(permissions));
+
+  if (options?.requireShopId && !session.membership?.shopId) {
+    // Super Admins have "*" wildcard permission and no single shopId; send them to their home instead of signing out.
+    if (hasPermission(permissions, SUPER_ADMIN_AREA_PERMISSION)) {
+      redirect(SUPER_ADMIN_HOME);
+    }
+    redirect("/signin");
+  }
+
   return session;
+}
+
+/**
+ * requireUser() plus a permission and shopId check for the shop admin area.
+ */
+export async function requireAdminAreaPermission(permission: string): Promise<AuthSession> {
+  return requirePermission(permission, { requireShopId: true });
 }

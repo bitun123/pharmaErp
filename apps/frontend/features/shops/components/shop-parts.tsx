@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Small pieces shared by every shop table (dashboard and the /shops page). */
@@ -67,4 +69,54 @@ export function formatShopDate(value: string | Date | null | undefined): string 
   if (!value) return "—";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : dateFormat.format(date);
+}
+
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** 2026-05-14T09:30:00Z -> 14/05/2026, 15:00 (in the viewer's time zone). Missing or invalid -> a dash. */
+export function formatShopDateTime(value: string | Date | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : dateTimeFormat.format(date);
+}
+
+/** The white rounded card with a soft shadow used for every shop screen. */
+export const CARD_CLASS =
+  "overflow-hidden rounded-2xl bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06),0_6px_20px_rgba(15,23,42,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]";
+
+/** A centered icon, title and text for empty, error and "not found" states. */
+export function StateMessage({
+  icon: Icon,
+  title,
+  text,
+  children,
+  role,
+  bordered = true,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  children?: ReactNode;
+  role?: "alert";
+  /** A line on top, for when it sits under a card header. */
+  bordered?: boolean;
+}) {
+  return (
+    <div role={role} className={cn("flex flex-col items-center gap-3 px-6 py-14 text-center", bordered && "border-t border-border/60")}>
+      <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Icon className="size-6" />
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{text}</p>
+      </div>
+      {children}
+    </div>
+  );
 }

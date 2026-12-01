@@ -242,6 +242,8 @@ export type UserWhereInput = {
   accounts?: Prisma.AccountListRelationFilter
   membership?: Prisma.XOR<Prisma.MembershipNullableScalarRelationFilter, Prisma.MembershipWhereInput> | null
   shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
+  shopStatusActions?: Prisma.ShopStatusLogListRelationFilter
+  staffStatusActions?: Prisma.StaffStatusLogListRelationFilter
   twoFactors?: Prisma.TwoFactorListRelationFilter
 }
 
@@ -262,6 +264,8 @@ export type UserOrderByWithRelationInput = {
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   membership?: Prisma.MembershipOrderByWithRelationInput
   shop?: Prisma.ShopOrderByWithRelationInput
+  shopStatusActions?: Prisma.ShopStatusLogOrderByRelationAggregateInput
+  staffStatusActions?: Prisma.StaffStatusLogOrderByRelationAggregateInput
   twoFactors?: Prisma.TwoFactorOrderByRelationAggregateInput
 }
 
@@ -285,6 +289,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   accounts?: Prisma.AccountListRelationFilter
   membership?: Prisma.XOR<Prisma.MembershipNullableScalarRelationFilter, Prisma.MembershipWhereInput> | null
   shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
+  shopStatusActions?: Prisma.ShopStatusLogListRelationFilter
+  staffStatusActions?: Prisma.StaffStatusLogListRelationFilter
   twoFactors?: Prisma.TwoFactorListRelationFilter
 }, "id" | "email">
 
@@ -341,6 +347,8 @@ export type UserCreateInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
 }
 
@@ -361,6 +369,8 @@ export type UserUncheckedCreateInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -381,6 +391,8 @@ export type UserUpdateInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
 }
 
@@ -401,6 +413,8 @@ export type UserUncheckedUpdateInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -590,6 +604,22 @@ export type UserUpdateOneWithoutShopNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutShopInput, Prisma.UserUpdateWithoutShopInput>, Prisma.UserUncheckedUpdateWithoutShopInput>
 }
 
+export type UserCreateNestedOneWithoutShopStatusActionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutShopStatusActionsInput, Prisma.UserUncheckedCreateWithoutShopStatusActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutShopStatusActionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutShopStatusActionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutShopStatusActionsInput, Prisma.UserUncheckedCreateWithoutShopStatusActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutShopStatusActionsInput
+  upsert?: Prisma.UserUpsertWithoutShopStatusActionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutShopStatusActionsInput, Prisma.UserUpdateWithoutShopStatusActionsInput>, Prisma.UserUncheckedUpdateWithoutShopStatusActionsInput>
+}
+
 export type UserCreateNestedOneWithoutTwoFactorsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTwoFactorsInput, Prisma.UserUncheckedCreateWithoutTwoFactorsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTwoFactorsInput
@@ -602,6 +632,22 @@ export type UserUpdateOneRequiredWithoutTwoFactorsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutTwoFactorsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTwoFactorsInput, Prisma.UserUpdateWithoutTwoFactorsInput>, Prisma.UserUncheckedUpdateWithoutTwoFactorsInput>
+}
+
+export type UserCreateNestedOneWithoutStaffStatusActionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStaffStatusActionsInput, Prisma.UserUncheckedCreateWithoutStaffStatusActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStaffStatusActionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutStaffStatusActionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStaffStatusActionsInput, Prisma.UserUncheckedCreateWithoutStaffStatusActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStaffStatusActionsInput
+  upsert?: Prisma.UserUpsertWithoutStaffStatusActionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStaffStatusActionsInput, Prisma.UserUpdateWithoutStaffStatusActionsInput>, Prisma.UserUncheckedUpdateWithoutStaffStatusActionsInput>
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -620,6 +666,8 @@ export type UserCreateWithoutSessionsInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
 }
 
@@ -639,6 +687,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -674,6 +724,8 @@ export type UserUpdateWithoutSessionsInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
 }
 
@@ -693,6 +745,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -712,6 +766,8 @@ export type UserCreateWithoutAccountsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
 }
 
@@ -731,6 +787,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -766,6 +824,8 @@ export type UserUpdateWithoutAccountsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
 }
 
@@ -785,6 +845,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -804,6 +866,8 @@ export type UserCreateWithoutMembershipInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
 }
 
@@ -823,6 +887,8 @@ export type UserUncheckedCreateWithoutMembershipInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -858,6 +924,8 @@ export type UserUpdateWithoutMembershipInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
 }
 
@@ -877,6 +945,8 @@ export type UserUncheckedUpdateWithoutMembershipInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -896,6 +966,8 @@ export type UserCreateWithoutShopInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
 }
 
@@ -915,6 +987,8 @@ export type UserUncheckedCreateWithoutShopInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -950,6 +1024,8 @@ export type UserUpdateWithoutShopInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
 }
 
@@ -969,6 +1045,108 @@ export type UserUncheckedUpdateWithoutShopInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutShopStatusActionsInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
+  twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutShopStatusActionsInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutShopStatusActionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutShopStatusActionsInput, Prisma.UserUncheckedCreateWithoutShopStatusActionsInput>
+}
+
+export type UserUpsertWithoutShopStatusActionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutShopStatusActionsInput, Prisma.UserUncheckedUpdateWithoutShopStatusActionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutShopStatusActionsInput, Prisma.UserUncheckedCreateWithoutShopStatusActionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutShopStatusActionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutShopStatusActionsInput, Prisma.UserUncheckedUpdateWithoutShopStatusActionsInput>
+}
+
+export type UserUpdateWithoutShopStatusActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
+  twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutShopStatusActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -989,6 +1167,8 @@ export type UserCreateWithoutTwoFactorsInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
 }
 
 export type UserUncheckedCreateWithoutTwoFactorsInput = {
@@ -1008,6 +1188,8 @@ export type UserUncheckedCreateWithoutTwoFactorsInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
 }
 
 export type UserCreateOrConnectWithoutTwoFactorsInput = {
@@ -1043,6 +1225,8 @@ export type UserUpdateWithoutTwoFactorsInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTwoFactorsInput = {
@@ -1062,6 +1246,108 @@ export type UserUncheckedUpdateWithoutTwoFactorsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+}
+
+export type UserCreateWithoutStaffStatusActionsInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStaffStatusActionsInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStaffStatusActionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStaffStatusActionsInput, Prisma.UserUncheckedCreateWithoutStaffStatusActionsInput>
+}
+
+export type UserUpsertWithoutStaffStatusActionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStaffStatusActionsInput, Prisma.UserUncheckedUpdateWithoutStaffStatusActionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStaffStatusActionsInput, Prisma.UserUncheckedCreateWithoutStaffStatusActionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStaffStatusActionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStaffStatusActionsInput, Prisma.UserUncheckedUpdateWithoutStaffStatusActionsInput>
+}
+
+export type UserUpdateWithoutStaffStatusActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStaffStatusActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1072,12 +1358,16 @@ export type UserUncheckedUpdateWithoutTwoFactorsInput = {
 export type UserCountOutputType = {
   sessions: number
   accounts: number
+  shopStatusActions: number
+  staffStatusActions: number
   twoFactors: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
+  shopStatusActions?: boolean | UserCountOutputTypeCountShopStatusActionsArgs
+  staffStatusActions?: boolean | UserCountOutputTypeCountStaffStatusActionsArgs
   twoFactors?: boolean | UserCountOutputTypeCountTwoFactorsArgs
 }
 
@@ -1108,6 +1398,20 @@ export type UserCountOutputTypeCountAccountsArgs<ExtArgs extends runtime.Types.E
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountShopStatusActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShopStatusLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStaffStatusActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StaffStatusLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountTwoFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TwoFactorWhereInput
 }
@@ -1130,6 +1434,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   membership?: boolean | Prisma.User$membershipArgs<ExtArgs>
   shop?: boolean | Prisma.User$shopArgs<ExtArgs>
+  shopStatusActions?: boolean | Prisma.User$shopStatusActionsArgs<ExtArgs>
+  staffStatusActions?: boolean | Prisma.User$staffStatusActionsArgs<ExtArgs>
   twoFactors?: boolean | Prisma.User$twoFactorsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -1185,6 +1491,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   membership?: boolean | Prisma.User$membershipArgs<ExtArgs>
   shop?: boolean | Prisma.User$shopArgs<ExtArgs>
+  shopStatusActions?: boolean | Prisma.User$shopStatusActionsArgs<ExtArgs>
+  staffStatusActions?: boolean | Prisma.User$staffStatusActionsArgs<ExtArgs>
   twoFactors?: boolean | Prisma.User$twoFactorsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1198,6 +1506,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     membership: Prisma.$MembershipPayload<ExtArgs> | null
     shop: Prisma.$ShopPayload<ExtArgs> | null
+    shopStatusActions: Prisma.$ShopStatusLogPayload<ExtArgs>[]
+    staffStatusActions: Prisma.$StaffStatusLogPayload<ExtArgs>[]
     twoFactors: Prisma.$TwoFactorPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1611,6 +1921,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   membership<T extends Prisma.User$membershipArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$membershipArgs<ExtArgs>>): Prisma.Prisma__MembershipClient<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   shop<T extends Prisma.User$shopArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shopArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  shopStatusActions<T extends Prisma.User$shopStatusActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shopStatusActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShopStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  staffStatusActions<T extends Prisma.User$staffStatusActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$staffStatusActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   twoFactors<T extends Prisma.User$twoFactorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$twoFactorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TwoFactorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2129,6 +2441,54 @@ export type User$shopArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs 
    */
   include?: Prisma.ShopInclude<ExtArgs> | null
   where?: Prisma.ShopWhereInput
+}
+
+/**
+ * User.shopStatusActions
+ */
+export type User$shopStatusActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShopStatusLog
+   */
+  select?: Prisma.ShopStatusLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShopStatusLog
+   */
+  omit?: Prisma.ShopStatusLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShopStatusLogInclude<ExtArgs> | null
+  where?: Prisma.ShopStatusLogWhereInput
+  orderBy?: Prisma.ShopStatusLogOrderByWithRelationInput | Prisma.ShopStatusLogOrderByWithRelationInput[]
+  cursor?: Prisma.ShopStatusLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShopStatusLogScalarFieldEnum | Prisma.ShopStatusLogScalarFieldEnum[]
+}
+
+/**
+ * User.staffStatusActions
+ */
+export type User$staffStatusActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StaffStatusLog
+   */
+  select?: Prisma.StaffStatusLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StaffStatusLog
+   */
+  omit?: Prisma.StaffStatusLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffStatusLogInclude<ExtArgs> | null
+  where?: Prisma.StaffStatusLogWhereInput
+  orderBy?: Prisma.StaffStatusLogOrderByWithRelationInput | Prisma.StaffStatusLogOrderByWithRelationInput[]
+  cursor?: Prisma.StaffStatusLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StaffStatusLogScalarFieldEnum | Prisma.StaffStatusLogScalarFieldEnum[]
 }
 
 /**

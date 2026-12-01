@@ -1,6 +1,5 @@
 import { createShopSchema, zodResolver, type CreateShopInput, type CreateShopResponse } from "@repo/contracts";
-import { ApiError } from "@/lib/client";
-import { getErrorFriendlyMessage } from "@/lib/errorFriendlyMessage";
+import { mapShopFormError, type ShopFormFailure, type ShopFormField } from "./shop-form-errors";
 
 // Folder on the backend (ImageKit) where shop logos are stored.
 export const SHOP_LOGO_FOLDER = "shops/logos";
@@ -12,6 +11,8 @@ export type RegisterShopFormValues = {
   address: string;
   adminName: string;
   adminEmail: string;
+  /** Optional. Saved as the contact number of the shop (the admin's phone). */
+  adminPhone: string;
   adminPassword: string;
   isActive: boolean;
   /** Id returned by the upload API once the picked logo is uploaded. Empty when there is no logo. */
@@ -24,13 +25,14 @@ export const REGISTER_SHOP_DEFAULTS: RegisterShopFormValues = {
   address: "",
   adminName: "",
   adminEmail: "",
+  adminPhone: "",
   adminPassword: "",
   isActive: true,
   logoFileId: "",
 };
 
 /** Hardest limits straight from the shared schema, used for character counters and maxLength. */
-export const REGISTER_SHOP_LIMITS = { name: 100, slug: 60, address: 300, adminName: 100, password: 128 } as const;
+export const REGISTER_SHOP_LIMITS = { name: 100, slug: 60, address: 300, adminName: 100, phone: 40, password: 128 } as const;
 
 type FieldErrors = Record<string, { type: string; message: string }>;
 
@@ -42,6 +44,7 @@ export function isRegisterShopFormFilled(values: RegisterShopFormValues): boolea
     values.address.trim() !== "" ||
     values.adminName.trim() !== "" ||
     values.adminEmail.trim() !== "" ||
+    values.adminPhone.trim() !== "" ||
     values.adminPassword !== "" ||
     values.logoFileId !== "" ||
     values.isActive !== REGISTER_SHOP_DEFAULTS.isActive
@@ -82,78 +85,12 @@ export function toCreateShopInput(values: RegisterShopFormValues): CreateShopInp
   return createShopSchema.parse(emptyTextAsUndefined(values));
 }
 
-export type RegisterShopField = "name" | "slug" | "address" | "adminName" | "adminEmail" | "adminPassword" | "logoFileId" | "isActive";
-
-const FORM_FIELDS: readonly RegisterShopField[] = ["name", "slug", "address", "adminName", "adminEmail", "adminPassword", "logoFileId", "isActive"];
-
-/** What to show after the backend refused to register the shop. */
-export type CreateShopFailure = {
-  /** Messages to put next to specific fields. */
-  fieldErrors: Partial<Record<RegisterShopField, string>>;
-  /** A message for the top of the form (when no single field is to blame), or null. */
-  formError: string | null;
-  /** The uploaded logo can no longer be used: clear it so the user picks it again. */
-  clearLogo: boolean;
-  /** The user has to sign in again. */
-  signIn: boolean;
-};
-
-const LOGO_UNUSABLE = "The logo could not be used. Please choose it again.";
-
-/** Backend error code -> where the message goes. */
-const CODE_RULES: Record<string, { field?: RegisterShopField; message: string; clearLogo?: boolean }> = {
-  ADMIN_ALREADY_ASSIGNED: { field: "adminEmail", message: "This person already manages another shop. Use a different email." },
-  ADMIN_IS_SUPER_ADMIN: { field: "adminEmail", message: "This email belongs to a Super Administrator and cannot manage a shop." },
-  EMAIL_ALREADY_EXISTS: { field: "adminEmail", message: "This email is already in use. Please try again or use another email." },
-  SLUG_ALREADY_EXISTS: { field: "slug", message: "This slug is already taken. Choose another one or leave it empty." },
-  INVALID_SLUG: { field: "slug", message: "Slug must contain letters or numbers." },
-  LOGO_ALREADY_IN_USE: { message: LOGO_UNUSABLE, clearLogo: true },
-  INVALID_LOGO_FOLDER: { message: LOGO_UNUSABLE, clearLogo: true },
-  INVALID_FILE_ID: { message: LOGO_UNUSABLE, clearLogo: true },
-  FILE_NOT_FOUND: { message: LOGO_UNUSABLE, clearLogo: true },
-};
-
-const NO_FAILURE_DETAILS = { fieldErrors: {}, formError: null, clearLogo: false, signIn: false } as const;
+export type RegisterShopField = ShopFormField;
+export type CreateShopFailure = ShopFormFailure;
 
 /** Turns whatever went wrong while registering into messages for the right places. */
-export function mapCreateShopError(error: unknown): CreateShopFailure {
-  const failure: CreateShopFailure = { ...NO_FAILURE_DETAILS, fieldErrors: {} };
-
-  if (!(error instanceof ApiError)) {
-    failure.formError = getErrorFriendlyMessage(error);
-    return failure;
-  }
-
-  if (error.status === 401) {
-    failure.formError = "Your session expired. Please sign in again.";
-    failure.signIn = true;
-    return failure;
-  }
-  if (error.status === 403) {
-    failure.formError = "You don't have permission to register shops.";
-    return failure;
-  }
-
-  if (error.code === "VALIDATION_ERROR" && Array.isArray(error.details)) {
-    for (const item of error.details as { field?: unknown; message?: unknown }[]) {
-      const field = FORM_FIELDS.find((name) => name === item?.field);
-      if (field && typeof item.message === "string" && !failure.fieldErrors[field]) failure.fieldErrors[field] = item.message;
-    }
-    if (Object.keys(failure.fieldErrors).length === 0) failure.formError = error.message || "Please check the form and try again.";
-    return failure;
-  }
-
-  const rule = error.code ? CODE_RULES[error.code] : undefined;
-  if (rule) {
-    if (rule.field) failure.fieldErrors[rule.field] = rule.message;
-    else failure.formError = rule.message;
-    failure.clearLogo = Boolean(rule.clearLogo);
-    return failure;
-  }
-
-  failure.formError = getErrorFriendlyMessage(error);
-  return failure;
-}
+export const mapCreateShopError = (error: unknown): CreateShopFailure =>
+  mapShopFormError(error, { forbiddenMessage: "You don't have permission to register shops." });
 
 /** The outcome of one attempt to register a shop. It never throws: failures come back as messages to show. */
 export type RegisterShopResult =

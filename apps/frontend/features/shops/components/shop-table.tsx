@@ -1,8 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Ban, Eye, Store } from "lucide-react";
 import type { Shop } from "@repo/contracts";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { shouldOpenRowOnClick } from "@/lib/row-click";
 import { cn } from "@/lib/utils";
+import { ShopActionsMenu } from "./shop-actions-menu";
 import { AdminCell, StatusBadge, formatShopDate } from "./shop-parts";
 
 const EMPTY = "—";
@@ -20,7 +25,13 @@ function ShopName({ shop }: { shop: Shop }) {
         <Icon className="size-4.5" />
       </div>
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-semibold" title={shop.name}>{shop.name}</p>
+        <Link
+          href={`/shops/${shop.id}`}
+          title={shop.name}
+          className="block truncate text-[13px] font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {shop.name}
+        </Link>
         <p className="truncate text-[11px] text-muted-foreground" title={shop.address ?? undefined}>
           {shop.address || "No address added"}
         </p>
@@ -37,7 +48,27 @@ function AdminName({ shop }: { shop: Shop }) {
 const statusOf = (shop: Shop) => (shop.isActive ? "active" : "blocked");
 
 /** One page of shops: a table from `md` up, cards on phones. `busy` dims it while the next page loads. */
-export function ShopTable({ shops, busy }: { shops: Shop[]; busy: boolean }) {
+export function ShopTable({
+  shops,
+  busy,
+  onEdit,
+  onChangeStatus,
+  onDelete,
+}: {
+  shops: Shop[];
+  busy: boolean;
+  onEdit?: (shop: Shop) => void;
+  onChangeStatus?: (shop: Shop) => void;
+  onDelete?: (shop: Shop) => void;
+}) {
+  const router = useRouter();
+
+  // The whole row or card opens the shop. Links and buttons inside keep their own behavior.
+  // Keyboard users use the shop name link, so rows themselves are not extra tab stops.
+  const openShop = (event: React.MouseEvent, id: string) => {
+    if (shouldOpenRowOnClick(event, window.getSelection()?.toString())) router.push(`/shops/${id}`);
+  };
+
   return (
     <div aria-busy={busy} className={cn("transition-opacity", busy && "opacity-60")}>
       {/* Tablet / desktop: table */}
@@ -56,7 +87,11 @@ export function ShopTable({ shops, busy }: { shops: Shop[]; busy: boolean }) {
           </thead>
           <tbody className="divide-y divide-transparent dark:divide-border">
             {shops.map((shop) => (
-              <tr key={shop.id} className="transition-colors hover:bg-muted/50">
+              <tr
+                key={shop.id}
+                onClick={(event) => openShop(event, shop.id)}
+                className="cursor-pointer transition-colors hover:bg-muted/50"
+              >
                 <td className="max-w-72 px-6 py-3.5"><ShopName shop={shop} /></td>
                 <td className="px-4 py-3.5">
                   <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] whitespace-nowrap">{shop.shopCode}</code>
@@ -66,6 +101,9 @@ export function ShopTable({ shops, busy }: { shops: Shop[]; busy: boolean }) {
                 <td className="hidden px-4 py-3.5 font-mono text-[11px] lg:table-cell">{formatShopDate(shop.createdAt)}</td>
                 <td className="px-4 py-3.5"><StatusBadge status={statusOf(shop)} /></td>
                 <td className="px-6 py-3.5 text-right">
+                  {onEdit ? (
+                    <ShopActionsMenu shop={shop} onEdit={onEdit} onChangeStatus={onChangeStatus} onDelete={onDelete} />
+                  ) : (
                   <Tooltip>
                     <TooltipTrigger
                       render={
@@ -80,6 +118,7 @@ export function ShopTable({ shops, busy }: { shops: Shop[]; busy: boolean }) {
                     </TooltipTrigger>
                     <TooltipContent>View details</TooltipContent>
                   </Tooltip>
+                  )}
                 </td>
               </tr>
             ))}
@@ -90,10 +129,17 @@ export function ShopTable({ shops, busy }: { shops: Shop[]; busy: boolean }) {
       {/* Mobile: cards */}
       <ul className="divide-y divide-border border-t border-border md:hidden">
         {shops.map((shop) => (
-          <li key={shop.id} className="space-y-3 p-4">
+          <li
+            key={shop.id}
+            onClick={(event) => openShop(event, shop.id)}
+            className="cursor-pointer space-y-3 p-4 transition-colors active:bg-muted/50"
+          >
             <div className="flex items-start justify-between gap-3">
               <ShopName shop={shop} />
-              <StatusBadge status={statusOf(shop)} />
+              <div className="flex shrink-0 items-center gap-2">
+                <StatusBadge status={statusOf(shop)} />
+                {onEdit && <ShopActionsMenu shop={shop} onEdit={onEdit} onChangeStatus={onChangeStatus} onDelete={onDelete} />}
+              </div>
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <div>

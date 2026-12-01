@@ -12,16 +12,18 @@ import {
   buildShopListSearch,
   clampPage,
   hasActiveFilters,
-} from "../store/shop-list-params";
-import { useShopListParams } from "../store/useShopListParams";
-import { ShopFilters } from "./shop-filters";
-import { ShopRegisterSheet } from "./shop-register-sheet";
-import { ShopRowsSkeleton } from "./shop-list-skeleton";
-import { ShopPagination } from "./shop-pagination";
-import { ShopTable } from "./shop-table";
-
-const CARD =
-  "overflow-hidden rounded-2xl bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06),0_6px_20px_rgba(15,23,42,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]";
+} from "../lib/shop-list-params";
+import { useShopListParams } from "../hooks/useShopListParams";
+import { ShopFilters } from "../components/shop-filters";
+import type { Shop } from "@repo/contracts";
+import { ShopEditSheet } from "../components/shop-edit-sheet";
+import { ShopDeleteDialog } from "../components/shop-delete-dialog";
+import { ShopStatusDialog } from "../components/shop-status-dialog";
+import { ShopRegisterSheet } from "../components/shop-register-sheet";
+import { ShopRowsSkeleton } from "../components/shop-list-skeleton";
+import { ShopPagination } from "../components/shop-pagination";
+import { CARD_CLASS, StateMessage } from "../components/shop-parts";
+import { ShopTable } from "../components/shop-table";
 
 function describeError(error: unknown): { message: string; signIn: boolean } {
   if (error instanceof ApiError && error.status === 401) {
@@ -33,37 +35,31 @@ function describeError(error: unknown): { message: string; signIn: boolean } {
   return { message: getErrorFriendlyMessage(error), signIn: false };
 }
 
-function StateMessage({
-  icon: Icon,
-  title,
-  text,
-  children,
-  role,
-}: {
-  icon: typeof Store;
-  title: string;
-  text: string;
-  children?: React.ReactNode;
-  role?: "alert";
-}) {
-  return (
-    <div role={role} className="flex flex-col items-center gap-3 border-t border-border/60 px-6 py-14 text-center">
-      <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-6" />
-      </div>
-      <div className="space-y-1">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="max-w-sm text-sm text-muted-foreground">{text}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** Shop Management: the full shop list with server-side search, status filter, sort and paging. */
-export function ShopListPage({ canCreate = false }: { canCreate?: boolean }) {
+export function ShopListPage({ canCreate = false, canUpdate = false, canDelete = false }: { canCreate?: boolean; canUpdate?: boolean; canDelete?: boolean }) {
   const pathname = usePathname();
   const [registerOpen, setRegisterOpen] = React.useState(false);
+  // `session` changes on every open, which gives the edit form a fresh start (new snapshot of the shop).
+  const [editing, setEditing] = React.useState<{ shop: Shop; session: number } | null>(null);
+  const [editOpen, setEditOpen] = React.useState(false);
+  const openEdit = (shop: Shop) => {
+    setEditing((previous) => ({ shop, session: (previous?.session ?? 0) + 1 }));
+    setEditOpen(true);
+  };
+  // Same idea for the Block / Unblock dialog: the shop as it was when the dialog opened.
+  const [statusTarget, setStatusTarget] = React.useState<{ shop: Shop; session: number } | null>(null);
+  const [statusOpen, setStatusOpen] = React.useState(false);
+  const openStatus = (shop: Shop) => {
+    setStatusTarget((previous) => ({ shop, session: (previous?.session ?? 0) + 1 }));
+    setStatusOpen(true);
+  };
+  // And for the Delete dialog.
+  const [deleteTarget, setDeleteTarget] = React.useState<{ shop: Shop; session: number } | null>(null);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const openDelete = (shop: Shop) => {
+    setDeleteTarget((previous) => ({ shop, session: (previous?.session ?? 0) + 1 }));
+    setDeleteOpen(true);
+  };
   const { params, setSearch, setStatus, setSort, setPage, reset } = useShopListParams();
   const { data, error, isPending, isError, isFetching, isPlaceholderData, refetch } = useShops(params);
 
@@ -109,11 +105,11 @@ export function ShopListPage({ canCreate = false }: { canCreate?: boolean }) {
       <StateMessage icon={Store} title="No shops yet" text="Shops you register will appear here." />
     );
   } else {
-    body = <ShopTable shops={shops} busy={isPlaceholderData} />;
+    body = <ShopTable shops={shops} busy={isPlaceholderData} onEdit={canUpdate ? openEdit : undefined} onChangeStatus={canUpdate ? openStatus : undefined} onDelete={canDelete ? openDelete : undefined} />;
   }
 
   return (
-    <section className={CARD} aria-label="Shop Management">
+    <section className={CARD_CLASS} aria-label="Shop Management">
       <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <h1 className="text-base font-semibold sm:text-lg">Shop Management</h1>
@@ -155,6 +151,13 @@ export function ShopListPage({ canCreate = false }: { canCreate?: boolean }) {
       )}
 
       {canCreate && <ShopRegisterSheet open={registerOpen} onOpenChange={setRegisterOpen} />}
+      {canUpdate && editing && <ShopEditSheet key={`edit-${editing.session}`} shop={editing.shop} open={editOpen} onOpenChange={setEditOpen} />}
+      {canUpdate && statusTarget && (
+        <ShopStatusDialog key={`status-${statusTarget.session}`} shop={statusTarget.shop} open={statusOpen} onOpenChange={setStatusOpen} />
+      )}
+      {canDelete && deleteTarget && (
+        <ShopDeleteDialog key={`delete-${deleteTarget.session}`} shop={deleteTarget.shop} open={deleteOpen} onOpenChange={setDeleteOpen} />
+      )}
 
       {/* Announces result changes to screen readers */}
       <p className="sr-only" aria-live="polite">

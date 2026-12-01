@@ -11,7 +11,7 @@ import {
   type ShopListParams,
   type ShopSort,
   type ShopStatusFilter,
-} from "../store/shop-list-params";
+} from "../lib/shop-list-params";
 
 type Props = {
   params: ShopListParams;

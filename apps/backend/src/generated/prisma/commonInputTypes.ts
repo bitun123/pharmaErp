@@ -229,6 +229,23 @@ export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonFilter<$PrismaModel>
 }
 
+export type EnumShopStatusActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ShopStatusAction | Prisma.EnumShopStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumShopStatusActionFilter<$PrismaModel> | $Enums.ShopStatusAction
+}
+
+export type EnumShopStatusActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ShopStatusAction | Prisma.EnumShopStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumShopStatusActionWithAggregatesFilter<$PrismaModel> | $Enums.ShopStatusAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumShopStatusActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumShopStatusActionFilter<$PrismaModel>
+}
+
 export type IntNullableFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
@@ -254,6 +271,23 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumStaffStatusActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.StaffStatusAction | Prisma.EnumStaffStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStaffStatusActionFilter<$PrismaModel> | $Enums.StaffStatusAction
+}
+
+export type EnumStaffStatusActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StaffStatusAction | Prisma.EnumStaffStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStaffStatusActionWithAggregatesFilter<$PrismaModel> | $Enums.StaffStatusAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStaffStatusActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStaffStatusActionFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -457,6 +491,23 @@ export type NestedJsonFilterBase<$PrismaModel = never> = {
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
 }
 
+export type NestedEnumShopStatusActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ShopStatusAction | Prisma.EnumShopStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumShopStatusActionFilter<$PrismaModel> | $Enums.ShopStatusAction
+}
+
+export type NestedEnumShopStatusActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ShopStatusAction | Prisma.EnumShopStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ShopStatusAction[] | Prisma.ListEnumShopStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumShopStatusActionWithAggregatesFilter<$PrismaModel> | $Enums.ShopStatusAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumShopStatusActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumShopStatusActionFilter<$PrismaModel>
+}
+
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
@@ -482,6 +533,23 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumStaffStatusActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.StaffStatusAction | Prisma.EnumStaffStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStaffStatusActionFilter<$PrismaModel> | $Enums.StaffStatusAction
+}
+
+export type NestedEnumStaffStatusActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StaffStatusAction | Prisma.EnumStaffStatusActionFieldRefInput<$PrismaModel>
+  in?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StaffStatusAction[] | Prisma.ListEnumStaffStatusActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStaffStatusActionWithAggregatesFilter<$PrismaModel> | $Enums.StaffStatusAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStaffStatusActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStaffStatusActionFilter<$PrismaModel>
 }
 
 

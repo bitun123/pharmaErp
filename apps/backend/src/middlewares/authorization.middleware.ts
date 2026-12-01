@@ -28,3 +28,30 @@ export const authorize = (requiredPermission: Permission) => {
     next();
   };
 };
+
+/**
+ * The shop the signed-in user belongs to, from the session (never from the request body, URL or query).
+ * Throws when the account is not linked to a shop (e.g. a super admin, or a user with no membership).
+ */
+export const getShopId = (req: Request): string => {
+  if (!req.user) {
+    throw new AppError("UNAUTHORIZED", "Authentication required.", 401);
+  }
+  if (!req.user.shopId) {
+    throw new AppError("NO_SHOP", "This account is not linked to a shop.", 403);
+  }
+  return req.user.shopId;
+};
+
+/**
+ * Requires the user to belong to a shop. Use on every route that works on "my shop" data.
+ * Must run after `authenticate`.
+ */
+export const requireShop = (req: Request, _res: Response, next: NextFunction) => {
+  try {
+    getShopId(req);
+    next();
+  } catch (error) {
+    next(error);
+  }
+};

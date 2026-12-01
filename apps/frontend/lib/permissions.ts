@@ -12,5 +12,38 @@ export const hasPermission = (permissions: PermissionMap, required: string): boo
 /** The permission that allows registering a new shop. */
 export const SHOP_CREATE_PERMISSION = "shop:create";
 
+/** The permission that allows editing a shop. */
+export const SHOP_UPDATE_PERMISSION = "shop:update";
+
+/** The permission that allows deleting a shop. */
+export const SHOP_DELETE_PERMISSION = "shop:delete";
+
 /** The permission that opens the Super Admin area. */
 export const SUPER_ADMIN_AREA_PERMISSION = "shop:read";
+
+/** The permission that opens the shop admin's own area (their own shop only). */
+export const SHOP_ADMIN_AREA_PERMISSION = "shop:read-own";
+
+/** The permission that allows a shop admin to edit their own shop. */
+export const SHOP_UPDATE_OWN_PERMISSION = "shop:update-own";
+
+/** Managing the staff of the admin's own shop. */
+export const STAFF_READ_PERMISSION = "staff:read";
+export const STAFF_CREATE_PERMISSION = "staff:create";
+export const STAFF_UPDATE_PERMISSION = "staff:update"; // also covers blocking and unblocking
+export const STAFF_DELETE_PERMISSION = "staff:delete";
+
+/** Home screens, one per kind of user. */
+export const SUPER_ADMIN_HOME = "/dashboard";
+export const SHOP_ADMIN_HOME = "/admin";
+export const NO_ACCESS_PATH = "/forbidden";
+
+/**
+ * Where a signed-in person belongs: the Super Admin area, the shop admin area, or the "no access" page.
+ * The Super Admin check comes first, so a Super Admin always lands exactly where they did before.
+ */
+export const landingPathFor = (permissions: PermissionMap): string => {
+  if (hasPermission(permissions, SUPER_ADMIN_AREA_PERMISSION)) return SUPER_ADMIN_HOME;
+  if (hasPermission(permissions, SHOP_ADMIN_AREA_PERMISSION)) return SHOP_ADMIN_HOME;
+  return NO_ACCESS_PATH;
+};

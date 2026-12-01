@@ -5,6 +5,8 @@ import { auth } from './module/auth/config/auth.js';
 import { helmetConfig } from './config/helmet.js';
 import mediaRoutes from './module/media/routes.js';
 import shopRoutes from './module/shop/routes.js';
+import myShopRoutes from './module/my-shop/routes.js';
+import staffRoutes from './module/staff/routes.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import { httpLogger } from './config/logger.js';
 const app = express();
@@ -36,6 +38,12 @@ app.use('/api/media', mediaRoutes);
 
 // Shop routes (Create, Read, Update, Delete, Search, Pagination) - all under /api/shop
 app.use('/api/shop', shopRoutes);
+
+// My shop (the signed-in shop admin's own shop) - all under /api/my-shop
+app.use('/api/my-shop', myShopRoutes);
+
+// Staff of the signed-in shop admin's own shop - all under /api/staff
+app.use('/api/staff', staffRoutes);
 
 // Global Error Handler
 app.use(errorHandler);

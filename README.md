@@ -171,6 +171,7 @@ These are suggested steps based on the scripts and config in the repo. Nothing h
    cd apps/backend
    npx prisma generate
    npx prisma db push
+   npx prisma generate --config prisma7.config.ts
    ```
    - There is **no migrations folder and no seed script** in the repo. `db push` is a suggestion, not a script defined in code.
    - `Shop.shopCode` defaults to a database function `generate_shop_code()`. Its definition is **not found in code**, so it must exist in your database or shop creation will fail.

@@ -8,7 +8,22 @@ if (!backendUrl) {
   throw new Error("BACKEND_URL is not set (e.g. http://localhost:8080). The frontend cannot reach the API without it.");
 }
 
+// Headers sent with every page. No script CSP yet: a strict one needs a nonce per request and its own testing.
+const securityHeaders = [
+  // Nobody can put this app in a frame (stops clickjacking of Delete / Block). `frame-ancestors` is the modern form.
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Other sites only learn this site's origin, never the path or the setup-link token in the address.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },

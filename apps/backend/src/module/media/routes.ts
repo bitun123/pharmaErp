@@ -53,7 +53,7 @@ mediaRoutes.get(
 mediaRoutes.get(
   "/auth",
   authenticate,
-  authorize(MEDIA_PERMISSIONS.UPLOAD),
+  authorize(MEDIA_PERMISSIONS.DIRECT_UPLOAD),
   getMediaAuthController
 );
 

@@ -1,3 +1,4 @@
+import type { AuthMembership, AuthSession } from "@repo/contracts";
 import type { PermissionMap } from "@/lib/permissions";
 
 /** "Alex Morgan" -> "AM"; falls back to "?" for empty or missing names. */
@@ -26,3 +27,35 @@ export type CurrentUser = {
   role: string | null;
   permissions: PermissionMap;
 };
+
+/** Safe, serializable session slice hydrated from Server Layout into AuthSessionProvider. */
+export interface ClientAuthSession {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    image: string | null;
+    role: string | null;
+  };
+  membership: AuthMembership | null;
+  permissions: PermissionMap;
+  shopId: string | null;
+  shopName: string | null;
+}
+
+/** Maps the server AuthSession into the safe client session object (no tokens). */
+export function toClientAuthSession(session: AuthSession): ClientAuthSession {
+  return {
+    user: {
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+      image: session.user.image ?? null,
+      role: session.membership?.role ?? session.user.role ?? null,
+    },
+    membership: session.membership ?? null,
+    permissions: session.membership?.permissions ?? {},
+    shopId: session.membership?.shopId ?? null,
+    shopName: session.membership?.shopName ?? null,
+  };
+}

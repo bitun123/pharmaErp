@@ -26,6 +26,45 @@ export const getShopAccessError = (shop: ShopAccessState | null | undefined): Ap
   return null;
 };
 
+export type MembershipAccessState = { isActive: boolean; deletedAt: Date | null };
+
+/**
+ * Turns a membership's own state (a blocked or removed staff member) into the error that stops that person.
+ * Returns null when the account is usable.
+ */
+export const getMembershipAccessError = (
+  membership: MembershipAccessState | null | undefined,
+): AppError | null => {
+  if (!membership) return null;
+  if (membership.deletedAt) {
+    return new AppError(
+      "ACCOUNT_REMOVED",
+      "Your account has been removed. Please contact your administrator.",
+      403,
+    );
+  }
+  if (!membership.isActive) {
+    return new AppError(
+      "ACCOUNT_BLOCKED",
+      "Your account has been blocked. Please contact your administrator.",
+      403,
+    );
+  }
+  return null;
+};
+
+/**
+ * Same check as `assertUserShopAccess`, for a code that is about to be emailed to an address.
+ * An address with no account passes (nothing to protect, and it must not reveal that the account is missing).
+ */
+export const assertEmailShopAccess = async (email: string): Promise<void> => {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  if (user) await assertUserShopAccess(user.id);
+};
+
 /**
  * Used at sign-in. A Super Admin is never affected. Everyone else is checked against
  * the shop they belong to (membership) and the shop they administer (adminId), so a
@@ -37,7 +76,12 @@ export const assertUserShopAccess = async (userId: string): Promise<void> => {
     select: {
       shop: { select: { isActive: true, deletedAt: true } },
       membership: {
-        select: { role: true, shop: { select: { isActive: true, deletedAt: true } } },
+        select: {
+          role: true,
+          isActive: true,
+          deletedAt: true,
+          shop: { select: { isActive: true, deletedAt: true } },
+        },
       },
     },
   });
@@ -45,6 +89,8 @@ export const assertUserShopAccess = async (userId: string): Promise<void> => {
   if (!user || user.membership?.role === "SUPER_ADMIN") return;
 
   const error =
-    getShopAccessError(user.membership?.shop) ?? getShopAccessError(user.shop);
+    getShopAccessError(user.membership?.shop) ??
+    getShopAccessError(user.shop) ??
+    getMembershipAccessError(user.membership);
   if (error) throw error;
 };

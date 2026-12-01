@@ -4,7 +4,7 @@ import { auth } from "../module/auth/config/auth.js";
 import { prisma } from "../module/auth/config/database.js";
 import { resolveEffectivePermissions, type PermissionMap } from "../module/auth/service/membership.service.js";
 import { AppError } from "../error/app-error.js";
-import { getShopAccessError } from "../module/shop/shop-access.service.js";
+import { getMembershipAccessError, getShopAccessError } from "../module/shop/shop-access.service.js";
 import type { PlatformRole } from "../generated/prisma/enums.js";
 
 declare global {
@@ -44,6 +44,8 @@ export const authenticate = async (
         role: true,
         shopId: true,
         permissions: true,
+        isActive: true,
+        deletedAt: true,
         shop: { select: { isActive: true, deletedAt: true } },
       },
     });
@@ -55,8 +57,9 @@ export const authenticate = async (
     // A blocked or deleted shop locks out its admin and staff immediately,
     // even if they still hold a valid session. Super admins are never tied to a shop.
     if (role !== "SUPER_ADMIN") {
-      const shopError = getShopAccessError(membership?.shop);
-      if (shopError) throw shopError;
+      const accessError =
+        getShopAccessError(membership?.shop) ?? getMembershipAccessError(membership);
+      if (accessError) throw accessError;
     }
 
     req.user = {

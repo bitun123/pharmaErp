@@ -4,6 +4,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { requirePermission } from "@/lib/dal";
 import { SUPER_ADMIN_AREA_PERMISSION } from "@/lib/permissions";
+import { toClientAuthSession } from "@/lib/user";
 
 // Checks the session on the server before anything renders, then reads the sidebar's
 // saved open/collapsed state (cookie set by the shadcn sidebar).
@@ -15,11 +16,7 @@ async function AuthorizedShell({ children }: { children: ReactNode }) {
   return (
     <DashboardShell
       defaultOpen={defaultOpen}
-      user={{
-        name: session.user.name,
-        role: session.membership?.role ?? null,
-        permissions: session.membership?.permissions ?? {},
-      }}
+      session={toClientAuthSession(session)}
     >
       {children}
     </DashboardShell>

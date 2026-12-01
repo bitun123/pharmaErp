@@ -4,6 +4,8 @@ import {
   updateShopSchema,
   listShopsQuerySchema,
   setAdminPasswordSchema,
+  deleteShopSchema,
+  setShopStatusSchema,
 } from "@repo/contracts";
 import {
   createShopService,
@@ -11,6 +13,7 @@ import {
   getShopByIdService,
   updateShopService,
   deleteShopService,
+  setShopStatusService,
   setAdminPasswordService,
 } from "./service.js";
 
@@ -142,12 +145,37 @@ export const deleteShopController = async (
 ) => {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const result = await deleteShopService(id);
+    const validatedData = deleteShopSchema.parse(req.body);
+    const result = await deleteShopService(id, validatedData, req.user.id);
 
     res.status(200).json({
       success: true,
       message: result.message,
       data: { id: result.id },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Controller to block or unblock a shop. A reason is required to block.
+ * Accessible only by SUPERADMIN.
+ */
+export const setShopStatusController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const validatedData = setShopStatusSchema.parse(req.body);
+    const shop = await setShopStatusService(id, validatedData, req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: shop.isActive ? "Shop activated successfully." : "Shop blocked successfully.",
+      data: shop,
     });
   } catch (error) {
     next(error);

@@ -19,6 +19,7 @@ export interface AuthMembership {
   id: string;
   role: string;
   shopId: string | null;
+  shopName: string | null;
   title: string | null;
   permissions: Record<string, boolean | "all">;
 }

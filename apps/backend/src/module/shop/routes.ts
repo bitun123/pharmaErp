@@ -8,6 +8,7 @@ import {
   getShopByIdController,
   updateShopController,
   deleteShopController,
+  setShopStatusController,
   setAdminPasswordController,
 } from "./controller.js";
 
@@ -69,8 +70,21 @@ routes.patch(
 );
 
 /**
+ * PATCH /api/shop/:id/status
+ * Blocks (isActive: false) or unblocks (isActive: true) a shop. Body: { isActive, reason }.
+ * A reason is required to block. Blocking signs out the shop's admin and staff.
+ * Accessible ONLY by SUPERADMIN.
+ */
+routes.patch(
+  "/:id/status",
+  authenticate,
+  authorize(SHOP_PERMISSIONS.UPDATE),
+  setShopStatusController
+);
+
+/**
  * DELETE /api/shop/:id
- * Deletes a shop.
+ * Deletes a shop. Body: { reason } (required).
  * Accessible ONLY by SUPERADMIN.
  */
 routes.delete(

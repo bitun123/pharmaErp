@@ -64,6 +64,7 @@ This file is mandatory. The agent must read and follow these rules before starti
 ## 9. Standard Agent Rules
 - Work on one task at a time; do not try to do everything in a single message.
 - **Verification Gate:** Before marking any task or phase as "done", run typecheck, linter, and relevant tests. Never mark a task complete if the build, types, lint, or tests fail.
+- **Scoped Verification (saves time and tokens):** After any change, test ONLY the changed files and the flows that use them (the files that import them and the screens or APIs they feed). Do not scan, lint, build or re-run the whole project or every test suite for a small change. Check that those features work properly, and report what was checked. Widen the check only when the change is shared or global (for example `packages/contracts`, `lib/`, config, auth or permission code) or when the owner asks.
 - Stop after completing a phase and ask: `"Next phase?"`
 - Give crisp answers: lead with a direct 3–4 line summary, and provide details only when asked.
 - Respond using bullet points and tables rather than long paragraphs.

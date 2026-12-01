@@ -403,7 +403,9 @@ export const ModelName = {
   Verification: 'Verification',
   Membership: 'Membership',
   Shop: 'Shop',
-  TwoFactor: 'TwoFactor'
+  ShopStatusLog: 'ShopStatusLog',
+  TwoFactor: 'TwoFactor',
+  StaffStatusLog: 'StaffStatusLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "membership" | "shop" | "twoFactor"
+    modelProps: "user" | "session" | "account" | "verification" | "membership" | "shop" | "shopStatusLog" | "twoFactor" | "staffStatusLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -867,6 +869,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ShopStatusLog: {
+      payload: Prisma.$ShopStatusLogPayload<ExtArgs>
+      fields: Prisma.ShopStatusLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShopStatusLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShopStatusLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>
+        }
+        findFirst: {
+          args: Prisma.ShopStatusLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShopStatusLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>
+        }
+        findMany: {
+          args: Prisma.ShopStatusLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>[]
+        }
+        create: {
+          args: Prisma.ShopStatusLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>
+        }
+        createMany: {
+          args: Prisma.ShopStatusLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShopStatusLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>[]
+        }
+        delete: {
+          args: Prisma.ShopStatusLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>
+        }
+        update: {
+          args: Prisma.ShopStatusLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShopStatusLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShopStatusLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShopStatusLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShopStatusLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShopStatusLogPayload>
+        }
+        aggregate: {
+          args: Prisma.ShopStatusLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShopStatusLog>
+        }
+        groupBy: {
+          args: Prisma.ShopStatusLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShopStatusLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShopStatusLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShopStatusLogCountAggregateOutputType> | number
+        }
+      }
+    }
     TwoFactor: {
       payload: Prisma.$TwoFactorPayload<ExtArgs>
       fields: Prisma.TwoFactorFieldRefs
@@ -938,6 +1014,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TwoFactorCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TwoFactorCountAggregateOutputType> | number
+        }
+      }
+    }
+    StaffStatusLog: {
+      payload: Prisma.$StaffStatusLogPayload<ExtArgs>
+      fields: Prisma.StaffStatusLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StaffStatusLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StaffStatusLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>
+        }
+        findFirst: {
+          args: Prisma.StaffStatusLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StaffStatusLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>
+        }
+        findMany: {
+          args: Prisma.StaffStatusLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>[]
+        }
+        create: {
+          args: Prisma.StaffStatusLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>
+        }
+        createMany: {
+          args: Prisma.StaffStatusLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StaffStatusLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>[]
+        }
+        delete: {
+          args: Prisma.StaffStatusLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>
+        }
+        update: {
+          args: Prisma.StaffStatusLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.StaffStatusLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StaffStatusLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StaffStatusLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.StaffStatusLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StaffStatusLogPayload>
+        }
+        aggregate: {
+          args: Prisma.StaffStatusLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStaffStatusLog>
+        }
+        groupBy: {
+          args: Prisma.StaffStatusLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StaffStatusLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StaffStatusLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StaffStatusLogCountAggregateOutputType> | number
         }
       }
     }
@@ -1049,6 +1199,8 @@ export const MembershipScalarFieldEnum = {
   role: 'role',
   title: 'title',
   permissions: 'permissions',
+  isActive: 'isActive',
+  deletedAt: 'deletedAt',
   shopId: 'shopId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1075,6 +1227,18 @@ export const ShopScalarFieldEnum = {
 export type ShopScalarFieldEnum = (typeof ShopScalarFieldEnum)[keyof typeof ShopScalarFieldEnum]
 
 
+export const ShopStatusLogScalarFieldEnum = {
+  id: 'id',
+  shopId: 'shopId',
+  action: 'action',
+  reason: 'reason',
+  performedById: 'performedById',
+  createdAt: 'createdAt'
+} as const
+
+export type ShopStatusLogScalarFieldEnum = (typeof ShopStatusLogScalarFieldEnum)[keyof typeof ShopStatusLogScalarFieldEnum]
+
+
 export const TwoFactorScalarFieldEnum = {
   id: 'id',
   secret: 'secret',
@@ -1086,6 +1250,18 @@ export const TwoFactorScalarFieldEnum = {
 } as const
 
 export type TwoFactorScalarFieldEnum = (typeof TwoFactorScalarFieldEnum)[keyof typeof TwoFactorScalarFieldEnum]
+
+
+export const StaffStatusLogScalarFieldEnum = {
+  id: 'id',
+  membershipId: 'membershipId',
+  action: 'action',
+  reason: 'reason',
+  performedById: 'performedById',
+  createdAt: 'createdAt'
+} as const
+
+export type StaffStatusLogScalarFieldEnum = (typeof StaffStatusLogScalarFieldEnum)[keyof typeof StaffStatusLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1198,6 +1374,20 @@ export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
+ * Reference to a field of type 'ShopStatusAction'
+ */
+export type EnumShopStatusActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ShopStatusAction'>
+    
+
+
+/**
+ * Reference to a field of type 'ShopStatusAction[]'
+ */
+export type ListEnumShopStatusActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ShopStatusAction[]'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -1208,6 +1398,20 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StaffStatusAction'
+ */
+export type EnumStaffStatusActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffStatusAction'>
+    
+
+
+/**
+ * Reference to a field of type 'StaffStatusAction[]'
+ */
+export type ListEnumStaffStatusActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffStatusAction[]'>
     
 
 
@@ -1381,7 +1585,9 @@ export type GlobalOmitConfig = {
   verification?: Prisma.VerificationOmit
   membership?: Prisma.MembershipOmit
   shop?: Prisma.ShopOmit
+  shopStatusLog?: Prisma.ShopStatusLogOmit
   twoFactor?: Prisma.TwoFactorOmit
+  staffStatusLog?: Prisma.StaffStatusLogOmit
 }
 
 /* Types for Logging */

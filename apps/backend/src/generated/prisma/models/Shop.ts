@@ -240,6 +240,7 @@ export type ShopWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"Shop"> | Date | string | null
   admin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   members?: Prisma.MembershipListRelationFilter
+  statusLogs?: Prisma.ShopStatusLogListRelationFilter
 }
 
 export type ShopOrderByWithRelationInput = {
@@ -257,6 +258,7 @@ export type ShopOrderByWithRelationInput = {
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   admin?: Prisma.UserOrderByWithRelationInput
   members?: Prisma.MembershipOrderByRelationAggregateInput
+  statusLogs?: Prisma.ShopStatusLogOrderByRelationAggregateInput
 }
 
 export type ShopWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +279,7 @@ export type ShopWhereUniqueInput = Prisma.AtLeast<{
   deletedAt?: Prisma.DateTimeNullableFilter<"Shop"> | Date | string | null
   admin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   members?: Prisma.MembershipListRelationFilter
+  statusLogs?: Prisma.ShopStatusLogListRelationFilter
 }, "id" | "shopCode" | "slug" | "logoFileId" | "adminId">
 
 export type ShopOrderByWithAggregationInput = {
@@ -329,6 +332,7 @@ export type ShopCreateInput = {
   deletedAt?: Date | string | null
   admin?: Prisma.UserCreateNestedOneWithoutShopInput
   members?: Prisma.MembershipCreateNestedManyWithoutShopInput
+  statusLogs?: Prisma.ShopStatusLogCreateNestedManyWithoutShopInput
 }
 
 export type ShopUncheckedCreateInput = {
@@ -345,6 +349,7 @@ export type ShopUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   members?: Prisma.MembershipUncheckedCreateNestedManyWithoutShopInput
+  statusLogs?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutShopInput
 }
 
 export type ShopUpdateInput = {
@@ -361,6 +366,7 @@ export type ShopUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   admin?: Prisma.UserUpdateOneWithoutShopNestedInput
   members?: Prisma.MembershipUpdateManyWithoutShopNestedInput
+  statusLogs?: Prisma.ShopStatusLogUpdateManyWithoutShopNestedInput
 }
 
 export type ShopUncheckedUpdateInput = {
@@ -377,6 +383,7 @@ export type ShopUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.MembershipUncheckedUpdateManyWithoutShopNestedInput
+  statusLogs?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutShopNestedInput
 }
 
 export type ShopCreateManyInput = {
@@ -473,6 +480,11 @@ export type ShopMinOrderByAggregateInput = {
   deletedAt?: Prisma.SortOrder
 }
 
+export type ShopScalarRelationFilter = {
+  is?: Prisma.ShopWhereInput
+  isNot?: Prisma.ShopWhereInput
+}
+
 export type ShopCreateNestedOneWithoutAdminInput = {
   create?: Prisma.XOR<Prisma.ShopCreateWithoutAdminInput, Prisma.ShopUncheckedCreateWithoutAdminInput>
   connectOrCreate?: Prisma.ShopCreateOrConnectWithoutAdminInput
@@ -521,6 +533,20 @@ export type ShopUpdateOneWithoutMembersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ShopUpdateToOneWithWhereWithoutMembersInput, Prisma.ShopUpdateWithoutMembersInput>, Prisma.ShopUncheckedUpdateWithoutMembersInput>
 }
 
+export type ShopCreateNestedOneWithoutStatusLogsInput = {
+  create?: Prisma.XOR<Prisma.ShopCreateWithoutStatusLogsInput, Prisma.ShopUncheckedCreateWithoutStatusLogsInput>
+  connectOrCreate?: Prisma.ShopCreateOrConnectWithoutStatusLogsInput
+  connect?: Prisma.ShopWhereUniqueInput
+}
+
+export type ShopUpdateOneRequiredWithoutStatusLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.ShopCreateWithoutStatusLogsInput, Prisma.ShopUncheckedCreateWithoutStatusLogsInput>
+  connectOrCreate?: Prisma.ShopCreateOrConnectWithoutStatusLogsInput
+  upsert?: Prisma.ShopUpsertWithoutStatusLogsInput
+  connect?: Prisma.ShopWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ShopUpdateToOneWithWhereWithoutStatusLogsInput, Prisma.ShopUpdateWithoutStatusLogsInput>, Prisma.ShopUncheckedUpdateWithoutStatusLogsInput>
+}
+
 export type ShopCreateWithoutAdminInput = {
   id?: string
   shopCode?: string
@@ -534,6 +560,7 @@ export type ShopCreateWithoutAdminInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   members?: Prisma.MembershipCreateNestedManyWithoutShopInput
+  statusLogs?: Prisma.ShopStatusLogCreateNestedManyWithoutShopInput
 }
 
 export type ShopUncheckedCreateWithoutAdminInput = {
@@ -549,6 +576,7 @@ export type ShopUncheckedCreateWithoutAdminInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   members?: Prisma.MembershipUncheckedCreateNestedManyWithoutShopInput
+  statusLogs?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutShopInput
 }
 
 export type ShopCreateOrConnectWithoutAdminInput = {
@@ -580,6 +608,7 @@ export type ShopUpdateWithoutAdminInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.MembershipUpdateManyWithoutShopNestedInput
+  statusLogs?: Prisma.ShopStatusLogUpdateManyWithoutShopNestedInput
 }
 
 export type ShopUncheckedUpdateWithoutAdminInput = {
@@ -595,6 +624,7 @@ export type ShopUncheckedUpdateWithoutAdminInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.MembershipUncheckedUpdateManyWithoutShopNestedInput
+  statusLogs?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutShopNestedInput
 }
 
 export type ShopCreateWithoutMembersInput = {
@@ -610,6 +640,7 @@ export type ShopCreateWithoutMembersInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   admin?: Prisma.UserCreateNestedOneWithoutShopInput
+  statusLogs?: Prisma.ShopStatusLogCreateNestedManyWithoutShopInput
 }
 
 export type ShopUncheckedCreateWithoutMembersInput = {
@@ -625,6 +656,7 @@ export type ShopUncheckedCreateWithoutMembersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  statusLogs?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutShopInput
 }
 
 export type ShopCreateOrConnectWithoutMembersInput = {
@@ -656,6 +688,7 @@ export type ShopUpdateWithoutMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   admin?: Prisma.UserUpdateOneWithoutShopNestedInput
+  statusLogs?: Prisma.ShopStatusLogUpdateManyWithoutShopNestedInput
 }
 
 export type ShopUncheckedUpdateWithoutMembersInput = {
@@ -671,6 +704,87 @@ export type ShopUncheckedUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusLogs?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutShopNestedInput
+}
+
+export type ShopCreateWithoutStatusLogsInput = {
+  id?: string
+  shopCode?: string
+  name: string
+  slug: string
+  logo?: string | null
+  address?: string | null
+  logoFileId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  admin?: Prisma.UserCreateNestedOneWithoutShopInput
+  members?: Prisma.MembershipCreateNestedManyWithoutShopInput
+}
+
+export type ShopUncheckedCreateWithoutStatusLogsInput = {
+  id?: string
+  shopCode?: string
+  name: string
+  slug: string
+  logo?: string | null
+  address?: string | null
+  logoFileId?: string | null
+  adminId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.MembershipUncheckedCreateNestedManyWithoutShopInput
+}
+
+export type ShopCreateOrConnectWithoutStatusLogsInput = {
+  where: Prisma.ShopWhereUniqueInput
+  create: Prisma.XOR<Prisma.ShopCreateWithoutStatusLogsInput, Prisma.ShopUncheckedCreateWithoutStatusLogsInput>
+}
+
+export type ShopUpsertWithoutStatusLogsInput = {
+  update: Prisma.XOR<Prisma.ShopUpdateWithoutStatusLogsInput, Prisma.ShopUncheckedUpdateWithoutStatusLogsInput>
+  create: Prisma.XOR<Prisma.ShopCreateWithoutStatusLogsInput, Prisma.ShopUncheckedCreateWithoutStatusLogsInput>
+  where?: Prisma.ShopWhereInput
+}
+
+export type ShopUpdateToOneWithWhereWithoutStatusLogsInput = {
+  where?: Prisma.ShopWhereInput
+  data: Prisma.XOR<Prisma.ShopUpdateWithoutStatusLogsInput, Prisma.ShopUncheckedUpdateWithoutStatusLogsInput>
+}
+
+export type ShopUpdateWithoutStatusLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  shopCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  admin?: Prisma.UserUpdateOneWithoutShopNestedInput
+  members?: Prisma.MembershipUpdateManyWithoutShopNestedInput
+}
+
+export type ShopUncheckedUpdateWithoutStatusLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  shopCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.MembershipUncheckedUpdateManyWithoutShopNestedInput
 }
 
 
@@ -680,10 +794,12 @@ export type ShopUncheckedUpdateWithoutMembersInput = {
 
 export type ShopCountOutputType = {
   members: number
+  statusLogs: number
 }
 
 export type ShopCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | ShopCountOutputTypeCountMembersArgs
+  statusLogs?: boolean | ShopCountOutputTypeCountStatusLogsArgs
 }
 
 /**
@@ -703,6 +819,13 @@ export type ShopCountOutputTypeCountMembersArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.MembershipWhereInput
 }
 
+/**
+ * ShopCountOutputType without action
+ */
+export type ShopCountOutputTypeCountStatusLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShopStatusLogWhereInput
+}
+
 
 export type ShopSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -719,6 +842,7 @@ export type ShopSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   deletedAt?: boolean
   admin?: boolean | Prisma.Shop$adminArgs<ExtArgs>
   members?: boolean | Prisma.Shop$membersArgs<ExtArgs>
+  statusLogs?: boolean | Prisma.Shop$statusLogsArgs<ExtArgs>
   _count?: boolean | Prisma.ShopCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["shop"]>
 
@@ -773,6 +897,7 @@ export type ShopOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type ShopInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   admin?: boolean | Prisma.Shop$adminArgs<ExtArgs>
   members?: boolean | Prisma.Shop$membersArgs<ExtArgs>
+  statusLogs?: boolean | Prisma.Shop$statusLogsArgs<ExtArgs>
   _count?: boolean | Prisma.ShopCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ShopIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -787,6 +912,7 @@ export type $ShopPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     admin: Prisma.$UserPayload<ExtArgs> | null
     members: Prisma.$MembershipPayload<ExtArgs>[]
+    statusLogs: Prisma.$ShopStatusLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1197,6 +1323,7 @@ export interface Prisma__ShopClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   admin<T extends Prisma.Shop$adminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Shop$adminArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Shop$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Shop$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  statusLogs<T extends Prisma.Shop$statusLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Shop$statusLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShopStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1679,6 +1806,30 @@ export type Shop$membersArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.MembershipScalarFieldEnum | Prisma.MembershipScalarFieldEnum[]
+}
+
+/**
+ * Shop.statusLogs
+ */
+export type Shop$statusLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShopStatusLog
+   */
+  select?: Prisma.ShopStatusLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShopStatusLog
+   */
+  omit?: Prisma.ShopStatusLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShopStatusLogInclude<ExtArgs> | null
+  where?: Prisma.ShopStatusLogWhereInput
+  orderBy?: Prisma.ShopStatusLogOrderByWithRelationInput | Prisma.ShopStatusLogOrderByWithRelationInput[]
+  cursor?: Prisma.ShopStatusLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShopStatusLogScalarFieldEnum | Prisma.ShopStatusLogScalarFieldEnum[]
 }
 
 /**

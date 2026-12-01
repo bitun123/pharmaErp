@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
+import { landingPathFor } from "@/lib/permissions";
 import { maskEmail } from "@/lib/user";
 import {
   getSession,
@@ -10,6 +11,7 @@ import {
   resetPassword,
   sendOtp,
   sendTwoFactorOtp,
+  setAdminPassword,
   signIn,
   signOut,
   signUp,
@@ -46,15 +48,16 @@ export function useSession() {
  * Accounts without the code requirement get their session right away.
  */
 export function useSignIn() {
-  const queryClient = useQueryClient();
   const router = useRouter();
 
   return useMutation({
     mutationFn: signIn,
     onSuccess: async (result, variables) => {
       if (!isTwoFactorChallenge(result)) {
-        await queryClient.invalidateQueries({ queryKey: authKeys.session });
-        router.replace(DASHBOARD_PATH);
+        // No extra session request: if the sign-in answer already says who this is, go straight to their home.
+        // Otherwise go to /dashboard, where the server (which checks the session anyway) forwards them.
+        const permissions = result.membership?.permissions;
+        router.replace(permissions ? landingPathFor(permissions) : DASHBOARD_PATH);
         router.refresh();
         return;
       }
@@ -109,7 +112,7 @@ export function useSendTwoFactorOtp() {
   });
 }
 
-/** Step 2 of login: check the emailed code. The server starts the session, then we go to the dashboard. */
+/** Step 2 of login: check the emailed code. The server starts the session, then we go straight to the user's home screen. */
 export function useVerifyTwoFactor() {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -118,9 +121,20 @@ export function useVerifyTwoFactor() {
     mutationFn: verifyTwoFactorOtp,
     onSuccess: async () => {
       clearPendingOtpEmail();
-      await queryClient.invalidateQueries({ queryKey: authKeys.session });
-      toast.add({ type: "success", title: "Verified", description: "Redirecting to dashboard..." });
-      router.replace(DASHBOARD_PATH);
+      toast.add({ type: "success", title: "Verified", description: "Redirecting..." });
+
+      let target = DASHBOARD_PATH;
+      try {
+        const session = await getSession();
+        if (session) {
+          queryClient.setQueryData(authKeys.session, session);
+          target = landingPathFor(session.membership?.permissions ?? {});
+        }
+      } catch {
+        // Fallback to /dashboard where the server DAL will route the user safely.
+      }
+
+      router.replace(target);
       router.refresh();
     },
   });
@@ -143,6 +157,20 @@ export function useResetPassword() {
     mutationFn: resetPassword,
     onSuccess: () => {
       toast.add({ type: "success", title: "Password updated. Please sign in." });
+      router.replace(SIGN_IN_PATH);
+    },
+  });
+}
+
+/** Sets the administrator's password from the invitation link, then goes to sign-in. The page shows its own errors. */
+export function useSetAdminPassword() {
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: setAdminPassword,
+    meta: { silent: true },
+    onSuccess: () => {
+      toast.add({ type: "success", title: "Password set. Please sign in." });
       router.replace(SIGN_IN_PATH);
     },
   });
