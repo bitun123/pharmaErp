@@ -7,6 +7,7 @@ import mediaRoutes from './module/media/routes.js';
 import shopRoutes from './module/shop/routes.js';
 import myShopRoutes from './module/my-shop/routes.js';
 import staffRoutes from './module/staff/routes.js';
+import inventoryRoutes from './module/inventory/routes.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import { httpLogger } from './config/logger.js';
 const app = express();
@@ -44,6 +45,9 @@ app.use('/api/my-shop', myShopRoutes);
 
 // Staff of the signed-in shop admin's own shop - all under /api/staff
 app.use('/api/staff', staffRoutes);
+
+// Inventory (the signed-in user's own shop catalog) - all under /api/inventory
+app.use('/api/inventory', inventoryRoutes);
 
 // Global Error Handler
 app.use(errorHandler);

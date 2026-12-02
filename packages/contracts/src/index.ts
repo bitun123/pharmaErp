@@ -3,5 +3,7 @@ export * from "./resolver";
 export * from "./types/auth.types";
 export * from "./types/shop.types";
 export * from "./types/staff.types";
+export * from "./types/inventory.types";
 export * from "./zod/shop.zod";
 export * from "./zod/staff.zod";
+export * from "./zod/inventory.zod";

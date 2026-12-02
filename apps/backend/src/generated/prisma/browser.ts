@@ -62,3 +62,8 @@ export type TwoFactor = Prisma.TwoFactorModel
  * 
  */
 export type StaffStatusLog = Prisma.StaffStatusLogModel
+/**
+ * Model Medicine
+ * 
+ */
+export type Medicine = Prisma.MedicineModel

@@ -194,6 +194,8 @@ export const createShopService = async (input: CreateShopInput) => {
           emailVerified: true,
           twoFactorEnabled: true,
           phoneNumber: input.adminPhone,
+          // Matches the membership role created below (access itself is decided by the membership).
+          role: "ADMIN",
         },
         select: { id: true },
       });

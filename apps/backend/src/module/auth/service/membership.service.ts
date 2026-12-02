@@ -42,17 +42,18 @@ export const hasPermission = (
 
 /**
  * Effective permissions for a user. The membership is the source of truth.
- * A SUPER_ADMIN always gets at least the full role template on top of whatever is
- * stored. That keeps a stale row from locking out the platform, and means newly
- * added permissions (e.g. media:*) reach existing super admins without a backfill.
+ * A SUPER_ADMIN and a shop ADMIN always get at least the full role template on top of
+ * whatever is stored. That keeps a stale row from locking out the platform or a shop, and
+ * means newly added permissions (e.g. inventory:*) reach existing admins without a backfill.
+ * STAFF only have what their admin granted (stored).
  */
 export const resolveEffectivePermissions = (
   role: string | null | undefined,
   rawPermissions: unknown,
 ): PermissionMap => {
   const stored = normalizePermissions(rawPermissions);
-  if (role === "SUPER_ADMIN") {
-    return { ...stored, ...buildPermissions("SUPER_ADMIN") };
+  if (role === "SUPER_ADMIN" || role === "ADMIN") {
+    return { ...stored, ...buildPermissions(role) };
   }
   return stored;
 };

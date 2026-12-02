@@ -87,19 +87,20 @@ export function useSignUp() {
 }
 
 /**
- * Signs out. The local cache is cleared and the user is sent to sign-in
- * even if the request fails, so a stale session never stays on screen.
+ * Signs out. The local cache is cleared and the user is sent to sign-in even if the request fails, so a stale
+ * session never stays on screen. The move to sign-in is a full page load on purpose: a client-side navigation
+ * keeps the old sign-in page's state alive (its "credentials verified" banner, disabled fields and the typed
+ * email and password), while a full load starts the page clean and drops everything held in memory.
  */
 export function useSignOut() {
   const queryClient = useQueryClient();
-  const router = useRouter();
 
   return useMutation({
     mutationFn: signOut,
     onSettled: () => {
       queryClient.clear();
-      router.replace(SIGN_IN_PATH);
-      router.refresh();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(SIGN_IN_PATH);
     },
   });
 }

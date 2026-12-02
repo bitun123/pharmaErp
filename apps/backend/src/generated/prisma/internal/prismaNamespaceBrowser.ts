@@ -59,7 +59,8 @@ export const ModelName = {
   Shop: 'Shop',
   ShopStatusLog: 'ShopStatusLog',
   TwoFactor: 'TwoFactor',
-  StaffStatusLog: 'StaffStatusLog'
+  StaffStatusLog: 'StaffStatusLog',
+  Medicine: 'Medicine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -210,6 +211,29 @@ export const StaffStatusLogScalarFieldEnum = {
 } as const
 
 export type StaffStatusLogScalarFieldEnum = (typeof StaffStatusLogScalarFieldEnum)[keyof typeof StaffStatusLogScalarFieldEnum]
+
+
+export const MedicineScalarFieldEnum = {
+  id: 'id',
+  shopId: 'shopId',
+  name: 'name',
+  strength: 'strength',
+  genericName: 'genericName',
+  manufacturer: 'manufacturer',
+  category: 'category',
+  unit: 'unit',
+  gstRate: 'gstRate',
+  mrp: 'mrp',
+  barcode: 'barcode',
+  dedupeKey: 'dedupeKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt',
+  deletedReason: 'deletedReason',
+  deletedById: 'deletedById'
+} as const
+
+export type MedicineScalarFieldEnum = (typeof MedicineScalarFieldEnum)[keyof typeof MedicineScalarFieldEnum]
 
 
 export const SortOrder = {

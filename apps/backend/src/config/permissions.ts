@@ -19,6 +19,14 @@ export const STAFF_PERMISSIONS = {
   DELETE: "staff:delete",
 } as const;
 
+// The medicine catalog of the caller's own shop. Staff only get these when their admin grants them.
+export const INVENTORY_PERMISSIONS = {
+  READ: "inventory:read",
+  CREATE: "inventory:create",
+  UPDATE: "inventory:update",
+  DELETE: "inventory:delete",
+} as const;
+
 export const MEDIA_PERMISSIONS = {
   UPLOAD: "media:upload",
   READ: "media:read",
@@ -31,12 +39,14 @@ export type Permission =
   | (typeof SHOP_PERMISSIONS)[keyof typeof SHOP_PERMISSIONS]
   | (typeof SHOP_OWN_PERMISSIONS)[keyof typeof SHOP_OWN_PERMISSIONS]
   | (typeof STAFF_PERMISSIONS)[keyof typeof STAFF_PERMISSIONS]
+  | (typeof INVENTORY_PERMISSIONS)[keyof typeof INVENTORY_PERMISSIONS]
   | (typeof MEDIA_PERMISSIONS)[keyof typeof MEDIA_PERMISSIONS];
 
 export const ALL_PERMISSIONS: readonly Permission[] = [
   ...Object.values(SHOP_PERMISSIONS),
   ...Object.values(SHOP_OWN_PERMISSIONS),
   ...Object.values(STAFF_PERMISSIONS),
+  ...Object.values(INVENTORY_PERMISSIONS),
   ...Object.values(MEDIA_PERMISSIONS),
 ];
 
@@ -54,7 +64,7 @@ export const SHOP_ROLE_PERMISSIONS = {
     MEDIA_PERMISSIONS.DIRECT_UPLOAD,
   ],
 
-  // A shop admin: their own shop, their own staff, and logo upload through the checked endpoint only.
+  // A shop admin: their own shop, their own staff, their inventory, and logo upload through the checked endpoint only.
   ADMIN: [
     SHOP_OWN_PERMISSIONS.READ,
     SHOP_OWN_PERMISSIONS.UPDATE,
@@ -62,6 +72,10 @@ export const SHOP_ROLE_PERMISSIONS = {
     STAFF_PERMISSIONS.READ,
     STAFF_PERMISSIONS.UPDATE,
     STAFF_PERMISSIONS.DELETE,
+    INVENTORY_PERMISSIONS.READ,
+    INVENTORY_PERMISSIONS.CREATE,
+    INVENTORY_PERMISSIONS.UPDATE,
+    INVENTORY_PERMISSIONS.DELETE,
     MEDIA_PERMISSIONS.UPLOAD,
   ],
 
@@ -69,8 +83,8 @@ export const SHOP_ROLE_PERMISSIONS = {
 } as const;
 
 // The only permissions a shop admin may give to staff (and only ones the admin holds themselves).
-// Empty until the pharmacy features add permissions that staff can be given.
-export const STAFF_GRANTABLE_PERMISSIONS: readonly Permission[] = [];
+// Grows with each pharmacy feature that staff can be given access to.
+export const STAFF_GRANTABLE_PERMISSIONS: readonly Permission[] = [...Object.values(INVENTORY_PERMISSIONS)];
 
 export type RoleKey = keyof typeof SHOP_ROLE_PERMISSIONS;
 

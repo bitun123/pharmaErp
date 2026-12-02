@@ -39,6 +39,7 @@ model User {
   shop          Shop?
   shopStatusActions ShopStatusLog[]
   staffStatusActions StaffStatusLog[]
+  deletedMedicines   Medicine[]
 
   // Sign-in needs an emailed code while this is true (Better Auth two-factor plugin).
   twoFactorEnabled Boolean? @default(false)
@@ -150,6 +151,7 @@ model Shop {
   deletedAt DateTime?
 
   statusLogs ShopStatusLog[]
+  medicines  Medicine[]
 }
 
 enum ShopStatusAction {
@@ -211,4 +213,39 @@ model StaffStatusLog {
 
   @@index([membershipId, createdAt])
   @@map("staff_status_log")
+}
+
+// A medicine in one shop's catalog (inventory module). Each shop has its own catalog.
+// Medicines are only soft-deleted: deletedAt / deletedReason / deletedById record who removed it and why.
+model Medicine {
+  id     String @id @default(cuid())
+  shopId String
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  name         String
+  strength     String? // e.g. "500 mg". Blank = none.
+  genericName  String?
+  manufacturer String?
+  category     String? // e.g. Tablet, Syrup, Injection
+  unit         String // free text, e.g. "strip", "bottle"
+  gstRate      Decimal @db.Decimal(5, 2) // percent, 0 to 100
+  mrp          Decimal? @db.Decimal(12, 2)
+  barcode      String? // unique within a shop when given
+
+  // Lower-cased "name|strength|manufacturer", built in code. Unique per shop, so the same medicine cannot be added
+  // twice. On delete it is renamed (and the barcode cleared) to free them for reuse, like a deleted shop's slug.
+  dedupeKey String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deletedAt     DateTime?
+  deletedReason String?
+  deletedById   String?
+  deletedBy     User?     @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+
+  @@unique([shopId, dedupeKey])
+  @@unique([shopId, barcode])
+  @@index([shopId, deletedAt])
+  @@map("medicine")
 }

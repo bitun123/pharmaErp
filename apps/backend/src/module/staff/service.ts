@@ -124,7 +124,8 @@ export const createStaffService = async (
 
     const { staff, setupToken } = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
-        data: { name, email, emailVerified: true, twoFactorEnabled: true, phoneNumber: input.phone },
+        // role matches the STAFF membership created below (access itself is decided by the membership).
+        data: { name, email, emailVerified: true, twoFactorEnabled: true, phoneNumber: input.phone, role: "STAFF" },
         select: { id: true },
       });
       const setupToken = await createPasswordSetupToken(tx, email);
