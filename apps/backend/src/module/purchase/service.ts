@@ -4,14 +4,15 @@ import { logger } from "../../config/logger.js";
 import { deleteImage, uploadImage } from "../../services/imagekit.service.js";
 import { getImageKitConfig } from "../../config/imagekit.js";
 import { inngest } from "../../utils/inngest/client.js";
-import { makeNormalizedBatch, makeNormalizedName } from "../../utils/inventory/normalize.js";
+import { makeDedupeKey, makeNormalizedBatch, makeNormalizedName } from "../../utils/inventory/normalize.js";
 import { isUniqueViolation } from "../../utils/prisma-errors.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import { InvoiceSource, InvoiceStatus, PurchaseItemStatus } from "../../generated/prisma/enums.js";
+import { InvoiceSource, InvoiceStatus, MedicineCategory, PurchaseItemStatus } from "../../generated/prisma/enums.js";
 import type {
   ApprovePurchaseInvoiceInput,
   ListPurchaseInvoicesQuery,
   ScanBillInput,
+  UpdatePurchaseInvoiceItemInput,
 } from "@repo/contracts";
 
 const SORTABLE_FIELDS = new Set(["createdAt", "invoiceDate", "totalAmount", "status"]);
@@ -303,13 +304,17 @@ export const approvePurchaseInvoiceService = async (
     );
   }
 
-  const medicineIds = [...new Set(input.items.map((i) => i.medicineId))];
-  const validMedicines = await prisma.medicine.findMany({
-    where: { id: { in: medicineIds }, ShopId: shopId, deletedAt: null },
-    select: { id: true },
-  });
+  const providedMedicineIds = [
+    ...new Set(input.items.map((i) => i.medicineId).filter((id): id is string => Boolean(id))),
+  ];
+  const validMedicines = providedMedicineIds.length
+    ? await prisma.medicine.findMany({
+        where: { id: { in: providedMedicineIds }, ShopId: shopId, deletedAt: null },
+        select: { id: true, name: true },
+      })
+    : [];
 
-  if (validMedicines.length !== medicineIds.length) {
+  if (validMedicines.length !== providedMedicineIds.length) {
     throw new AppError(
       "MEDICINE_NOT_FOUND",
       "One or more selected medicines do not exist or have been removed from this shop.",
@@ -317,20 +322,140 @@ export const approvePurchaseInvoiceService = async (
     );
   }
 
+  const medicineById = new Map(validMedicines.map((m) => [m.id, m]));
   const computedTotal =
     input.totalAmount ??
     input.items.reduce((sum, item) => sum + item.quantity * item.purchasePrice, 0);
 
-  return await prisma.$transaction(async (tx) => {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const resolvedByDedupe = new Map<string, { id: string; name: string }>();
+      const matchedMedicines = new Map<string, { id: string; name: string }>();
+      const createdMedicines = new Map<string, { id: string; name: string }>();
+      const resolvedItems: Array<{
+        item: ApprovePurchaseInvoiceInput["items"][number];
+        medicine: { id: string; name: string };
+      }> = [];
+
+      for (const item of input.items) {
+        let resolvedMedicine = item.medicineId ? medicineById.get(item.medicineId) : undefined;
+
+        if (resolvedMedicine) {
+          matchedMedicines.set(resolvedMedicine.id, resolvedMedicine);
+        } else {
+          const targetName = (item.medicineName?.trim() || item.name.trim()).replace(/\s+/g, " ").slice(0, 150);
+          const dedupeKey = makeDedupeKey(targetName, item.strength, item.manufacturer);
+
+          resolvedMedicine = resolvedByDedupe.get(dedupeKey);
+
+          if (!resolvedMedicine) {
+            const byDedupe = await tx.medicine.findUnique({
+              where: { ShopId_dedupeKey: { ShopId: shopId, dedupeKey } },
+              select: { id: true, name: true, deletedAt: true },
+            });
+
+            if (byDedupe) {
+              if (byDedupe.deletedAt) {
+                resolvedMedicine = await tx.medicine.update({
+                  where: { id: byDedupe.id },
+                  data: {
+                    deletedAt: null,
+                    deletedReason: null,
+                    deletedById: null,
+                    isActive: true,
+                    ...(item.mrp > 0 ? { mrp: item.mrp } : {}),
+                  },
+                  select: { id: true, name: true },
+                });
+                createdMedicines.set(resolvedMedicine.id, resolvedMedicine);
+              } else {
+                resolvedMedicine = { id: byDedupe.id, name: byDedupe.name };
+                matchedMedicines.set(resolvedMedicine.id, resolvedMedicine);
+              }
+            } else {
+              const byName = await tx.medicine.findFirst({
+                where: {
+                  ShopId: shopId,
+                  deletedAt: null,
+                  name: { mode: "insensitive", equals: targetName },
+                },
+                select: { id: true, name: true },
+              });
+
+              if (byName) {
+                resolvedMedicine = byName;
+                matchedMedicines.set(resolvedMedicine.id, resolvedMedicine);
+              } else {
+                const normalizedTarget = makeNormalizedName(targetName);
+                const aliasMatch = normalizedTarget
+                  ? await tx.medicineAlias.findFirst({
+                      where: {
+                        ShopId: shopId,
+                        normalizedAlias: normalizedTarget,
+                        medicine: { deletedAt: null },
+                        OR: [{ vendorId: vendor.id }, { vendorId: null }],
+                      },
+                      orderBy: { vendorId: "desc" },
+                      select: { medicine: { select: { id: true, name: true } } },
+                    })
+                  : null;
+
+                if (aliasMatch?.medicine) {
+                  resolvedMedicine = aliasMatch.medicine;
+                  matchedMedicines.set(resolvedMedicine.id, resolvedMedicine);
+                } else {
+                  const category = (item.category as MedicineCategory | undefined) ?? MedicineCategory.TABLET;
+                  const allowLoose =
+                    item.allowLoose ?? (category === MedicineCategory.TABLET || category === MedicineCategory.CAPSULE);
+                  const defaultBaseUnit =
+                    category === MedicineCategory.SYRUP || category === MedicineCategory.DROPS
+                      ? "BOTTLE"
+                      : category === MedicineCategory.INJECTION
+                        ? "VIAL"
+                        : category === MedicineCategory.OINTMENT
+                          ? "TUBE"
+                          : category === MedicineCategory.CAPSULE
+                            ? "CAPSULE"
+                            : "TABLET";
+
+                  resolvedMedicine = await tx.medicine.create({
+                    data: {
+                      ShopId: shopId,
+                      name: targetName,
+                      strength: item.strength ?? null,
+                      brandName: item.brandName ?? null,
+                      genericName: item.genericName ?? null,
+                      manufacturer: item.manufacturer ?? null,
+                      category,
+                      packSize: item.unitsPerPack || 10,
+                      baseUnit: item.baseUnit?.trim().toUpperCase() || defaultBaseUnit,
+                      allowLoose,
+                      ...(item.mrp > 0 ? { mrp: item.mrp } : {}),
+                      dedupeKey,
+                    },
+                    select: { id: true, name: true },
+                  });
+                  createdMedicines.set(resolvedMedicine.id, resolvedMedicine);
+                }
+              }
+            }
+
+            resolvedByDedupe.set(dedupeKey, resolvedMedicine);
+          }
+        }
+
+        resolvedItems.push({ item, medicine: resolvedMedicine });
+      }
+
     await tx.purchaseInvoiceItem.deleteMany({
       where: { invoiceId: invoice.id, ShopId: shopId },
     });
 
     await tx.purchaseInvoiceItem.createMany({
-      data: input.items.map((item) => ({
+      data: resolvedItems.map(({ item, medicine }) => ({
         invoiceId: invoice.id,
         ShopId: shopId,
-        medicineId: item.medicineId,
+        medicineId: medicine.id,
         name: item.name,
         batchNumber: item.batchNumber,
         normalizedBatch: makeNormalizedBatch(item.batchNumber),
@@ -347,7 +472,7 @@ export const approvePurchaseInvoiceService = async (
       })),
     });
 
-    for (const item of input.items) {
+    for (const { item, medicine } of resolvedItems) {
       const normalizedBatch = makeNormalizedBatch(item.batchNumber);
       const stockIncrement = item.quantity + item.freeQty;
 
@@ -355,7 +480,7 @@ export const approvePurchaseInvoiceService = async (
         where: {
           ShopId_medicineId_normalizedBatch: {
             ShopId: shopId,
-            medicineId: item.medicineId,
+            medicineId: medicine.id,
             normalizedBatch,
           },
         },
@@ -370,7 +495,7 @@ export const approvePurchaseInvoiceService = async (
         },
         create: {
           ShopId: shopId,
-          medicineId: item.medicineId,
+          medicineId: medicine.id,
           batchNumber: item.batchNumber || null,
           normalizedBatch,
           quantity: stockIncrement,
@@ -385,7 +510,8 @@ export const approvePurchaseInvoiceService = async (
 
       if (item.saveAlias) {
         const normalizedAlias = makeNormalizedName(item.name);
-        if (normalizedAlias) {
+        const normalizedMedName = makeNormalizedName(medicine.name);
+        if (normalizedAlias && normalizedAlias !== normalizedMedName) {
           await tx.medicineAlias.upsert({
             where: {
               ShopId_vendorId_normalizedAlias: {
@@ -394,11 +520,11 @@ export const approvePurchaseInvoiceService = async (
                 normalizedAlias,
               },
             },
-            update: { medicineId: item.medicineId, aliasName: item.name },
+            update: { medicineId: medicine.id, aliasName: item.name },
             create: {
               ShopId: shopId,
               vendorId: vendor.id,
-              medicineId: item.medicineId,
+              medicineId: medicine.id,
               aliasName: item.name,
               normalizedAlias,
             },
@@ -407,7 +533,7 @@ export const approvePurchaseInvoiceService = async (
       }
     }
 
-    return await tx.purchaseInvoice.update({
+    const approvedInvoice = await tx.purchaseInvoice.update({
       where: { id: invoice.id },
       data: {
         vendorId: vendor.id,
@@ -424,7 +550,25 @@ export const approvePurchaseInvoiceService = async (
         items: { orderBy: { createdAt: "asc" } },
       },
     });
+
+    return {
+      invoice: approvedInvoice,
+      medicineSummary: {
+        matched: [...matchedMedicines.values()],
+        created: [...createdMedicines.values()],
+      },
+    };
   });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new AppError(
+        "INVOICE_APPROVAL_CONFLICT",
+        "Conflicting duplicate invoice, medicine, or batch record during approval.",
+        409,
+      );
+    }
+    throw error;
+  }
 };
 
 export const rejectPurchaseInvoiceService = async (shopId: string, invoiceId: string, reason?: string) => {
@@ -500,4 +644,124 @@ export const retryBillOcrService = async (shopId: string, invoiceId: string) => 
   }
 
   return updated;
+};
+
+const parseDraftExpiryRaw = (raw: string): Date | null => {
+  const match = raw.trim().match(/^(\d{1,2})\s*[\/-]\s*(\d{2,4})$/);
+  if (!match) return null;
+  const month = Number(match[1]);
+  const rawYear = Number(match[2]);
+  const fullYear = rawYear < 100 ? 2000 + rawYear : rawYear;
+  if (!Number.isInteger(month) || month < 1 || month > 12 || fullYear < 2000 || fullYear > 2100) {
+    return null;
+  }
+  return new Date(Date.UTC(fullYear, month, 0));
+};
+
+/** Edits a single draft/failed purchase invoice item during review before approval. */
+export const updatePurchaseInvoiceItemService = async (
+  shopId: string,
+  invoiceId: string,
+  itemId: string,
+  input: UpdatePurchaseInvoiceItemInput,
+) => {
+  if (!invoiceId?.trim() || !itemId?.trim()) {
+    throw new AppError("INVALID_PARAMS", "Invoice ID and item ID are required.", 400);
+  }
+
+  const invoice = await prisma.purchaseInvoice.findFirst({
+    where: { id: invoiceId.trim(), ShopId: shopId },
+    select: { id: true, status: true },
+  });
+
+  if (!invoice) {
+    throw new AppError("INVOICE_NOT_FOUND", "Purchase invoice was not found.", 404);
+  }
+  if (invoice.status === InvoiceStatus.APPROVED) {
+    throw new AppError("INVOICE_ALREADY_APPROVED", "Approved invoice items cannot be edited.", 409);
+  }
+  if (invoice.status === InvoiceStatus.PROCESSING) {
+    throw new AppError("INVOICE_STILL_PROCESSING", "Cannot edit items while OCR is still processing.", 409);
+  }
+  if (invoice.status === InvoiceStatus.REJECTED) {
+    throw new AppError("INVOICE_REJECTED", "Rejected invoice items cannot be edited.", 409);
+  }
+
+  const existingItem = await prisma.purchaseInvoiceItem.findFirst({
+    where: { id: itemId.trim(), invoiceId: invoice.id, ShopId: shopId },
+  });
+  if (!existingItem) {
+    throw new AppError("INVOICE_ITEM_NOT_FOUND", "Purchase invoice item was not found.", 404);
+  }
+
+  let nextMedicineUpdate: { medicineId: string | null; status: PurchaseItemStatus; matchConfidence: number } | undefined;
+  if (input.medicineId !== undefined) {
+    if (input.medicineId === null) {
+      nextMedicineUpdate = {
+        medicineId: null,
+        status: PurchaseItemStatus.NEEDS_REVIEW,
+        matchConfidence: 0,
+      };
+    } else {
+      const medicine = await prisma.medicine.findFirst({
+        where: { id: input.medicineId, ShopId: shopId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!medicine) {
+        throw new AppError("MEDICINE_NOT_FOUND", "Selected medicine was not found in this shop.", 404);
+      }
+      nextMedicineUpdate = {
+        medicineId: medicine.id,
+        status: PurchaseItemStatus.MATCHED,
+        matchConfidence: 1,
+      };
+    }
+  }
+
+  let nextExpiryDate = input.expiryDate;
+  if (nextExpiryDate === undefined && input.expiryRaw !== undefined) {
+    if (input.expiryRaw === null) {
+      nextExpiryDate = null;
+    } else {
+      const parsed = parseDraftExpiryRaw(input.expiryRaw);
+      if (!parsed) {
+        throw new AppError("INVALID_EXPIRY_RAW", `Invalid expiryRaw '${input.expiryRaw}'. Expected MM/YY.`, 400);
+      }
+      nextExpiryDate = parsed;
+    }
+  }
+
+  const nextQuantity = input.quantity ?? existingItem.quantity;
+  const nextPurchasePrice = input.purchasePrice ?? existingItem.purchasePrice;
+  const computedLineTotal =
+    input.totalAmount !== undefined
+      ? input.totalAmount
+      : input.quantity !== undefined || input.purchasePrice !== undefined
+        ? Math.round(nextQuantity * nextPurchasePrice * 100) / 100
+        : undefined;
+
+  return await prisma.purchaseInvoiceItem.update({
+    where: { id: existingItem.id },
+    data: {
+      ...(nextMedicineUpdate ?? {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.batchNumber !== undefined
+        ? { batchNumber: input.batchNumber, normalizedBatch: makeNormalizedBatch(input.batchNumber) }
+        : {}),
+      ...(input.quantity !== undefined ? { quantity: input.quantity } : {}),
+      ...(input.boxes !== undefined ? { boxes: input.boxes } : {}),
+      ...(input.unitsPerPack !== undefined ? { unitsPerPack: input.unitsPerPack } : {}),
+      ...(input.freeQty !== undefined ? { freeQty: input.freeQty } : {}),
+      ...(input.purchasePrice !== undefined ? { purchasePrice: input.purchasePrice } : {}),
+      ...(input.mrp !== undefined ? { mrp: input.mrp } : {}),
+      ...(nextExpiryDate !== undefined ? { expiryDate: nextExpiryDate } : {}),
+      ...(input.expiryRaw !== undefined ? { expiryRaw: input.expiryRaw } : {}),
+      ...(computedLineTotal !== undefined ? { totalAmount: computedLineTotal } : {}),
+    },
+    include: {
+      medicine: {
+        select: { id: true, name: true, strength: true, packSize: true, baseUnit: true },
+      },
+    },
+  });
 };

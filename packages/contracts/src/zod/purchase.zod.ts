@@ -62,7 +62,18 @@ export const listPurchaseInvoicesQuerySchema = z.object({
 
 export const approvePurchaseItemSchema = z
   .object({
-    medicineId: z.string({ error: "Medicine selection is required." }).trim().min(1, "Medicine selection is required."),
+    medicineId: z.preprocess(
+      (val) => (typeof val === "string" && val.trim() === "" ? null : val),
+      z.string().trim().min(1).nullable().optional(),
+    ),
+    medicineName: optionalText("Medicine name", 150),
+    strength: optionalText("Strength", 60),
+    brandName: optionalText("Brand name", 150),
+    genericName: optionalText("Generic name", 150),
+    manufacturer: optionalText("Manufacturer", 120),
+    category: z.enum(["TABLET", "CAPSULE", "SYRUP", "INJECTION", "OINTMENT", "DROPS", "OTHER"]).optional(),
+    baseUnit: optionalText("Base unit", 30),
+    allowLoose: z.boolean().optional(),
     name: z.string({ error: "Item name is required." }).trim().min(1).max(150),
     batchNumber: z.string().trim().max(60).default(""),
     quantity: z.coerce.number().int().nonnegative("Quantity cannot be negative."),
@@ -95,3 +106,29 @@ export const approvePurchaseInvoiceSchema = z.object({
 export const rejectPurchaseInvoiceSchema = z.object({
   reason: optionalText("Reason", 500),
 });
+
+export const updatePurchaseInvoiceItemSchema = z
+  .object({
+    medicineId: z.preprocess(
+      (val) => (typeof val === "string" && val.trim() === "" ? null : val),
+      z.string().trim().min(1).nullable().optional(),
+    ),
+    name: z.string().trim().min(1, "Item name cannot be empty.").max(150).optional(),
+    batchNumber: z.string().trim().max(60).optional(),
+    quantity: z.coerce.number().int().nonnegative("Quantity cannot be negative.").optional(),
+    boxes: z.coerce.number().int().nonnegative("Boxes cannot be negative.").optional(),
+    unitsPerPack: z.coerce.number().int().positive("Units per pack must be at least 1.").max(1000).optional(),
+    freeQty: z.coerce.number().int().nonnegative("Free quantity cannot be negative.").optional(),
+    purchasePrice: z.coerce.number().nonnegative("Purchase price cannot be negative.").optional(),
+    mrp: z.coerce.number().nonnegative("MRP cannot be negative.").optional(),
+    expiryDate: z.preprocess(
+      (val) => (val === "" ? null : val),
+      z.coerce.date({ error: "Invalid expiry date." }).nullable().optional(),
+    ),
+    expiryRaw: z.preprocess(
+      (val) => (val === "" ? null : val),
+      z.string().trim().max(20).nullable().optional(),
+    ),
+    totalAmount: z.coerce.number().nonnegative("Total amount cannot be negative.").optional(),
+  })
+  .refine(hasAnyField, AT_LEAST_ONE_FIELD);

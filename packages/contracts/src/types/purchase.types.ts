@@ -8,6 +8,7 @@ import type {
   approvePurchaseItemSchema,
   approvePurchaseInvoiceSchema,
   rejectPurchaseInvoiceSchema,
+  updatePurchaseInvoiceItemSchema,
 } from "../zod/purchase.zod";
 import type { PaginationMeta } from "./shop.types";
 
@@ -20,6 +21,7 @@ export type ListPurchaseInvoicesQuery = z.infer<typeof listPurchaseInvoicesQuery
 export type ApprovePurchaseItemInput = z.infer<typeof approvePurchaseItemSchema>;
 export type ApprovePurchaseInvoiceInput = z.infer<typeof approvePurchaseInvoiceSchema>;
 export type RejectPurchaseInvoiceInput = z.infer<typeof rejectPurchaseInvoiceSchema>;
+export type UpdatePurchaseInvoiceItemInput = z.infer<typeof updatePurchaseInvoiceItemSchema>;
 
 export interface Vendor {
   id: string;

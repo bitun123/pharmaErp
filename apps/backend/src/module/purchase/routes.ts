@@ -10,6 +10,7 @@ import {
   rejectPurchaseInvoiceController,
   retryBillOcrController,
   scanBillController,
+  updatePurchaseInvoiceItemController,
 } from "./controller.js";
 
 const routes = express.Router();
@@ -37,6 +38,14 @@ routes.get(
   authorize(PURCHASE_PERMISSIONS.READ),
   requireShop,
   getPurchaseInvoiceController,
+);
+
+routes.patch(
+  "/:id/items/:itemId",
+  authenticate,
+  authorize(PURCHASE_PERMISSIONS.UPDATE),
+  requireShop,
+  updatePurchaseInvoiceItemController,
 );
 
 routes.patch(

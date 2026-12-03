@@ -128,3 +128,35 @@ export const singleImageUpload = (fieldName: string = "image") => {
     });
   };
 };
+
+const ALLOWED_CSV_MIMES = new Set(["text/csv", "application/csv", "application/vnd.ms-excel", "text/plain"]);
+
+const csvUpload = multer({
+  storage,
+  limits: { fileSize: MAX_FILE_SIZE_BYTES, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const mime = file.mimetype.toLowerCase();
+    if (ext !== ".csv" && !ALLOWED_CSV_MIMES.has(mime)) {
+      return cb(new AppError("INVALID_FILE_TYPE", "Only CSV files are allowed for bulk stock upload.", 400));
+    }
+    cb(null, true);
+  },
+});
+
+/** Optional single CSV file upload middleware (also allows JSON requests without a file). */
+export const singleCsvUpload = (fieldName: string = "file") => {
+  const uploadMiddleware = csvUpload.single(fieldName);
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.is("multipart/form-data")) {
+      return next();
+    }
+    uploadMiddleware(req, res, (err: any) => {
+      if (!err) return next();
+      if (err instanceof MulterError && err.code === "LIMIT_FILE_SIZE") {
+        return next(new AppError("FILE_TOO_LARGE", "CSV file exceeds the 5 MB limit.", 400));
+      }
+      return next(err instanceof AppError ? err : new AppError("UPLOAD_ERROR", `File upload error: ${err.message}`, 400));
+    });
+  };
+};

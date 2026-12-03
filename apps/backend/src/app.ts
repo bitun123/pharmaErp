@@ -9,12 +9,15 @@ import myShopRoutes from './module/my-shop/routes.js';
 import staffRoutes from './module/staff/routes.js';
 import vendorRoutes from './module/vendor/routes.js';
 import purchaseRoutes from './module/purchase/routes.js';
+import medicineRoutes from './module/medicine/routes.js';
+import inventoryRoutes from './module/inventory/routes.js';
 
 import { errorHandler } from './middlewares/error-handler.js';
 import { httpLogger } from './config/logger.js';
 import { serve } from 'inngest/express';
 import { inngest } from './utils/inngest/client.js';
 import { processBill } from './utils/inngest/process-bill.js';
+import { expiryStockAlert, lowStockAlert } from './utils/inngest/stock-alerts.js';
 const app = express();
 
 // FRONTEND_URL can hold several origins, comma-separated.
@@ -54,9 +57,11 @@ app.use('/api/staff', staffRoutes);
 // Vendors & Purchase Invoices (Bill OCR) - scoped to the signed-in user's shop
 app.use('/api/vendors', vendorRoutes);
 app.use('/api/purchase-invoices', purchaseRoutes);
+app.use('/api/medicines', medicineRoutes);
+app.use('/api/inventory', inventoryRoutes);
 
 // Inngest background job endpoint
-app.use('/api/inngest', serve({ client: inngest, functions: [processBill] }));
+app.use('/api/inngest', serve({ client: inngest, functions: [processBill, expiryStockAlert, lowStockAlert] }));
 
 // Global Error Handler
 app.use(errorHandler);

@@ -127,18 +127,21 @@ Tech Stack - FINAL:
 - Add models, migrate with pnpm dlx prisma migrate dev --name add_inventory, generate with pnpm dlx prisma generate.
 - Verify existing modules still work.
 
-### Phase 2 Backend - IN PROGRESS: Upload + Worker + Extract + Approve APIs
-- Lib: lib/inventory/qty.ts, lib/inventory/normalize.ts, lib/ocr/extract-bill.ts
-- Worker: lib/inngest/client.ts, lib/inngest/functions/ - ALL functions: process-bill.ts, generate-sales-report.ts, generate-invoice-report.ts, expiry-stock-alert.ts, low-stock-alert.ts, daily-summary.ts, app/api/inngest/route.ts
-- APIs:
-  - POST /api/bills/upload - Upload Image, create invoice PROCESSING, send Inngest event, return in 1 sec, DO NOT do OCR in Main Thread
-  - GET /api/bills/[id] - Get invoice + draft items for Review
-  - PATCH /api/bills/[id]/items/[itemId] - Admin Edit in Draft Table
-  - POST /api/bills/[id]/approve - Approve in ONE transaction, Insert in Stock, see Section 7
-  - GET /api/inventory/stock?shopId=xxx - Stock List
-  - POST /api/inventory/stock/manual - Manual Stock Update without bill
-  - POST /api/inventory/stock/bulk - Bulk Stock Update via CSV, papaparse
-- Test Backend with curl / Postman, WITHOUT Frontend. Frontend will be built ONLY after Backend is verified.
+### Phase 2 Backend - DONE: Upload + Worker + Extract + Approve + Medicines + Stock APIs
+- Lib: `src/utils/inventory/qty.ts`, `src/utils/inventory/normalize.ts`, `src/utils/ocr/extract-bill.ts` (`sharp` + `ppu-paddle-ocr` `PP-OCRv6_tiny`)
+- Worker: `src/utils/inngest/client.ts`, `src/utils/inngest/process-bill.ts`, `src/utils/inngest/stock-alerts.ts` (`expiry-stock-alert` & `low-stock-alert` at `TZ=Asia/Kolkata 0 23 * * *`), mounted at `/api/inngest` in `src/app.ts`
+- Implemented APIs (Express backend):
+  - `POST /api/vendors`, `GET /api/vendors`, `PATCH /api/vendors/:id`
+  - `POST /api/purchase-invoices/scan` - Upload bill image to ImageKit (`/shops/bills`), create `PROCESSING` invoice, emit `bill/image.uploaded`
+  - `GET /api/purchase-invoices`, `GET /api/purchase-invoices/:id` - List & fetch invoice + draft items
+  - `PATCH /api/purchase-invoices/:id/items/:itemId` - Edit single draft item during review
+  - `PATCH /api/purchase-invoices/:id/approve` - Approve in one transaction, auto-create missing `Medicine` rows if needed, create `MedicineAlias` when bill name differs, upsert `MedicineStock`
+  - `PATCH /api/purchase-invoices/:id/reject`, `POST /api/purchase-invoices/:id/retry-ocr`
+  - `POST /api/medicines`, `GET /api/medicines`, `GET /api/medicines/:id`, `PATCH /api/medicines/:id`, `PUT /api/medicines/:id/location`, `DELETE /api/medicines/:id`
+  - `GET /api/inventory/stock` - Batch-wise stock list (`expiryStatus`: `expired` / `expiringSoon` <= 5 days / `healthy`, `lowStock`: `quantity < 10`)
+  - `POST /api/inventory/stock/manual` - Manual stock update without invoice
+  - `POST /api/inventory/stock/bulk` - Bulk CSV/JSON stock update with row-level validation and partial-success report
+- Note: `StockLedger` is planned for Phase 4 (`Sales` + ledger tracking) and is not in `schema.prisma` yet.
 
 ### Phase 3 Frontend - AFTER Backend Verified
 - app/(inventory)/bills/upload/page.tsx - Upload Image, show PROCESSING

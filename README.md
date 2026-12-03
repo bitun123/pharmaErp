@@ -4,14 +4,13 @@
 
 Pharma ERP is intended to be software for managing medicine shops: billing, stock check and update, user details, reports and other pharmacy features.
 
-**Current state of the code (important):** only the platform foundation is built so far.
+**Current state of the code:**
 
-- Sign-in, email OTP verification and password reset
-- Roles and permissions (Super Admin, Admin, Staff)
-- A shop management API (create, list, view, update, block, delete) and image upload
-- A Super Admin dashboard screen (UI only, running on placeholder data)
-
-The pharmacy features themselves (billing, stock, reports and so on) are **not in the code yet**. See [Features](#2-features).
+- Sign-in, email OTP two-factor verification, and password reset
+- Role-based access control (`SUPER_ADMIN`, `ADMIN`, `STAFF`) with server-hydrated frontend session provider (`AuthSessionProvider`)
+- Shop management API & live Super Admin dashboard (`/dashboard`) with shop stats, search, filter, block/unblock, and image upload
+- Shop Admin portal (`/admin`), `/api/my-shop`, and Staff management (`/api/staff`)
+- Vendor management (`/api/vendors`), Purchase Invoices & Scanned Bill OCR (`/api/purchase-invoices`) powered by `ppu-paddle-ocr` (`PP-OCRv6_tiny`) + `sharp` + Inngest background jobs, and batch stock upserts (`Medicine`, `MedicineStock`, `MedicineAlias`)
 
 It is a monorepo managed with **pnpm workspaces** and **Turborepo**:
 
@@ -32,33 +31,25 @@ It is a monorepo managed with **pnpm workspaces** and **Turborepo**:
 | Sign in with email and password | `apps/frontend/app/(auth)/signin`, Better Auth in `apps/backend/src/module/auth/config/auth.ts` | `requireEmailVerification: true`. Sessions last 7 days. |
 | Sign-in code (two-factor by email) | `apps/frontend/app/(auth)/otpverify`, `twoFactor` plugin in `apps/backend/src/module/auth/config/auth.ts` | Required for every account at sign-in. 6-digit code, valid 5 minutes, 3 attempts, stored hashed. **No session exists until the code is entered.** Already signed-in sessions are not asked again. Users cannot switch it off (`disabledPaths`). |
 | Forgot / reset password | `apps/frontend/app/(auth)/forgotpassword` | Uses the Better Auth email-OTP reset flow. |
-| Roles and permissions | `apps/backend/src/config/permissions.ts`, `membership.service.ts` | Roles `SUPER_ADMIN`, `ADMIN`, `STAFF`. Permissions `shop:create/read/update/delete` and `media:upload/read/delete`. Only `SUPER_ADMIN` has any permission by default. |
-| Shop management API | `apps/backend/src/module/shop` | Create (also creates the shop admin user), list with search, filter, sort and pagination, get by id or slug, update, soft delete. |
+| Roles and permissions | `apps/backend/src/config/permissions.ts`, `membership.service.ts` | Roles `SUPER_ADMIN`, `ADMIN`, `STAFF`. Granular permissions for `shop`, `media`, `staff`, `vendor`, and `purchase` (with `STAFF_GRANTABLE_PERMISSIONS` for shop staff). |
+| Shop management API | `apps/backend/src/module/shop` | Create (also creates the shop admin user), list with combined counts (`total`, `active`, `blocked`), search, filter, sort and pagination, get by id or slug, update, soft delete. |
+| My Shop & Staff API | `apps/backend/src/module/my-shop`, `apps/backend/src/module/staff` | Shop Admin views/updates their own shop and creates, lists, updates, or toggles staff members. |
+| Vendors API | `apps/backend/src/module/vendor` | Shop-scoped vendor CRUD (`POST /`, `GET /`, `PATCH /:id`) with normalized names and GSTIN/phone support. |
+| Purchase Invoices & Bill OCR | `apps/backend/src/module/purchase`, `utils/ocr/extract-bill.ts`, `utils/jobs/process-bill-logic.ts` | Upload scanned distributor bills to ImageKit (`/shops/bills`), run async `ppu-paddle-ocr` + `sharp` extraction via Inngest, edit draft items (`PATCH /:id/items/:itemId`), auto-create missing medicines, and approve into `MedicineStock`. |
+| Medicines & Location API | `apps/backend/src/module/medicine` | Shop-scoped medicine catalog CRUD (`POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`) and rack/shelf/bin management (`PUT /:id/location`). |
+| Stock & Bulk CSV API | `apps/backend/src/module/inventory` | Batch-wise stock list (`GET /stock`) with expiry/low-stock filters, manual batch updates (`POST /stock/manual`), and CSV/JSON bulk updates (`POST /stock/bulk`). |
+| Daily Stock Alert Crons | `apps/backend/src/utils/inngest/stock-alerts.ts`, `utils/jobs/stock-alerts-logic.ts` | Inngest cron jobs (`TZ=Asia/Kolkata 0 23 * * *`) emailing shop admins daily at 11:00 PM IST for expired/expiring (<= 5 days) and low-stock (`< 10`) batches. |
 | Block / unblock a shop | `PATCH /api/shop/:id` with `isActive` | Blocked or deleted shops lock out their admin and staff (`authenticate.ts`, `shop-access.service.ts`). |
 | Shop admin invitation | `shop/service.ts`, `POST /api/shop/set-admin-password` | If no password is given at creation, a one-time setup link (valid 48 h) is emailed. |
-| Image upload (ImageKit) | `apps/backend/src/module/media`, `services/imagekit.service.ts` | JPEG, PNG, WEBP, GIF up to 5 MB. Content is checked by file bytes. Folders are limited to `/shops/logos`, `/users/avatars`, `/general`. |
-| Super Admin dashboard (UI) | `apps/frontend/app/(dashboard)/dashboard` | Sidebar, stat cards and a "Recently Created Shops" table. **Uses mock data** from `features/shops/mock-data.ts`. |
+| Image upload (ImageKit) | `apps/backend/src/module/media`, `services/imagekit.service.ts` | JPEG, PNG, WEBP, GIF up to 5 MB. Content is checked by file bytes. Folders are limited to `/shops/logos`, `/shops/bills`, `/users/avatars`, `/general`. |
+| Super Admin & Admin UI | `apps/frontend/app/(dashboard)/dashboard`, `apps/frontend/app/(admin)/` | Live `/api/shop` dashboard stats & table, role-gated `/admin` layout, and `AuthSessionProvider`. |
 | Light / dark theme | `components/theme-toggle.tsx`, `app/globals.css` | |
 | Responsive layout | Sidebar collapses to a drawer on small screens | |
 
-### Mentioned by owner, not found in code
+### Still to be built
 
-- Billing / invoices
-- Stock check and stock update
-- Medicine inventory
-- Customer / user details screens (the backend has users for login only)
-- Sales and purchase
-- Reports
-- Expiry alerts and low-stock alerts
-- Staff management (the `STAFF` role exists, but no API or screen manages staff)
-
-### Partly built or not connected
-
-- The frontend does **not** call the shop or media APIs yet. The dashboard shows mock data.
-- The sidebar links to `/shops`, and the dashboard links to `/shops/new` and `/shops/[id]`. These pages are **not found in code**, so the links lead to 404.
-- The shop-admin password setup email links to `/set-password` on the frontend. That page is **not found in code**.
-- Sign-in with a 10-digit NPI number is accepted by the form, but `auth.api.ts` rejects it ("not available yet").
-- A sign-up call exists in `auth.api.ts` (`signUp`) and in the hooks, but there is no sign-up page.
+- Sales billing / customer POS invoices (FEFO) and analytics reports
+- Frontend screens for Vendors, Medicines, Stock, Purchase Invoices / Bill Review, and Staff management
 
 ---
 
@@ -89,6 +80,8 @@ Versions are taken from the `package.json` files.
 - Prisma `^7.10.1` with `@prisma/adapter-pg ^7.10.1`
 - PostgreSQL (`provider = "postgresql"` in `schema.prisma`)
 - Multer `^2.5.0` (uploads), ImageKit `^6.0.0` (image storage)
+- Inngest (background job orchestration via `/api/inngest`)
+- `ppu-paddle-ocr` + `onnxruntime-node` + `sharp` (bill image preprocessing & PP-OCRv6 Tiny text extraction)
 - Nodemailer `^10.5.0` (email; defaults to a local Mailpit at `127.0.0.1:1025`)
 - Pino `^10.4.0` and `pino-http` (logging)
 - `tsx ^4.23.15` to run TypeScript
@@ -129,25 +122,37 @@ pharmaErp/
 │   │       ├── module/
 │   │       │   ├── auth/              Better Auth config, DB client, mail, membership + email services
 │   │       │   ├── shop/              shop routes, controller, service, shop-access rules
+│   │       │   ├── my-shop/           signed-in shop admin's own shop routes
+│   │       │   ├── staff/             shop staff CRUD and permission management
+│   │       │   ├── vendor/            shop-scoped vendor CRUD
+│   │       │   ├── purchase/          purchase invoices, bill scan, draft item edit, approve/reject, retry OCR
+│   │       │   ├── medicine/          medicine catalog CRUD & rack/shelf location management
+│   │       │   ├── inventory/         batch-wise stock list, manual & bulk CSV stock updates
 │   │       │   └── media/             upload / delete / details / client-token routes
 │   │       ├── services/imagekit.service.ts   ImageKit calls and folder/file safety checks
-│   │       ├── utils/image-signature.ts       Detects real image type from file bytes
+│   │       ├── utils/
+│   │       │   ├── image-signature.ts         Detects real image type from file bytes
+│   │       │   ├── ocr/extract-bill.ts        sharp preprocessing + ppu-paddle-ocr bill parser
+│   │       │   ├── inngest/                   Inngest client, process-bill & 11 PM stock alert crons
+│   │       │   ├── jobs/                      process-bill-logic & stock-alerts-logic
+│   │       │   └── inventory/                 qty/batch/name normalization helpers
 │   │       └── generated/prisma/              Generated Prisma client (committed)
 │   └── frontend/
 │       ├── app/
 │       │   ├── layout.tsx             Root layout (theme, React Query, toast providers)
-│       │   ├── page.tsx               Home page (still the create-next-app placeholder)
-│       ├── proxy.ts                   First gate: no session cookie means redirect to /signin (optimistic check only)
+│       │   ├── page.tsx               Home page
+│       │   ├── proxy.ts               First gate: no session cookie means redirect to /signin
 │       │   ├── (auth)/                /signin, /forgotpassword, /otpverify
+│       │   ├── (admin)/               Shop Admin routes & layout
 │       │   └── (dashboard)/dashboard  Super Admin dashboard
-│       ├── components/                ui (shadcn), auth, dashboard, brand/logo, providers, theme toggle
+│       ├── components/                ui (shadcn), auth, admin, dashboard, brand/logo, providers (`AuthSessionProvider`), theme toggle
 │       ├── features/auth/             Auth API calls and React Query hooks
-│       ├── features/shops/            Mock data for the dashboard
-│       ├── lib/                       API client (`client.tsx`), error messages, helpers
+│       ├── features/shops/            Shop API hooks (`useShops`) and dashboard data
+│       ├── lib/                       API client (`client.tsx`), DAL (`dal.ts`), permissions, error messages, helpers
 │       ├── hooks/use-mobile.ts        Mobile breakpoint hook
 │       └── public/brand/              Logo files (light, dark, icon-only)
 └── packages/
-    ├── contracts/                     Shared Zod schemas + types (auth, shop)
+    ├── contracts/                     Shared Zod schemas + types (auth, shop, staff, inventory, purchase)
     ├── ui/ eslint-config/ typescript-config/   Turborepo starter packages
 ```
 
@@ -187,6 +192,38 @@ These are suggested steps based on the scripts and config in the repo. Nothing h
      pnpm --filter frontend dev     # runs: next dev              (default port 3000)
      ```
 6. Open the frontend at `http://localhost:3000`, sign in at `/signin`, then enter the emailed 6-digit code at `/otpverify` (locally, open Mailpit to read it).
+
+**Local Dev Services (Mailpit, Inngest, Prisma Studio & Schema Sync)**
+
+1. **Mailpit (local SMTP + OTP inbox):**
+   ```bash
+   mailpit
+   # or with Docker:
+   docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
+   ```
+   - SMTP listens on `127.0.0.1:1025`; view emailed OTPs and shop-admin setup links at `http://localhost:8025`.
+
+2. **Inngest Dev Server (background Bill OCR worker):**
+   Run in a separate terminal while the backend is running (use your backend `PORT`, e.g. `8080` or default `5000`):
+   ```bash
+   npx inngest-cli@latest dev -u http://localhost:8080/api/inngest
+   ```
+   - Open the Inngest Dev UI at `http://localhost:8288` to inspect `bill/image.uploaded` runs and logs.
+
+3. **Prisma Studio (view/edit database tables):**
+   ```bash
+   cd apps/backend
+   npx prisma studio --config prisma7.config.ts
+   ```
+
+4. **Syncing Prisma after updating `apps/backend/prisma/schema.prisma`:**
+   ```bash
+   cd apps/backend
+   npx prisma db push --config prisma7.config.ts
+   npx prisma generate --config prisma7.config.ts
+   ```
+   - `db push` syncs your schema changes to PostgreSQL; `generate` updates the client in `apps/backend/src/generated/prisma`.
+   - Restart the backend dev server if needed so it picks up the regenerated Prisma types.
 
 **Other scripts**
 
@@ -246,10 +283,15 @@ PostgreSQL, accessed through Prisma 7 with the `@prisma/adapter-pg` driver adapt
 | `TwoFactor` (`twoFactor`) | Required by the two-factor plugin (attempt counters and lockout). Codes are emailed, so no secrets are stored. |
 | `Membership` (`membership`) | One per user: role, permissions JSON, and the shop they belong to. |
 | `Shop` | Shop: `shopCode` (database-generated), name, unique slug, address, logo URL and `logoFileId`, `isActive`, `adminId` (unique, null once deleted), soft delete via `deletedAt`. |
+| `Vendor` | Shop-scoped supplier/distributor: `name`, `normalizedName`, `gstin`, `phone`, `address`, `isActive`. |
+| `Medicine` | Shop-scoped medicine catalog: `name`, `strength`, `packSize`, `baseUnit`, soft delete via `deletedAt`. |
+| `MedicineStock` | Batch-level inventory per shop & medicine: `batchNumber`, `normalizedBatch`, `quantity`, `unitsPerPack`, `purchasePrice`, `mrp`, `expiryDate`, `vendorId`. |
+| `MedicineAlias` | Maps vendor-specific OCR/bill medicine names (`normalizedAlias`) to a `Medicine` for auto-matching future bills. |
+| `PurchaseInvoice` | Scanned or manual purchase invoice (`PROCESSING`, `DRAFT`, `APPROVED`, `REJECTED`, `FAILED`), nullable `vendorId`/`invoiceNumber`/`invoiceDate` until reviewed, `billImageUrl`. |
+| `PurchaseInvoiceItem` | Line items extracted by OCR or edited in draft: `name`, `batchNumber`, `quantity`, `boxes`, `unitsPerPack`, `freeQty`, `purchasePrice`, `mrp`, `expiryDate`, `totalAmount`, `matchConfidence`. |
 
 Notes:
 - Deleting a shop is a **soft delete**. It frees the admin and the slug, and the shop's people are refused afterwards.
-- There are no tables yet for medicines, stock, sales, invoices or customers.
 
 ---
 
@@ -274,6 +316,50 @@ Calls used by the frontend: `POST /sign-in/email`, `POST /sign-up/email`, `POST 
 | `PATCH /:id` | `shop:update` | Update (can block with `isActive`, change logo, reassign admin) |
 | `DELETE /:id` | `shop:delete` | Soft delete |
 
+### Vendors API (`/api/vendors`, requires shop membership)
+
+| Method and path | Permission | Purpose |
+|---|---|---|
+| `POST /` | `vendor:create` | Create a vendor for the shop |
+| `GET /` | `vendor:read` | List vendors (`page`, `limit`, `search`, `isActive`) |
+| `PATCH /:id` | `vendor:update` | Update vendor details or active status |
+
+### Purchase Invoices & Bill OCR API (`/api/purchase-invoices`, requires shop membership)
+
+| Method and path | Permission | Purpose |
+|---|---|---|
+| `POST /scan` | `purchase:create` | Upload a bill image (`image` multipart field or ImageKit `billImageUrl`), create a `PROCESSING` invoice, and queue `bill/image.uploaded` on Inngest |
+| `GET /` | `purchase:read` | List purchase invoices (`page`, `limit`, `search`, `vendorId`, `status`, `sortBy`, `sortOrder`) |
+| `GET /:id` | `purchase:read` | Fetch single invoice with vendor and extracted/draft line items |
+| `PATCH /:id/approve` | `purchase:approve` | Confirm vendor/invoice details & items, auto-create missing `Medicine` rows if needed, upsert batch stock into `MedicineStock`, optionally save `MedicineAlias`, and mark `APPROVED` |
+| `PATCH /:id/items/:itemId` | `purchase:update` | Edit/save a single draft line item during review before approval |
+| `PATCH /:id/reject` | `purchase:approve` | Mark a `DRAFT`/`FAILED` invoice as `REJECTED` |
+| `POST /:id/retry-ocr` | `purchase:create` | Re-queue a `FAILED` invoice for OCR extraction |
+
+### Medicines API (`/api/medicines`, requires shop membership)
+
+| Method and path | Permission | Purpose |
+|---|---|---|
+| `POST /` | `inventory:create` | Create a medicine in the shop catalog (with optional `location`) |
+| `GET /` | `inventory:read` | List & search medicines (`page`, `limit`, `search`, `category`, `isActive`, `sortBy`, `sortOrder`) with `totalStock` & `batchCount` |
+| `GET /:id` | `inventory:read` | Get medicine details with `location`, FEFO-ordered batch `stocks`, and `aliases` |
+| `PATCH /:id` | `inventory:update` | Update medicine details and optionally upsert `location` |
+| `PUT /:id/location` | `inventory:update` | Upsert rack, shelf, and bin/box (`MedicineLocation`) |
+| `DELETE /:id` | `inventory:delete` | Soft-delete a medicine (`deletedAt`, `deletedReason`, `deletedById`) |
+
+### Inventory Stock API (`/api/inventory`, requires shop membership)
+
+| Method and path | Permission | Purpose |
+|---|---|---|
+| `GET /stock` | `inventory:read` | Batch-wise stock list with `search`, `expiryStatus` (`expired`, `expiringSoon` <= 5 days, `healthy`), and `lowStock` (`quantity < 10`) filters |
+| `POST /stock/manual` | `inventory:update` | Manually add or adjust (`ADJUST` / `SET`) a medicine batch without an invoice |
+| `POST /stock/bulk` | `inventory:update` | Bulk CSV (`file` multipart or `csv` string) or JSON `rows` stock update with row-level validation and partial-success report |
+
+**Bill OCR extraction flow:**
+1. `POST /api/purchase-invoices/scan` uploads the bill to `/shops/bills/{shopId}` and emits `bill/image.uploaded` to Inngest (`/api/inngest`).
+2. `processBillLogic` calls `extractBillResultFromImage` (`sharp` auto-orient/CLAHE/sharpen + `ppu-paddle-ocr` `PP-OCRv6_tiny` + `UVDoc` unwarping), parsing vendor header (name, GSTIN, phone), invoice number, invoice date, net/gross total, and line items (`quantity`, `boxes`, `unitsPerPack`, `freeQty`, `batchNumber`, `expiryDate`, `mrp`, `purchasePrice`, `totalAmount`).
+3. Vendors are auto-matched by exact GSTIN, fuzzy GSTIN (11+/15 chars), 10-digit phone, or normalized name; items are matched against `Medicine` and `MedicineAlias` and saved as a `DRAFT` for review before approval.
+
 ### Media API (`/api/media`, all need a login plus a media permission)
 
 | Method and path | Permission | Purpose |
@@ -287,15 +373,9 @@ Calls used by the frontend: `POST /sign-in/email`, `POST /sign-up/email`, `POST 
 
 ---
 
-## 9. Future Improvements
+## 9. Next Improvements
 
-These are gaps found in code, not promises.
-
-- Build the pharmacy features that are mentioned but missing: medicine inventory, stock check and update, billing / invoices, sales and purchase, customers, reports, expiry and low-stock alerts.
-- Connect the frontend to the existing shop and media APIs, and replace the dashboard's mock data. A backend endpoint for dashboard statistics does not exist yet.
-- Add the missing pages: `/shops`, `/shops/new`, `/shops/[id]`, `/set-password`.
-- Add a "my shop" endpoint and screens for the Shop Admin and Staff users, which have no permissions or screens today.
-- Add staff management for shop admins.
-- Add a seed script for the first Super Admin and a migrations folder, and store the `generate_shop_code()` SQL in the repo.
-- Add tests, CI and Docker setup. None were found.
-- Replace the placeholder home page and template metadata in the frontend, and remove the unused starter packages (`@repo/ui`, `@repo/eslint-config`).
+- Build Phase 3 frontend UI pages for Vendors, Medicines, Stock, Purchase Invoice / Bill OCR review, and Staff management.
+- Build Phase 4 Sales / POS billing module (FEFO batch deduction & loose tablet/capsule selling) and Phase 5 reporting dashboards.
+- Add automated unit/integration tests, CI workflows, and Docker setup.
+- Add a seed script for the first Super Admin and a Prisma migrations folder, and store the `generate_shop_code()` SQL in the repo.
