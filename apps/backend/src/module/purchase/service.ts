@@ -230,7 +230,7 @@ export const getPurchaseInvoiceService = async (shopId: string, invoiceId: strin
         orderBy: { createdAt: "asc" },
         include: {
           medicine: {
-            select: { id: true, name: true, strength: true, packSize: true, baseUnit: true },
+            select: { id: true, name: true, strength: true, category: true, packSize: true, baseUnit: true },
           },
         },
       },
@@ -339,6 +339,18 @@ export const approvePurchaseInvoiceService = async (
 
       for (const item of input.items) {
         let resolvedMedicine = item.medicineId ? medicineById.get(item.medicineId) : undefined;
+
+        if (resolvedMedicine && item.category) {
+          const nextCat = item.category as MedicineCategory;
+          const forceNonLoose = nextCat !== MedicineCategory.TABLET && nextCat !== MedicineCategory.CAPSULE;
+          await tx.medicine.update({
+            where: { id: resolvedMedicine.id },
+            data: {
+              category: nextCat,
+              ...(forceNonLoose ? { allowLoose: false } : {}),
+            },
+          });
+        }
 
         if (resolvedMedicine) {
           matchedMedicines.set(resolvedMedicine.id, resolvedMedicine);
@@ -740,6 +752,21 @@ export const updatePurchaseInvoiceItemService = async (
         ? Math.round(nextQuantity * nextPurchasePrice * 100) / 100
         : undefined;
 
+  const targetMedIdForCategory =
+    nextMedicineUpdate !== undefined ? nextMedicineUpdate.medicineId : existingItem.medicineId;
+
+  if (input.category && targetMedIdForCategory) {
+    const nextCat = input.category as MedicineCategory;
+    const forceNonLoose = nextCat !== MedicineCategory.TABLET && nextCat !== MedicineCategory.CAPSULE;
+    await prisma.medicine.update({
+      where: { id: targetMedIdForCategory },
+      data: {
+        category: nextCat,
+        ...(forceNonLoose ? { allowLoose: false } : {}),
+      },
+    });
+  }
+
   return await prisma.purchaseInvoiceItem.update({
     where: { id: existingItem.id },
     data: {
@@ -760,7 +787,7 @@ export const updatePurchaseInvoiceItemService = async (
     },
     include: {
       medicine: {
-        select: { id: true, name: true, strength: true, packSize: true, baseUnit: true },
+        select: { id: true, name: true, strength: true, category: true, packSize: true, baseUnit: true },
       },
     },
   });

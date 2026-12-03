@@ -129,6 +129,7 @@ export const updatePurchaseInvoiceItemSchema = z
       (val) => (val === "" ? null : val),
       z.string().trim().max(20).nullable().optional(),
     ),
+    category: z.enum(["TABLET", "CAPSULE", "SYRUP", "INJECTION", "OINTMENT", "DROPS", "OTHER"]).optional(),
     totalAmount: z.coerce.number().nonnegative("Total amount cannot be negative.").optional(),
   })
   .refine(hasAnyField, AT_LEAST_ONE_FIELD);

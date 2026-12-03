@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Loader2, LogOut, Store, Users } from "lucide-react";
+import { Boxes, FileText, LayoutDashboard, Loader2, LogOut, Pill, Store, Truck, Users } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import {
   Sidebar,
@@ -20,7 +20,14 @@ import {
 } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSignOut } from "@/features/auth/hooks/useHooks";
-import { SHOP_ADMIN_AREA_PERMISSION, STAFF_READ_PERMISSION, hasPermission } from "@/lib/permissions";
+import {
+  INVENTORY_READ_PERMISSION,
+  PURCHASE_READ_PERMISSION,
+  SHOP_ADMIN_AREA_PERMISSION,
+  STAFF_READ_PERMISSION,
+  VENDOR_READ_PERMISSION,
+  hasPermission,
+} from "@/lib/permissions";
 import { formatRole, getInitials, type CurrentUser } from "@/lib/user";
 
 // `permission` hides an item from users who lack it (UI only: the API enforces it too).
@@ -29,6 +36,10 @@ const NAV: { href: string; label: string; icon: typeof Store; permission?: strin
   { href: "/admin", label: "Overview", icon: LayoutDashboard, permission: SHOP_ADMIN_AREA_PERMISSION, exact: true },
   { href: "/admin/shop", label: "My Shop", icon: Store, permission: SHOP_ADMIN_AREA_PERMISSION },
   { href: "/admin/staff", label: "Staff", icon: Users, permission: STAFF_READ_PERMISSION },
+  { href: "/admin/vendors", label: "Vendors", icon: Truck, permission: VENDOR_READ_PERMISSION },
+  { href: "/admin/purchases", label: "Purchases", icon: FileText, permission: PURCHASE_READ_PERMISSION },
+  { href: "/admin/medicines", label: "Medicines", icon: Pill, permission: INVENTORY_READ_PERMISSION },
+  { href: "/admin/stock", label: "Stock", icon: Boxes, permission: INVENTORY_READ_PERMISSION },
 ];
 
 /** The sidebar of the shop admin area. It is separate from the Super Admin sidebar on purpose. */

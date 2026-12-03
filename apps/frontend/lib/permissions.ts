@@ -33,6 +33,22 @@ export const STAFF_CREATE_PERMISSION = "staff:create";
 export const STAFF_UPDATE_PERMISSION = "staff:update"; // also covers blocking and unblocking
 export const STAFF_DELETE_PERMISSION = "staff:delete";
 
+/** Shop medicine catalog & stock management. */
+export const INVENTORY_READ_PERMISSION = "inventory:read";
+export const INVENTORY_CREATE_PERMISSION = "inventory:create";
+export const INVENTORY_UPDATE_PERMISSION = "inventory:update";
+export const INVENTORY_DELETE_PERMISSION = "inventory:delete";
+
+/** Shop vendors & purchase invoices / bill OCR. */
+export const VENDOR_READ_PERMISSION = "vendor:read";
+export const VENDOR_CREATE_PERMISSION = "vendor:create";
+export const VENDOR_UPDATE_PERMISSION = "vendor:update";
+
+export const PURCHASE_READ_PERMISSION = "purchase:read";
+export const PURCHASE_CREATE_PERMISSION = "purchase:create";
+export const PURCHASE_UPDATE_PERMISSION = "purchase:update";
+export const PURCHASE_APPROVE_PERMISSION = "purchase:approve";
+
 /** Home screens, one per kind of user. */
 export const SUPER_ADMIN_HOME = "/dashboard";
 export const SHOP_ADMIN_HOME = "/admin";
