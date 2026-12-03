@@ -78,7 +78,7 @@ const revokeShopSessions = async (
   shopId: string,
   adminId: string | null,
 ) => {
-  const members = await tx.membership.findMany({ where: { shopId }, select: { userId: true } });
+  const members = await tx.membership.findMany({ where: { ShopId: shopId }, select: { userId: true } });
   const userIds = [...new Set([...members.map((m) => m.userId), ...(adminId ? [adminId] : [])])];
   if (userIds.length > 0) {
     await tx.session.deleteMany({ where: { userId: { in: userIds } } });
@@ -92,7 +92,7 @@ const recordShopStatusLog = (
 ) =>
   tx.shopStatusLog.create({
     data: {
-      shopId: entry.shopId,
+      ShopId: entry.shopId,
       action: entry.action,
       reason: entry.reason ?? null,
       performedById: entry.performedById,
@@ -383,13 +383,14 @@ export const listShopsService = async (query: ListShopsQuery) => {
       const searchTerm = query.search.trim();
       where.OR = [
         { name: { contains: searchTerm, mode: "insensitive" } },
-        { shopCode: { contains: searchTerm, mode: "insensitive" } },
+        { ShopCode: { contains: searchTerm, mode: "insensitive" } },
         { slug: { contains: searchTerm, mode: "insensitive" } },
       ];
     }
 
     // Sorting
-    const sortBy = SORTABLE_FIELDS.has(String(query.sortBy)) ? String(query.sortBy) : "createdAt";
+    const rawSortBy = SORTABLE_FIELDS.has(String(query.sortBy)) ? String(query.sortBy) : "createdAt";
+    const sortBy = rawSortBy === "shopCode" ? "ShopCode" : rawSortBy;
     const sortOrder = query.sortOrder === "asc" ? "asc" : "desc";
     // `id` as a tiebreaker keeps pagination stable when many rows share the sort value.
     const orderBy = [
@@ -397,8 +398,8 @@ export const listShopsService = async (query: ListShopsQuery) => {
       { id: "asc" },
     ] as Prisma.ShopOrderByWithRelationInput[];
 
-    // Fetch count and records in parallel transaction
-    const [total, shops] = await prisma.$transaction([
+    // Fetch count, records, and global active/blocked counts in parallel transaction
+    const [total, shops, activeCount, blockedCount] = await prisma.$transaction([
       prisma.shop.count({ where }),
       prisma.shop.findMany({
         where,
@@ -407,6 +408,8 @@ export const listShopsService = async (query: ListShopsQuery) => {
         orderBy,
         include: { admin: { select: adminSelect } },
       }),
+      prisma.shop.count({ where: { deletedAt: null, isActive: true } }),
+      prisma.shop.count({ where: { deletedAt: null, isActive: false } }),
     ]);
 
     const totalPages = Math.ceil(total / limit) || 1;
@@ -420,6 +423,11 @@ export const listShopsService = async (query: ListShopsQuery) => {
         totalPages,
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1,
+      },
+      counts: {
+        total: activeCount + blockedCount,
+        active: activeCount,
+        blocked: blockedCount,
       },
     };
   } catch (error) {

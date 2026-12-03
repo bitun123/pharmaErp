@@ -1,6 +1,7 @@
 
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../error/app-error.js";
+import { logger } from "../config/logger.js";
 
 export const errorHandler: ErrorRequestHandler = (
   err,
@@ -29,6 +30,10 @@ export const errorHandler: ErrorRequestHandler = (
   const isAppError = err instanceof AppError;
 
   const statusCode = isAppError ? err.statusCode : 500;
+
+  if (!isAppError) {
+    logger.error({ err, method: req.method, url: req.originalUrl }, "Unhandled server error");
+  }
 
   res.status(statusCode).json({
     code: isAppError ? err.code : "INTERNAL_SERVER_ERROR",

@@ -35,12 +35,27 @@ export const MEDIA_PERMISSIONS = {
   DIRECT_UPLOAD: "media:direct-upload",
 } as const;
 
+export const VENDOR_PERMISSIONS = {
+  CREATE: "vendor:create",
+  READ: "vendor:read",
+  UPDATE: "vendor:update",
+} as const;
+
+export const PURCHASE_PERMISSIONS = {
+  CREATE: "purchase:create",
+  READ: "purchase:read",
+  UPDATE: "purchase:update",
+  APPROVE: "purchase:approve",
+} as const;
+
 export type Permission =
   | (typeof SHOP_PERMISSIONS)[keyof typeof SHOP_PERMISSIONS]
   | (typeof SHOP_OWN_PERMISSIONS)[keyof typeof SHOP_OWN_PERMISSIONS]
   | (typeof STAFF_PERMISSIONS)[keyof typeof STAFF_PERMISSIONS]
   | (typeof INVENTORY_PERMISSIONS)[keyof typeof INVENTORY_PERMISSIONS]
-  | (typeof MEDIA_PERMISSIONS)[keyof typeof MEDIA_PERMISSIONS];
+  | (typeof MEDIA_PERMISSIONS)[keyof typeof MEDIA_PERMISSIONS]
+  | (typeof VENDOR_PERMISSIONS)[keyof typeof VENDOR_PERMISSIONS]
+  | (typeof PURCHASE_PERMISSIONS)[keyof typeof PURCHASE_PERMISSIONS];
 
 export const ALL_PERMISSIONS: readonly Permission[] = [
   ...Object.values(SHOP_PERMISSIONS),
@@ -48,6 +63,8 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   ...Object.values(STAFF_PERMISSIONS),
   ...Object.values(INVENTORY_PERMISSIONS),
   ...Object.values(MEDIA_PERMISSIONS),
+  ...Object.values(VENDOR_PERMISSIONS),
+  ...Object.values(PURCHASE_PERMISSIONS),
 ];
 
 // Default permission template per role. It only seeds Membership.permissions;
@@ -76,6 +93,13 @@ export const SHOP_ROLE_PERMISSIONS = {
     INVENTORY_PERMISSIONS.CREATE,
     INVENTORY_PERMISSIONS.UPDATE,
     INVENTORY_PERMISSIONS.DELETE,
+    VENDOR_PERMISSIONS.CREATE,
+    VENDOR_PERMISSIONS.READ,
+    VENDOR_PERMISSIONS.UPDATE,
+    PURCHASE_PERMISSIONS.CREATE,
+    PURCHASE_PERMISSIONS.READ,
+    PURCHASE_PERMISSIONS.UPDATE,
+    PURCHASE_PERMISSIONS.APPROVE,
     MEDIA_PERMISSIONS.UPLOAD,
   ],
 
@@ -84,7 +108,13 @@ export const SHOP_ROLE_PERMISSIONS = {
 
 // The only permissions a shop admin may give to staff (and only ones the admin holds themselves).
 // Grows with each pharmacy feature that staff can be given access to.
-export const STAFF_GRANTABLE_PERMISSIONS: readonly Permission[] = [...Object.values(INVENTORY_PERMISSIONS)];
+export const STAFF_GRANTABLE_PERMISSIONS: readonly Permission[] = [
+  ...Object.values(INVENTORY_PERMISSIONS),
+  VENDOR_PERMISSIONS.READ,
+  PURCHASE_PERMISSIONS.CREATE,
+  PURCHASE_PERMISSIONS.READ,
+  PURCHASE_PERMISSIONS.UPDATE,
+];
 
 export type RoleKey = keyof typeof SHOP_ROLE_PERMISSIONS;
 

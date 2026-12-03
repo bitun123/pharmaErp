@@ -34,3 +34,46 @@ export const StaffStatusAction = {
 } as const
 
 export type StaffStatusAction = (typeof StaffStatusAction)[keyof typeof StaffStatusAction]
+
+
+export const MedicineCategory = {
+  TABLET: 'TABLET',
+  CAPSULE: 'CAPSULE',
+  SYRUP: 'SYRUP',
+  INJECTION: 'INJECTION',
+  OINTMENT: 'OINTMENT',
+  DROPS: 'DROPS',
+  OTHER: 'OTHER'
+} as const
+
+export type MedicineCategory = (typeof MedicineCategory)[keyof typeof MedicineCategory]
+
+
+export const InvoiceSource = {
+  SCANNED_BILL: 'SCANNED_BILL',
+  MANUAL_ENTRY: 'MANUAL_ENTRY',
+  BULK_CSV: 'BULK_CSV',
+  MANUAL_STOCK: 'MANUAL_STOCK'
+} as const
+
+export type InvoiceSource = (typeof InvoiceSource)[keyof typeof InvoiceSource]
+
+
+export const InvoiceStatus = {
+  UPLOADING: 'UPLOADING',
+  PROCESSING: 'PROCESSING',
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  FAILED: 'FAILED'
+} as const
+
+export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus]
+
+
+export const PurchaseItemStatus = {
+  NEEDS_REVIEW: 'NEEDS_REVIEW',
+  MATCHED: 'MATCHED'
+} as const
+
+export type PurchaseItemStatus = (typeof PurchaseItemStatus)[keyof typeof PurchaseItemStatus]

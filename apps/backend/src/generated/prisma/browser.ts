@@ -63,7 +63,37 @@ export type TwoFactor = Prisma.TwoFactorModel
  */
 export type StaffStatusLog = Prisma.StaffStatusLogModel
 /**
+ * Model Vendor
+ * 
+ */
+export type Vendor = Prisma.VendorModel
+/**
  * Model Medicine
  * 
  */
 export type Medicine = Prisma.MedicineModel
+/**
+ * Model MedicineLocation
+ * 
+ */
+export type MedicineLocation = Prisma.MedicineLocationModel
+/**
+ * Model MedicineStock
+ * 
+ */
+export type MedicineStock = Prisma.MedicineStockModel
+/**
+ * Model MedicineAlias
+ * 
+ */
+export type MedicineAlias = Prisma.MedicineAliasModel
+/**
+ * Model PurchaseInvoice
+ * 
+ */
+export type PurchaseInvoice = Prisma.PurchaseInvoiceModel
+/**
+ * Model PurchaseInvoiceItem
+ * 
+ */
+export type PurchaseInvoiceItem = Prisma.PurchaseInvoiceItemModel

@@ -42,11 +42,11 @@ export const authenticate = async (
       select: {
         id: true,
         role: true,
-        shopId: true,
+        ShopId: true,
         permissions: true,
         isActive: true,
         deletedAt: true,
-        shop: { select: { isActive: true, deletedAt: true } },
+        Shop: { select: { isActive: true, deletedAt: true } },
       },
     });
 
@@ -58,7 +58,7 @@ export const authenticate = async (
     // even if they still hold a valid session. Super admins are never tied to a shop.
     if (role !== "SUPER_ADMIN") {
       const accessError =
-        getShopAccessError(membership?.shop) ?? getMembershipAccessError(membership);
+        getShopAccessError(membership?.Shop) ?? getMembershipAccessError(membership);
       if (accessError) throw accessError;
     }
 
@@ -68,7 +68,7 @@ export const authenticate = async (
       name: session.user.name,
       role,
       membershipId: membership?.id ?? null,
-      shopId: membership?.shopId ?? null,
+      shopId: membership?.ShopId ?? null,
       permissions: resolveEffectivePermissions(role, membership?.permissions),
     };
 

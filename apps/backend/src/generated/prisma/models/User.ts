@@ -241,11 +241,13 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   membership?: Prisma.XOR<Prisma.MembershipNullableScalarRelationFilter, Prisma.MembershipWhereInput> | null
-  shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
-  shopStatusActions?: Prisma.ShopStatusLogListRelationFilter
+  Shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
+  ShopStatusActions?: Prisma.ShopStatusLogListRelationFilter
   staffStatusActions?: Prisma.StaffStatusLogListRelationFilter
-  deletedMedicines?: Prisma.MedicineListRelationFilter
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceListRelationFilter
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceListRelationFilter
   twoFactors?: Prisma.TwoFactorListRelationFilter
+  deletedMedicines?: Prisma.MedicineListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -264,11 +266,13 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   membership?: Prisma.MembershipOrderByWithRelationInput
-  shop?: Prisma.ShopOrderByWithRelationInput
-  shopStatusActions?: Prisma.ShopStatusLogOrderByRelationAggregateInput
+  Shop?: Prisma.ShopOrderByWithRelationInput
+  ShopStatusActions?: Prisma.ShopStatusLogOrderByRelationAggregateInput
   staffStatusActions?: Prisma.StaffStatusLogOrderByRelationAggregateInput
-  deletedMedicines?: Prisma.MedicineOrderByRelationAggregateInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceOrderByRelationAggregateInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceOrderByRelationAggregateInput
   twoFactors?: Prisma.TwoFactorOrderByRelationAggregateInput
+  deletedMedicines?: Prisma.MedicineOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -290,11 +294,13 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   membership?: Prisma.XOR<Prisma.MembershipNullableScalarRelationFilter, Prisma.MembershipWhereInput> | null
-  shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
-  shopStatusActions?: Prisma.ShopStatusLogListRelationFilter
+  Shop?: Prisma.XOR<Prisma.ShopNullableScalarRelationFilter, Prisma.ShopWhereInput> | null
+  ShopStatusActions?: Prisma.ShopStatusLogListRelationFilter
   staffStatusActions?: Prisma.StaffStatusLogListRelationFilter
-  deletedMedicines?: Prisma.MedicineListRelationFilter
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceListRelationFilter
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceListRelationFilter
   twoFactors?: Prisma.TwoFactorListRelationFilter
+  deletedMedicines?: Prisma.MedicineListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -349,11 +355,13 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -372,11 +380,13 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUpdateInput = {
@@ -395,11 +405,13 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -418,11 +430,13 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -673,6 +687,38 @@ export type UserUpdateOneWithoutDeletedMedicinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeletedMedicinesInput, Prisma.UserUpdateWithoutDeletedMedicinesInput>, Prisma.UserUncheckedUpdateWithoutDeletedMedicinesInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedPurchaseInvoicesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseInvoicesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedPurchaseInvoicesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutApprovedPurchaseInvoicesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseInvoicesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedPurchaseInvoicesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedPurchaseInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseInvoicesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedPurchaseInvoicesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedPurchaseInvoicesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedPurchaseInvoicesInput, Prisma.UserUpdateWithoutCreatedPurchaseInvoicesInput>, Prisma.UserUncheckedUpdateWithoutCreatedPurchaseInvoicesInput>
+}
+
+export type UserUpdateOneWithoutApprovedPurchaseInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseInvoicesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedPurchaseInvoicesInput
+  upsert?: Prisma.UserUpsertWithoutApprovedPurchaseInvoicesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApprovedPurchaseInvoicesInput, Prisma.UserUpdateWithoutApprovedPurchaseInvoicesInput>, Prisma.UserUncheckedUpdateWithoutApprovedPurchaseInvoicesInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   name: string
@@ -688,11 +734,13 @@ export type UserCreateWithoutSessionsInput = {
   twoFactorEnabled?: boolean | null
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -710,11 +758,13 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   twoFactorEnabled?: boolean | null
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -748,11 +798,13 @@ export type UserUpdateWithoutSessionsInput = {
   twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -770,11 +822,13 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -792,11 +846,13 @@ export type UserCreateWithoutAccountsInput = {
   twoFactorEnabled?: boolean | null
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -814,11 +870,13 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   twoFactorEnabled?: boolean | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -852,11 +910,13 @@ export type UserUpdateWithoutAccountsInput = {
   twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -874,11 +934,13 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateWithoutMembershipInput = {
@@ -896,11 +958,13 @@ export type UserCreateWithoutMembershipInput = {
   twoFactorEnabled?: boolean | null
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateWithoutMembershipInput = {
@@ -918,11 +982,13 @@ export type UserUncheckedCreateWithoutMembershipInput = {
   twoFactorEnabled?: boolean | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserCreateOrConnectWithoutMembershipInput = {
@@ -956,11 +1022,13 @@ export type UserUpdateWithoutMembershipInput = {
   twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipInput = {
@@ -978,11 +1046,13 @@ export type UserUncheckedUpdateWithoutMembershipInput = {
   twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateWithoutShopInput = {
@@ -1001,10 +1071,12 @@ export type UserCreateWithoutShopInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateWithoutShopInput = {
@@ -1023,10 +1095,12 @@ export type UserUncheckedCreateWithoutShopInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserCreateOrConnectWithoutShopInput = {
@@ -1061,10 +1135,12 @@ export type UserUpdateWithoutShopInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShopInput = {
@@ -1083,10 +1159,12 @@ export type UserUncheckedUpdateWithoutShopInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateWithoutShopStatusActionsInput = {
@@ -1105,10 +1183,12 @@ export type UserCreateWithoutShopStatusActionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateWithoutShopStatusActionsInput = {
@@ -1127,10 +1207,12 @@ export type UserUncheckedCreateWithoutShopStatusActionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserCreateOrConnectWithoutShopStatusActionsInput = {
@@ -1165,10 +1247,12 @@ export type UserUpdateWithoutShopStatusActionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShopStatusActionsInput = {
@@ -1187,10 +1271,12 @@ export type UserUncheckedUpdateWithoutShopStatusActionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateWithoutTwoFactorsInput = {
@@ -1209,9 +1295,11 @@ export type UserCreateWithoutTwoFactorsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
@@ -1231,9 +1319,11 @@ export type UserUncheckedCreateWithoutTwoFactorsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
@@ -1269,9 +1359,11 @@ export type UserUpdateWithoutTwoFactorsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
@@ -1291,9 +1383,11 @@ export type UserUncheckedUpdateWithoutTwoFactorsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
@@ -1313,10 +1407,12 @@ export type UserCreateWithoutStaffStatusActionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserUncheckedCreateWithoutStaffStatusActionsInput = {
@@ -1335,10 +1431,12 @@ export type UserUncheckedCreateWithoutStaffStatusActionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
-  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
 }
 
 export type UserCreateOrConnectWithoutStaffStatusActionsInput = {
@@ -1373,10 +1471,12 @@ export type UserUpdateWithoutStaffStatusActionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStaffStatusActionsInput = {
@@ -1395,10 +1495,12 @@ export type UserUncheckedUpdateWithoutStaffStatusActionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
-  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 export type UserCreateWithoutDeletedMedicinesInput = {
@@ -1417,9 +1519,11 @@ export type UserCreateWithoutDeletedMedicinesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
 }
 
@@ -1439,9 +1543,11 @@ export type UserUncheckedCreateWithoutDeletedMedicinesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
-  shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
   twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1477,9 +1583,11 @@ export type UserUpdateWithoutDeletedMedicinesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
 }
 
@@ -1499,10 +1607,236 @@ export type UserUncheckedUpdateWithoutDeletedMedicinesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
-  shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
-  shopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
   staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
   twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedPurchaseInvoicesInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutApprovedByStaffInput
+  twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedPurchaseInvoicesInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutApprovedByStaffInput
+  twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedPurchaseInvoicesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseInvoicesInput>
+}
+
+export type UserCreateWithoutApprovedPurchaseInvoicesInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  Shop?: Prisma.ShopCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutCreatedByStaffInput
+  twoFactors?: Prisma.TwoFactorCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineCreateNestedManyWithoutDeletedByInput
+}
+
+export type UserUncheckedCreateWithoutApprovedPurchaseInvoicesInput = {
+  id?: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.PlatformRole
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  address?: string | null
+  twoFactorEnabled?: boolean | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  Shop?: Prisma.ShopUncheckedCreateNestedOneWithoutAdminInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedCreateNestedManyWithoutPerformedByInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutCreatedByStaffInput
+  twoFactors?: Prisma.TwoFactorUncheckedCreateNestedManyWithoutUserInput
+  deletedMedicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutDeletedByInput
+}
+
+export type UserCreateOrConnectWithoutApprovedPurchaseInvoicesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseInvoicesInput>
+}
+
+export type UserUpsertWithoutCreatedPurchaseInvoicesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedPurchaseInvoicesInput, Prisma.UserUncheckedUpdateWithoutCreatedPurchaseInvoicesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutCreatedPurchaseInvoicesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedPurchaseInvoicesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedPurchaseInvoicesInput, Prisma.UserUncheckedUpdateWithoutCreatedPurchaseInvoicesInput>
+}
+
+export type UserUpdateWithoutCreatedPurchaseInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutApprovedByStaffNestedInput
+  twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedPurchaseInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  approvedPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutApprovedByStaffNestedInput
+  twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
+}
+
+export type UserUpsertWithoutApprovedPurchaseInvoicesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApprovedPurchaseInvoicesInput, Prisma.UserUncheckedUpdateWithoutApprovedPurchaseInvoicesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedPurchaseInvoicesInput, Prisma.UserUncheckedCreateWithoutApprovedPurchaseInvoicesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApprovedPurchaseInvoicesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApprovedPurchaseInvoicesInput, Prisma.UserUncheckedUpdateWithoutApprovedPurchaseInvoicesInput>
+}
+
+export type UserUpdateWithoutApprovedPurchaseInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  Shop?: Prisma.ShopUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutCreatedByStaffNestedInput
+  twoFactors?: Prisma.TwoFactorUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUpdateManyWithoutDeletedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApprovedPurchaseInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateOneWithoutAdminNestedInput
+  ShopStatusActions?: Prisma.ShopStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  staffStatusActions?: Prisma.StaffStatusLogUncheckedUpdateManyWithoutPerformedByNestedInput
+  createdPurchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutCreatedByStaffNestedInput
+  twoFactors?: Prisma.TwoFactorUncheckedUpdateManyWithoutUserNestedInput
+  deletedMedicines?: Prisma.MedicineUncheckedUpdateManyWithoutDeletedByNestedInput
 }
 
 
@@ -1513,19 +1847,23 @@ export type UserUncheckedUpdateWithoutDeletedMedicinesInput = {
 export type UserCountOutputType = {
   sessions: number
   accounts: number
-  shopStatusActions: number
+  ShopStatusActions: number
   staffStatusActions: number
-  deletedMedicines: number
+  createdPurchaseInvoices: number
+  approvedPurchaseInvoices: number
   twoFactors: number
+  deletedMedicines: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
-  shopStatusActions?: boolean | UserCountOutputTypeCountShopStatusActionsArgs
+  ShopStatusActions?: boolean | UserCountOutputTypeCountShopStatusActionsArgs
   staffStatusActions?: boolean | UserCountOutputTypeCountStaffStatusActionsArgs
-  deletedMedicines?: boolean | UserCountOutputTypeCountDeletedMedicinesArgs
+  createdPurchaseInvoices?: boolean | UserCountOutputTypeCountCreatedPurchaseInvoicesArgs
+  approvedPurchaseInvoices?: boolean | UserCountOutputTypeCountApprovedPurchaseInvoicesArgs
   twoFactors?: boolean | UserCountOutputTypeCountTwoFactorsArgs
+  deletedMedicines?: boolean | UserCountOutputTypeCountDeletedMedicinesArgs
 }
 
 /**
@@ -1569,8 +1907,15 @@ export type UserCountOutputTypeCountStaffStatusActionsArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountDeletedMedicinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MedicineWhereInput
+export type UserCountOutputTypeCountCreatedPurchaseInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseInvoiceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApprovedPurchaseInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseInvoiceWhereInput
 }
 
 /**
@@ -1578,6 +1923,13 @@ export type UserCountOutputTypeCountDeletedMedicinesArgs<ExtArgs extends runtime
  */
 export type UserCountOutputTypeCountTwoFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TwoFactorWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDeletedMedicinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MedicineWhereInput
 }
 
 
@@ -1597,11 +1949,13 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   membership?: boolean | Prisma.User$membershipArgs<ExtArgs>
-  shop?: boolean | Prisma.User$shopArgs<ExtArgs>
-  shopStatusActions?: boolean | Prisma.User$shopStatusActionsArgs<ExtArgs>
+  Shop?: boolean | Prisma.User$ShopArgs<ExtArgs>
+  ShopStatusActions?: boolean | Prisma.User$ShopStatusActionsArgs<ExtArgs>
   staffStatusActions?: boolean | Prisma.User$staffStatusActionsArgs<ExtArgs>
-  deletedMedicines?: boolean | Prisma.User$deletedMedicinesArgs<ExtArgs>
+  createdPurchaseInvoices?: boolean | Prisma.User$createdPurchaseInvoicesArgs<ExtArgs>
+  approvedPurchaseInvoices?: boolean | Prisma.User$approvedPurchaseInvoicesArgs<ExtArgs>
   twoFactors?: boolean | Prisma.User$twoFactorsArgs<ExtArgs>
+  deletedMedicines?: boolean | Prisma.User$deletedMedicinesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1655,11 +2009,13 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   membership?: boolean | Prisma.User$membershipArgs<ExtArgs>
-  shop?: boolean | Prisma.User$shopArgs<ExtArgs>
-  shopStatusActions?: boolean | Prisma.User$shopStatusActionsArgs<ExtArgs>
+  Shop?: boolean | Prisma.User$ShopArgs<ExtArgs>
+  ShopStatusActions?: boolean | Prisma.User$ShopStatusActionsArgs<ExtArgs>
   staffStatusActions?: boolean | Prisma.User$staffStatusActionsArgs<ExtArgs>
-  deletedMedicines?: boolean | Prisma.User$deletedMedicinesArgs<ExtArgs>
+  createdPurchaseInvoices?: boolean | Prisma.User$createdPurchaseInvoicesArgs<ExtArgs>
+  approvedPurchaseInvoices?: boolean | Prisma.User$approvedPurchaseInvoicesArgs<ExtArgs>
   twoFactors?: boolean | Prisma.User$twoFactorsArgs<ExtArgs>
+  deletedMedicines?: boolean | Prisma.User$deletedMedicinesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1671,11 +2027,13 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     membership: Prisma.$MembershipPayload<ExtArgs> | null
-    shop: Prisma.$ShopPayload<ExtArgs> | null
-    shopStatusActions: Prisma.$ShopStatusLogPayload<ExtArgs>[]
+    Shop: Prisma.$ShopPayload<ExtArgs> | null
+    ShopStatusActions: Prisma.$ShopStatusLogPayload<ExtArgs>[]
     staffStatusActions: Prisma.$StaffStatusLogPayload<ExtArgs>[]
-    deletedMedicines: Prisma.$MedicinePayload<ExtArgs>[]
+    createdPurchaseInvoices: Prisma.$PurchaseInvoicePayload<ExtArgs>[]
+    approvedPurchaseInvoices: Prisma.$PurchaseInvoicePayload<ExtArgs>[]
     twoFactors: Prisma.$TwoFactorPayload<ExtArgs>[]
+    deletedMedicines: Prisma.$MedicinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2087,11 +2445,13 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   membership<T extends Prisma.User$membershipArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$membershipArgs<ExtArgs>>): Prisma.Prisma__MembershipClient<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  shop<T extends Prisma.User$shopArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shopArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  shopStatusActions<T extends Prisma.User$shopStatusActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shopStatusActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShopStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  Shop<T extends Prisma.User$ShopArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ShopArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ShopStatusActions<T extends Prisma.User$ShopStatusActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ShopStatusActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShopStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   staffStatusActions<T extends Prisma.User$staffStatusActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$staffStatusActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffStatusLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  deletedMedicines<T extends Prisma.User$deletedMedicinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$deletedMedicinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdPurchaseInvoices<T extends Prisma.User$createdPurchaseInvoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdPurchaseInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvedPurchaseInvoices<T extends Prisma.User$approvedPurchaseInvoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedPurchaseInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   twoFactors<T extends Prisma.User$twoFactorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$twoFactorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TwoFactorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  deletedMedicines<T extends Prisma.User$deletedMedicinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$deletedMedicinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2593,9 +2953,9 @@ export type User$membershipArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * User.shop
+ * User.Shop
  */
-export type User$shopArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$ShopArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Shop
    */
@@ -2612,9 +2972,9 @@ export type User$shopArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 }
 
 /**
- * User.shopStatusActions
+ * User.ShopStatusActions
  */
-export type User$shopStatusActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$ShopStatusActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the ShopStatusLog
    */
@@ -2660,27 +3020,51 @@ export type User$staffStatusActionsArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * User.deletedMedicines
+ * User.createdPurchaseInvoices
  */
-export type User$deletedMedicinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$createdPurchaseInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Medicine
+   * Select specific fields to fetch from the PurchaseInvoice
    */
-  select?: Prisma.MedicineSelect<ExtArgs> | null
+  select?: Prisma.PurchaseInvoiceSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Medicine
+   * Omit specific fields from the PurchaseInvoice
    */
-  omit?: Prisma.MedicineOmit<ExtArgs> | null
+  omit?: Prisma.PurchaseInvoiceOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.MedicineInclude<ExtArgs> | null
-  where?: Prisma.MedicineWhereInput
-  orderBy?: Prisma.MedicineOrderByWithRelationInput | Prisma.MedicineOrderByWithRelationInput[]
-  cursor?: Prisma.MedicineWhereUniqueInput
+  include?: Prisma.PurchaseInvoiceInclude<ExtArgs> | null
+  where?: Prisma.PurchaseInvoiceWhereInput
+  orderBy?: Prisma.PurchaseInvoiceOrderByWithRelationInput | Prisma.PurchaseInvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseInvoiceWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.MedicineScalarFieldEnum | Prisma.MedicineScalarFieldEnum[]
+  distinct?: Prisma.PurchaseInvoiceScalarFieldEnum | Prisma.PurchaseInvoiceScalarFieldEnum[]
+}
+
+/**
+ * User.approvedPurchaseInvoices
+ */
+export type User$approvedPurchaseInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseInvoice
+   */
+  select?: Prisma.PurchaseInvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseInvoice
+   */
+  omit?: Prisma.PurchaseInvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseInvoiceInclude<ExtArgs> | null
+  where?: Prisma.PurchaseInvoiceWhereInput
+  orderBy?: Prisma.PurchaseInvoiceOrderByWithRelationInput | Prisma.PurchaseInvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseInvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseInvoiceScalarFieldEnum | Prisma.PurchaseInvoiceScalarFieldEnum[]
 }
 
 /**
@@ -2705,6 +3089,30 @@ export type User$twoFactorsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TwoFactorScalarFieldEnum | Prisma.TwoFactorScalarFieldEnum[]
+}
+
+/**
+ * User.deletedMedicines
+ */
+export type User$deletedMedicinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Medicine
+   */
+  select?: Prisma.MedicineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Medicine
+   */
+  omit?: Prisma.MedicineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MedicineInclude<ExtArgs> | null
+  where?: Prisma.MedicineWhereInput
+  orderBy?: Prisma.MedicineOrderByWithRelationInput | Prisma.MedicineOrderByWithRelationInput[]
+  cursor?: Prisma.MedicineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MedicineScalarFieldEnum | Prisma.MedicineScalarFieldEnum[]
 }
 
 /**

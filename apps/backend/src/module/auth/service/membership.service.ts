@@ -104,7 +104,7 @@ export const createMembershipForUser = async (
       where: { userId },
       select: { role: true },
     });
-    const shopPart = shopId === undefined ? {} : { shopId };
+    const shopPart = shopId === undefined ? {} : { ShopId: shopId };
 
     if (!existing) {
       await db.membership.create({
@@ -141,16 +141,16 @@ export const getMembershipForUser = async (
   try {
     const membership = await prisma.membership.findUnique({
       where: { userId },
-      include:{shop:true}
+      include:{Shop:true}
     });
 
     if (!membership) return null;
-
+console.log("membership", membership);
     return {
       id: membership.id,
       role: membership.role,
-      shopId: membership.shopId,
-      shopName: membership.shop?.name ?? null,
+      shopId: membership.ShopId,
+      shopName: membership.Shop?.name ?? null,
       title: membership.title,
       permissions: resolveEffectivePermissions(
         membership.role,

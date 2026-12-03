@@ -74,13 +74,13 @@ export const assertUserShopAccess = async (userId: string): Promise<void> => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
-      shop: { select: { isActive: true, deletedAt: true } },
+      Shop: { select: { isActive: true, deletedAt: true } },
       membership: {
         select: {
           role: true,
           isActive: true,
           deletedAt: true,
-          shop: { select: { isActive: true, deletedAt: true } },
+          Shop: { select: { isActive: true, deletedAt: true } },
         },
       },
     },
@@ -89,8 +89,8 @@ export const assertUserShopAccess = async (userId: string): Promise<void> => {
   if (!user || user.membership?.role === "SUPER_ADMIN") return;
 
   const error =
-    getShopAccessError(user.membership?.shop) ??
-    getShopAccessError(user.shop) ??
+    getShopAccessError(user.membership?.Shop) ??
+    getShopAccessError(user.Shop) ??
     getMembershipAccessError(user.membership);
   if (error) throw error;
 };

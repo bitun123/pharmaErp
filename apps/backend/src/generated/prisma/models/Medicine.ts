@@ -27,145 +27,173 @@ export type AggregateMedicine = {
 }
 
 export type MedicineAvgAggregateOutputType = {
+  packSize: number | null
   gstRate: runtime.Decimal | null
   mrp: runtime.Decimal | null
 }
 
 export type MedicineSumAggregateOutputType = {
+  packSize: number | null
   gstRate: runtime.Decimal | null
   mrp: runtime.Decimal | null
 }
 
 export type MedicineMinAggregateOutputType = {
   id: string | null
-  shopId: string | null
+  ShopId: string | null
   name: string | null
   strength: string | null
+  brandName: string | null
   genericName: string | null
   manufacturer: string | null
-  category: string | null
-  unit: string | null
+  category: $Enums.MedicineCategory | null
+  packSize: number | null
+  baseUnit: string | null
+  allowLoose: boolean | null
   gstRate: runtime.Decimal | null
   mrp: runtime.Decimal | null
   barcode: string | null
   dedupeKey: string | null
-  createdAt: Date | null
-  updatedAt: Date | null
+  isActive: boolean | null
   deletedAt: Date | null
   deletedReason: string | null
   deletedById: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type MedicineMaxAggregateOutputType = {
   id: string | null
-  shopId: string | null
+  ShopId: string | null
   name: string | null
   strength: string | null
+  brandName: string | null
   genericName: string | null
   manufacturer: string | null
-  category: string | null
-  unit: string | null
+  category: $Enums.MedicineCategory | null
+  packSize: number | null
+  baseUnit: string | null
+  allowLoose: boolean | null
   gstRate: runtime.Decimal | null
   mrp: runtime.Decimal | null
   barcode: string | null
   dedupeKey: string | null
-  createdAt: Date | null
-  updatedAt: Date | null
+  isActive: boolean | null
   deletedAt: Date | null
   deletedReason: string | null
   deletedById: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type MedicineCountAggregateOutputType = {
   id: number
-  shopId: number
+  ShopId: number
   name: number
   strength: number
+  brandName: number
   genericName: number
   manufacturer: number
   category: number
-  unit: number
+  packSize: number
+  baseUnit: number
+  allowLoose: number
   gstRate: number
   mrp: number
   barcode: number
   dedupeKey: number
-  createdAt: number
-  updatedAt: number
+  isActive: number
   deletedAt: number
   deletedReason: number
   deletedById: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
 
 export type MedicineAvgAggregateInputType = {
+  packSize?: true
   gstRate?: true
   mrp?: true
 }
 
 export type MedicineSumAggregateInputType = {
+  packSize?: true
   gstRate?: true
   mrp?: true
 }
 
 export type MedicineMinAggregateInputType = {
   id?: true
-  shopId?: true
+  ShopId?: true
   name?: true
   strength?: true
+  brandName?: true
   genericName?: true
   manufacturer?: true
   category?: true
-  unit?: true
+  packSize?: true
+  baseUnit?: true
+  allowLoose?: true
   gstRate?: true
   mrp?: true
   barcode?: true
   dedupeKey?: true
-  createdAt?: true
-  updatedAt?: true
+  isActive?: true
   deletedAt?: true
   deletedReason?: true
   deletedById?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type MedicineMaxAggregateInputType = {
   id?: true
-  shopId?: true
+  ShopId?: true
   name?: true
   strength?: true
+  brandName?: true
   genericName?: true
   manufacturer?: true
   category?: true
-  unit?: true
+  packSize?: true
+  baseUnit?: true
+  allowLoose?: true
   gstRate?: true
   mrp?: true
   barcode?: true
   dedupeKey?: true
-  createdAt?: true
-  updatedAt?: true
+  isActive?: true
   deletedAt?: true
   deletedReason?: true
   deletedById?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type MedicineCountAggregateInputType = {
   id?: true
-  shopId?: true
+  ShopId?: true
   name?: true
   strength?: true
+  brandName?: true
   genericName?: true
   manufacturer?: true
   category?: true
-  unit?: true
+  packSize?: true
+  baseUnit?: true
+  allowLoose?: true
   gstRate?: true
   mrp?: true
   barcode?: true
   dedupeKey?: true
-  createdAt?: true
-  updatedAt?: true
+  isActive?: true
   deletedAt?: true
   deletedReason?: true
   deletedById?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -257,22 +285,26 @@ export type MedicineGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type MedicineGroupByOutputType = {
   id: string
-  shopId: string
+  ShopId: string
   name: string
   strength: string | null
+  brandName: string | null
   genericName: string | null
   manufacturer: string | null
-  category: string | null
-  unit: string
-  gstRate: runtime.Decimal
+  category: $Enums.MedicineCategory
+  packSize: number
+  baseUnit: string
+  allowLoose: boolean
+  gstRate: runtime.Decimal | null
   mrp: runtime.Decimal | null
   barcode: string | null
   dedupeKey: string
-  createdAt: Date
-  updatedAt: Date
+  isActive: boolean
   deletedAt: Date | null
   deletedReason: string | null
   deletedById: string | null
+  createdAt: Date
+  updatedAt: Date
   _count: MedicineCountAggregateOutputType | null
   _avg: MedicineAvgAggregateOutputType | null
   _sum: MedicineSumAggregateOutputType | null
@@ -300,93 +332,121 @@ export type MedicineWhereInput = {
   OR?: Prisma.MedicineWhereInput[]
   NOT?: Prisma.MedicineWhereInput | Prisma.MedicineWhereInput[]
   id?: Prisma.StringFilter<"Medicine"> | string
-  shopId?: Prisma.StringFilter<"Medicine"> | string
+  ShopId?: Prisma.StringFilter<"Medicine"> | string
   name?: Prisma.StringFilter<"Medicine"> | string
   strength?: Prisma.StringNullableFilter<"Medicine"> | string | null
+  brandName?: Prisma.StringNullableFilter<"Medicine"> | string | null
   genericName?: Prisma.StringNullableFilter<"Medicine"> | string | null
   manufacturer?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  category?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  unit?: Prisma.StringFilter<"Medicine"> | string
-  gstRate?: Prisma.DecimalFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFilter<"Medicine"> | $Enums.MedicineCategory
+  packSize?: Prisma.IntFilter<"Medicine"> | number
+  baseUnit?: Prisma.StringFilter<"Medicine"> | string
+  allowLoose?: Prisma.BoolFilter<"Medicine"> | boolean
+  gstRate?: Prisma.DecimalNullableFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.DecimalNullableFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.StringNullableFilter<"Medicine"> | string | null
   dedupeKey?: Prisma.StringFilter<"Medicine"> | string
-  createdAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  isActive?: Prisma.BoolFilter<"Medicine"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Medicine"> | Date | string | null
   deletedReason?: Prisma.StringNullableFilter<"Medicine"> | string | null
   deletedById?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
+  createdAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  Shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  location?: Prisma.XOR<Prisma.MedicineLocationNullableScalarRelationFilter, Prisma.MedicineLocationWhereInput> | null
+  stocks?: Prisma.MedicineStockListRelationFilter
+  aliases?: Prisma.MedicineAliasListRelationFilter
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemListRelationFilter
 }
 
 export type MedicineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   strength?: Prisma.SortOrderInput | Prisma.SortOrder
+  brandName?: Prisma.SortOrderInput | Prisma.SortOrder
   genericName?: Prisma.SortOrderInput | Prisma.SortOrder
   manufacturer?: Prisma.SortOrderInput | Prisma.SortOrder
-  category?: Prisma.SortOrderInput | Prisma.SortOrder
-  unit?: Prisma.SortOrder
-  gstRate?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  packSize?: Prisma.SortOrder
+  baseUnit?: Prisma.SortOrder
+  allowLoose?: Prisma.SortOrder
+  gstRate?: Prisma.SortOrderInput | Prisma.SortOrder
   mrp?: Prisma.SortOrderInput | Prisma.SortOrder
   barcode?: Prisma.SortOrderInput | Prisma.SortOrder
   dedupeKey?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedById?: Prisma.SortOrderInput | Prisma.SortOrder
-  shop?: Prisma.ShopOrderByWithRelationInput
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  Shop?: Prisma.ShopOrderByWithRelationInput
   deletedBy?: Prisma.UserOrderByWithRelationInput
+  location?: Prisma.MedicineLocationOrderByWithRelationInput
+  stocks?: Prisma.MedicineStockOrderByRelationAggregateInput
+  aliases?: Prisma.MedicineAliasOrderByRelationAggregateInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemOrderByRelationAggregateInput
 }
 
 export type MedicineWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  shopId_dedupeKey?: Prisma.MedicineShopIdDedupeKeyCompoundUniqueInput
-  shopId_barcode?: Prisma.MedicineShopIdBarcodeCompoundUniqueInput
+  ShopId_dedupeKey?: Prisma.MedicineShopIdDedupeKeyCompoundUniqueInput
+  ShopId_barcode?: Prisma.MedicineShopIdBarcodeCompoundUniqueInput
   AND?: Prisma.MedicineWhereInput | Prisma.MedicineWhereInput[]
   OR?: Prisma.MedicineWhereInput[]
   NOT?: Prisma.MedicineWhereInput | Prisma.MedicineWhereInput[]
-  shopId?: Prisma.StringFilter<"Medicine"> | string
+  ShopId?: Prisma.StringFilter<"Medicine"> | string
   name?: Prisma.StringFilter<"Medicine"> | string
   strength?: Prisma.StringNullableFilter<"Medicine"> | string | null
+  brandName?: Prisma.StringNullableFilter<"Medicine"> | string | null
   genericName?: Prisma.StringNullableFilter<"Medicine"> | string | null
   manufacturer?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  category?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  unit?: Prisma.StringFilter<"Medicine"> | string
-  gstRate?: Prisma.DecimalFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFilter<"Medicine"> | $Enums.MedicineCategory
+  packSize?: Prisma.IntFilter<"Medicine"> | number
+  baseUnit?: Prisma.StringFilter<"Medicine"> | string
+  allowLoose?: Prisma.BoolFilter<"Medicine"> | boolean
+  gstRate?: Prisma.DecimalNullableFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.DecimalNullableFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.StringNullableFilter<"Medicine"> | string | null
   dedupeKey?: Prisma.StringFilter<"Medicine"> | string
-  createdAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  isActive?: Prisma.BoolFilter<"Medicine"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Medicine"> | Date | string | null
   deletedReason?: Prisma.StringNullableFilter<"Medicine"> | string | null
   deletedById?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
+  createdAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  Shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "id" | "shopId_dedupeKey" | "shopId_barcode">
+  location?: Prisma.XOR<Prisma.MedicineLocationNullableScalarRelationFilter, Prisma.MedicineLocationWhereInput> | null
+  stocks?: Prisma.MedicineStockListRelationFilter
+  aliases?: Prisma.MedicineAliasListRelationFilter
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemListRelationFilter
+}, "id" | "ShopId_dedupeKey" | "ShopId_barcode">
 
 export type MedicineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   strength?: Prisma.SortOrderInput | Prisma.SortOrder
+  brandName?: Prisma.SortOrderInput | Prisma.SortOrder
   genericName?: Prisma.SortOrderInput | Prisma.SortOrder
   manufacturer?: Prisma.SortOrderInput | Prisma.SortOrder
-  category?: Prisma.SortOrderInput | Prisma.SortOrder
-  unit?: Prisma.SortOrder
-  gstRate?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  packSize?: Prisma.SortOrder
+  baseUnit?: Prisma.SortOrder
+  allowLoose?: Prisma.SortOrder
+  gstRate?: Prisma.SortOrderInput | Prisma.SortOrder
   mrp?: Prisma.SortOrderInput | Prisma.SortOrder
   barcode?: Prisma.SortOrderInput | Prisma.SortOrder
   dedupeKey?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.MedicineCountOrderByAggregateInput
   _avg?: Prisma.MedicineAvgOrderByAggregateInput
   _max?: Prisma.MedicineMaxOrderByAggregateInput
@@ -399,160 +459,208 @@ export type MedicineScalarWhereWithAggregatesInput = {
   OR?: Prisma.MedicineScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MedicineScalarWhereWithAggregatesInput | Prisma.MedicineScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
-  shopId?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
+  ShopId?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
   name?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
   strength?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
+  brandName?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
   genericName?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
   manufacturer?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
-  category?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
-  unit?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
-  gstRate?: Prisma.DecimalWithAggregatesFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryWithAggregatesFilter<"Medicine"> | $Enums.MedicineCategory
+  packSize?: Prisma.IntWithAggregatesFilter<"Medicine"> | number
+  baseUnit?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
+  allowLoose?: Prisma.BoolWithAggregatesFilter<"Medicine"> | boolean
+  gstRate?: Prisma.DecimalNullableWithAggregatesFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.DecimalNullableWithAggregatesFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
   dedupeKey?: Prisma.StringWithAggregatesFilter<"Medicine"> | string
-  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Medicine"> | Date | string
-  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Medicine"> | Date | string
+  isActive?: Prisma.BoolWithAggregatesFilter<"Medicine"> | boolean
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Medicine"> | Date | string | null
   deletedReason?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
   deletedById?: Prisma.StringNullableWithAggregatesFilter<"Medicine"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Medicine"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Medicine"> | Date | string
 }
 
 export type MedicineCreateInput = {
   id?: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
-  shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMedicinesInput
+  location?: Prisma.MedicineLocationCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemCreateNestedManyWithoutMedicineInput
 }
 
 export type MedicineUncheckedCreateInput = {
   id?: string
-  shopId: string
+  ShopId: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
   deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location?: Prisma.MedicineLocationUncheckedCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockUncheckedCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasUncheckedCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedCreateNestedManyWithoutMedicineInput
 }
 
 export type MedicineUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedMedicinesNestedInput
+  location?: Prisma.MedicineLocationUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.MedicineLocationUncheckedUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUncheckedUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUncheckedUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineCreateManyInput = {
   id?: string
-  shopId: string
+  ShopId: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
   deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MedicineUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MedicineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MedicineListRelationFilter = {
@@ -566,83 +674,107 @@ export type MedicineOrderByRelationAggregateInput = {
 }
 
 export type MedicineShopIdDedupeKeyCompoundUniqueInput = {
-  shopId: string
+  ShopId: string
   dedupeKey: string
 }
 
 export type MedicineShopIdBarcodeCompoundUniqueInput = {
-  shopId: string
+  ShopId: string
   barcode: string
 }
 
 export type MedicineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   strength?: Prisma.SortOrder
+  brandName?: Prisma.SortOrder
   genericName?: Prisma.SortOrder
   manufacturer?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  unit?: Prisma.SortOrder
+  packSize?: Prisma.SortOrder
+  baseUnit?: Prisma.SortOrder
+  allowLoose?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
   mrp?: Prisma.SortOrder
   barcode?: Prisma.SortOrder
   dedupeKey?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedReason?: Prisma.SortOrder
   deletedById?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type MedicineAvgOrderByAggregateInput = {
+  packSize?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
   mrp?: Prisma.SortOrder
 }
 
 export type MedicineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   strength?: Prisma.SortOrder
+  brandName?: Prisma.SortOrder
   genericName?: Prisma.SortOrder
   manufacturer?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  unit?: Prisma.SortOrder
+  packSize?: Prisma.SortOrder
+  baseUnit?: Prisma.SortOrder
+  allowLoose?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
   mrp?: Prisma.SortOrder
   barcode?: Prisma.SortOrder
   dedupeKey?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedReason?: Prisma.SortOrder
   deletedById?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type MedicineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   strength?: Prisma.SortOrder
+  brandName?: Prisma.SortOrder
   genericName?: Prisma.SortOrder
   manufacturer?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  unit?: Prisma.SortOrder
+  packSize?: Prisma.SortOrder
+  baseUnit?: Prisma.SortOrder
+  allowLoose?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
   mrp?: Prisma.SortOrder
   barcode?: Prisma.SortOrder
   dedupeKey?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedReason?: Prisma.SortOrder
   deletedById?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type MedicineSumOrderByAggregateInput = {
+  packSize?: Prisma.SortOrder
   gstRate?: Prisma.SortOrder
   mrp?: Prisma.SortOrder
+}
+
+export type MedicineScalarRelationFilter = {
+  is?: Prisma.MedicineWhereInput
+  isNot?: Prisma.MedicineWhereInput
+}
+
+export type MedicineNullableScalarRelationFilter = {
+  is?: Prisma.MedicineWhereInput | null
+  isNot?: Prisma.MedicineWhereInput | null
 }
 
 export type MedicineCreateNestedManyWithoutDeletedByInput = {
@@ -729,12 +861,16 @@ export type MedicineUncheckedUpdateManyWithoutShopNestedInput = {
   deleteMany?: Prisma.MedicineScalarWhereInput | Prisma.MedicineScalarWhereInput[]
 }
 
-export type DecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+export type EnumMedicineCategoryFieldUpdateOperationsInput = {
+  set?: $Enums.MedicineCategory
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type NullableDecimalFieldUpdateOperationsInput = {
@@ -745,42 +881,116 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type MedicineCreateNestedOneWithoutLocationInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutLocationInput, Prisma.MedicineUncheckedCreateWithoutLocationInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutLocationInput
+  connect?: Prisma.MedicineWhereUniqueInput
+}
+
+export type MedicineUpdateOneRequiredWithoutLocationNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutLocationInput, Prisma.MedicineUncheckedCreateWithoutLocationInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutLocationInput
+  upsert?: Prisma.MedicineUpsertWithoutLocationInput
+  connect?: Prisma.MedicineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutLocationInput, Prisma.MedicineUpdateWithoutLocationInput>, Prisma.MedicineUncheckedUpdateWithoutLocationInput>
+}
+
+export type MedicineCreateNestedOneWithoutStocksInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutStocksInput, Prisma.MedicineUncheckedCreateWithoutStocksInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutStocksInput
+  connect?: Prisma.MedicineWhereUniqueInput
+}
+
+export type MedicineUpdateOneRequiredWithoutStocksNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutStocksInput, Prisma.MedicineUncheckedCreateWithoutStocksInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutStocksInput
+  upsert?: Prisma.MedicineUpsertWithoutStocksInput
+  connect?: Prisma.MedicineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutStocksInput, Prisma.MedicineUpdateWithoutStocksInput>, Prisma.MedicineUncheckedUpdateWithoutStocksInput>
+}
+
+export type MedicineCreateNestedOneWithoutAliasesInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutAliasesInput, Prisma.MedicineUncheckedCreateWithoutAliasesInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutAliasesInput
+  connect?: Prisma.MedicineWhereUniqueInput
+}
+
+export type MedicineUpdateOneRequiredWithoutAliasesNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutAliasesInput, Prisma.MedicineUncheckedCreateWithoutAliasesInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutAliasesInput
+  upsert?: Prisma.MedicineUpsertWithoutAliasesInput
+  connect?: Prisma.MedicineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutAliasesInput, Prisma.MedicineUpdateWithoutAliasesInput>, Prisma.MedicineUncheckedUpdateWithoutAliasesInput>
+}
+
+export type MedicineCreateNestedOneWithoutPurchaseInvoiceItemsInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUncheckedCreateWithoutPurchaseInvoiceItemsInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutPurchaseInvoiceItemsInput
+  connect?: Prisma.MedicineWhereUniqueInput
+}
+
+export type MedicineUpdateOneWithoutPurchaseInvoiceItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUncheckedCreateWithoutPurchaseInvoiceItemsInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutPurchaseInvoiceItemsInput
+  upsert?: Prisma.MedicineUpsertWithoutPurchaseInvoiceItemsInput
+  disconnect?: Prisma.MedicineWhereInput | boolean
+  delete?: Prisma.MedicineWhereInput | boolean
+  connect?: Prisma.MedicineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUpdateWithoutPurchaseInvoiceItemsInput>, Prisma.MedicineUncheckedUpdateWithoutPurchaseInvoiceItemsInput>
+}
+
 export type MedicineCreateWithoutDeletedByInput = {
   id?: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
-  shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  location?: Prisma.MedicineLocationCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemCreateNestedManyWithoutMedicineInput
 }
 
 export type MedicineUncheckedCreateWithoutDeletedByInput = {
   id?: string
-  shopId: string
+  ShopId: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location?: Prisma.MedicineLocationUncheckedCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockUncheckedCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasUncheckedCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedCreateNestedManyWithoutMedicineInput
 }
 
 export type MedicineCreateOrConnectWithoutDeletedByInput = {
@@ -814,60 +1024,80 @@ export type MedicineScalarWhereInput = {
   OR?: Prisma.MedicineScalarWhereInput[]
   NOT?: Prisma.MedicineScalarWhereInput | Prisma.MedicineScalarWhereInput[]
   id?: Prisma.StringFilter<"Medicine"> | string
-  shopId?: Prisma.StringFilter<"Medicine"> | string
+  ShopId?: Prisma.StringFilter<"Medicine"> | string
   name?: Prisma.StringFilter<"Medicine"> | string
   strength?: Prisma.StringNullableFilter<"Medicine"> | string | null
+  brandName?: Prisma.StringNullableFilter<"Medicine"> | string | null
   genericName?: Prisma.StringNullableFilter<"Medicine"> | string | null
   manufacturer?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  category?: Prisma.StringNullableFilter<"Medicine"> | string | null
-  unit?: Prisma.StringFilter<"Medicine"> | string
-  gstRate?: Prisma.DecimalFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFilter<"Medicine"> | $Enums.MedicineCategory
+  packSize?: Prisma.IntFilter<"Medicine"> | number
+  baseUnit?: Prisma.StringFilter<"Medicine"> | string
+  allowLoose?: Prisma.BoolFilter<"Medicine"> | boolean
+  gstRate?: Prisma.DecimalNullableFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.DecimalNullableFilter<"Medicine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.StringNullableFilter<"Medicine"> | string | null
   dedupeKey?: Prisma.StringFilter<"Medicine"> | string
-  createdAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  isActive?: Prisma.BoolFilter<"Medicine"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"Medicine"> | Date | string | null
   deletedReason?: Prisma.StringNullableFilter<"Medicine"> | string | null
   deletedById?: Prisma.StringNullableFilter<"Medicine"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Medicine"> | Date | string
 }
 
 export type MedicineCreateWithoutShopInput = {
   id?: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMedicinesInput
+  location?: Prisma.MedicineLocationCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemCreateNestedManyWithoutMedicineInput
 }
 
 export type MedicineUncheckedCreateWithoutShopInput = {
   id?: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
   deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location?: Prisma.MedicineLocationUncheckedCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockUncheckedCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasUncheckedCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedCreateNestedManyWithoutMedicineInput
 }
 
 export type MedicineCreateOrConnectWithoutShopInput = {
@@ -896,284 +1126,909 @@ export type MedicineUpdateManyWithWhereWithoutShopInput = {
   data: Prisma.XOR<Prisma.MedicineUpdateManyMutationInput, Prisma.MedicineUncheckedUpdateManyWithoutShopInput>
 }
 
-export type MedicineCreateManyDeletedByInput = {
+export type MedicineCreateWithoutLocationInput = {
   id?: string
-  shopId: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMedicinesInput
+  stocks?: Prisma.MedicineStockCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineUncheckedCreateWithoutLocationInput = {
+  id?: string
+  ShopId: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocks?: Prisma.MedicineStockUncheckedCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasUncheckedCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineCreateOrConnectWithoutLocationInput = {
+  where: Prisma.MedicineWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutLocationInput, Prisma.MedicineUncheckedCreateWithoutLocationInput>
+}
+
+export type MedicineUpsertWithoutLocationInput = {
+  update: Prisma.XOR<Prisma.MedicineUpdateWithoutLocationInput, Prisma.MedicineUncheckedUpdateWithoutLocationInput>
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutLocationInput, Prisma.MedicineUncheckedCreateWithoutLocationInput>
+  where?: Prisma.MedicineWhereInput
+}
+
+export type MedicineUpdateToOneWithWhereWithoutLocationInput = {
+  where?: Prisma.MedicineWhereInput
+  data: Prisma.XOR<Prisma.MedicineUpdateWithoutLocationInput, Prisma.MedicineUncheckedUpdateWithoutLocationInput>
+}
+
+export type MedicineUpdateWithoutLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedMedicinesNestedInput
+  stocks?: Prisma.MedicineStockUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineUncheckedUpdateWithoutLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocks?: Prisma.MedicineStockUncheckedUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUncheckedUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineCreateWithoutStocksInput = {
+  id?: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMedicinesInput
+  location?: Prisma.MedicineLocationCreateNestedOneWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineUncheckedCreateWithoutStocksInput = {
+  id?: string
+  ShopId: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location?: Prisma.MedicineLocationUncheckedCreateNestedOneWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasUncheckedCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineCreateOrConnectWithoutStocksInput = {
+  where: Prisma.MedicineWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutStocksInput, Prisma.MedicineUncheckedCreateWithoutStocksInput>
+}
+
+export type MedicineUpsertWithoutStocksInput = {
+  update: Prisma.XOR<Prisma.MedicineUpdateWithoutStocksInput, Prisma.MedicineUncheckedUpdateWithoutStocksInput>
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutStocksInput, Prisma.MedicineUncheckedCreateWithoutStocksInput>
+  where?: Prisma.MedicineWhereInput
+}
+
+export type MedicineUpdateToOneWithWhereWithoutStocksInput = {
+  where?: Prisma.MedicineWhereInput
+  data: Prisma.XOR<Prisma.MedicineUpdateWithoutStocksInput, Prisma.MedicineUncheckedUpdateWithoutStocksInput>
+}
+
+export type MedicineUpdateWithoutStocksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedMedicinesNestedInput
+  location?: Prisma.MedicineLocationUpdateOneWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineUncheckedUpdateWithoutStocksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.MedicineLocationUncheckedUpdateOneWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUncheckedUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineCreateWithoutAliasesInput = {
+  id?: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMedicinesInput
+  location?: Prisma.MedicineLocationCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineUncheckedCreateWithoutAliasesInput = {
+  id?: string
+  ShopId: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location?: Prisma.MedicineLocationUncheckedCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockUncheckedCreateNestedManyWithoutMedicineInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineCreateOrConnectWithoutAliasesInput = {
+  where: Prisma.MedicineWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutAliasesInput, Prisma.MedicineUncheckedCreateWithoutAliasesInput>
+}
+
+export type MedicineUpsertWithoutAliasesInput = {
+  update: Prisma.XOR<Prisma.MedicineUpdateWithoutAliasesInput, Prisma.MedicineUncheckedUpdateWithoutAliasesInput>
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutAliasesInput, Prisma.MedicineUncheckedCreateWithoutAliasesInput>
+  where?: Prisma.MedicineWhereInput
+}
+
+export type MedicineUpdateToOneWithWhereWithoutAliasesInput = {
+  where?: Prisma.MedicineWhereInput
+  data: Prisma.XOR<Prisma.MedicineUpdateWithoutAliasesInput, Prisma.MedicineUncheckedUpdateWithoutAliasesInput>
+}
+
+export type MedicineUpdateWithoutAliasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedMedicinesNestedInput
+  location?: Prisma.MedicineLocationUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineUncheckedUpdateWithoutAliasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.MedicineLocationUncheckedUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUncheckedUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineCreateWithoutPurchaseInvoiceItemsInput = {
+  id?: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Shop: Prisma.ShopCreateNestedOneWithoutMedicinesInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutDeletedMedicinesInput
+  location?: Prisma.MedicineLocationCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineUncheckedCreateWithoutPurchaseInvoiceItemsInput = {
+  id?: string
+  ShopId: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location?: Prisma.MedicineLocationUncheckedCreateNestedOneWithoutMedicineInput
+  stocks?: Prisma.MedicineStockUncheckedCreateNestedManyWithoutMedicineInput
+  aliases?: Prisma.MedicineAliasUncheckedCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineCreateOrConnectWithoutPurchaseInvoiceItemsInput = {
+  where: Prisma.MedicineWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUncheckedCreateWithoutPurchaseInvoiceItemsInput>
+}
+
+export type MedicineUpsertWithoutPurchaseInvoiceItemsInput = {
+  update: Prisma.XOR<Prisma.MedicineUpdateWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUncheckedUpdateWithoutPurchaseInvoiceItemsInput>
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUncheckedCreateWithoutPurchaseInvoiceItemsInput>
+  where?: Prisma.MedicineWhereInput
+}
+
+export type MedicineUpdateToOneWithWhereWithoutPurchaseInvoiceItemsInput = {
+  where?: Prisma.MedicineWhereInput
+  data: Prisma.XOR<Prisma.MedicineUpdateWithoutPurchaseInvoiceItemsInput, Prisma.MedicineUncheckedUpdateWithoutPurchaseInvoiceItemsInput>
+}
+
+export type MedicineUpdateWithoutPurchaseInvoiceItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutDeletedMedicinesNestedInput
+  location?: Prisma.MedicineLocationUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineUncheckedUpdateWithoutPurchaseInvoiceItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.MedicineLocationUncheckedUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUncheckedUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUncheckedUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineCreateManyDeletedByInput = {
+  id?: string
+  ShopId: string
+  name: string
+  strength?: string | null
+  brandName?: string | null
+  genericName?: string | null
+  manufacturer?: string | null
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  barcode?: string | null
+  dedupeKey: string
+  isActive?: boolean
+  deletedAt?: Date | string | null
+  deletedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MedicineUpdateWithoutDeletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutMedicinesNestedInput
+  location?: Prisma.MedicineLocationUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineUncheckedUpdateWithoutDeletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.MedicineLocationUncheckedUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUncheckedUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUncheckedUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineUncheckedUpdateManyWithoutDeletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MedicineCreateManyShopInput = {
   id?: string
   name: string
   strength?: string | null
+  brandName?: string | null
   genericName?: string | null
   manufacturer?: string | null
-  category?: string | null
-  unit: string
-  gstRate: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: $Enums.MedicineCategory
+  packSize?: number
+  baseUnit?: string
+  allowLoose?: boolean
+  gstRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: string | null
   dedupeKey: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
+  isActive?: boolean
   deletedAt?: Date | string | null
   deletedReason?: string | null
   deletedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MedicineUpdateWithoutShopInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedBy?: Prisma.UserUpdateOneWithoutDeletedMedicinesNestedInput
+  location?: Prisma.MedicineLocationUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineUncheckedUpdateWithoutShopInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.MedicineLocationUncheckedUpdateOneWithoutMedicineNestedInput
+  stocks?: Prisma.MedicineStockUncheckedUpdateManyWithoutMedicineNestedInput
+  aliases?: Prisma.MedicineAliasUncheckedUpdateManyWithoutMedicineNestedInput
+  purchaseInvoiceItems?: Prisma.PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineUncheckedUpdateManyWithoutShopInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   strength?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genericName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  gstRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumMedicineCategoryFieldUpdateOperationsInput | $Enums.MedicineCategory
+  packSize?: Prisma.IntFieldUpdateOperationsInput | number
+  baseUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  allowLoose?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gstRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   mrp?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dedupeKey?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type MedicineCountOutputType
+ */
+
+export type MedicineCountOutputType = {
+  stocks: number
+  aliases: number
+  purchaseInvoiceItems: number
+}
+
+export type MedicineCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stocks?: boolean | MedicineCountOutputTypeCountStocksArgs
+  aliases?: boolean | MedicineCountOutputTypeCountAliasesArgs
+  purchaseInvoiceItems?: boolean | MedicineCountOutputTypeCountPurchaseInvoiceItemsArgs
+}
+
+/**
+ * MedicineCountOutputType without action
+ */
+export type MedicineCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicineCountOutputType
+   */
+  select?: Prisma.MedicineCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MedicineCountOutputType without action
+ */
+export type MedicineCountOutputTypeCountStocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MedicineStockWhereInput
+}
+
+/**
+ * MedicineCountOutputType without action
+ */
+export type MedicineCountOutputTypeCountAliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MedicineAliasWhereInput
+}
+
+/**
+ * MedicineCountOutputType without action
+ */
+export type MedicineCountOutputTypeCountPurchaseInvoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseInvoiceItemWhereInput
+}
 
 
 export type MedicineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   name?: boolean
   strength?: boolean
+  brandName?: boolean
   genericName?: boolean
   manufacturer?: boolean
   category?: boolean
-  unit?: boolean
+  packSize?: boolean
+  baseUnit?: boolean
+  allowLoose?: boolean
   gstRate?: boolean
   mrp?: boolean
   barcode?: boolean
   dedupeKey?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
+  isActive?: boolean
   deletedAt?: boolean
   deletedReason?: boolean
   deletedById?: boolean
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  createdAt?: boolean
+  updatedAt?: boolean
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Medicine$deletedByArgs<ExtArgs>
+  location?: boolean | Prisma.Medicine$locationArgs<ExtArgs>
+  stocks?: boolean | Prisma.Medicine$stocksArgs<ExtArgs>
+  aliases?: boolean | Prisma.Medicine$aliasesArgs<ExtArgs>
+  purchaseInvoiceItems?: boolean | Prisma.Medicine$purchaseInvoiceItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.MedicineCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["medicine"]>
 
 export type MedicineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   name?: boolean
   strength?: boolean
+  brandName?: boolean
   genericName?: boolean
   manufacturer?: boolean
   category?: boolean
-  unit?: boolean
+  packSize?: boolean
+  baseUnit?: boolean
+  allowLoose?: boolean
   gstRate?: boolean
   mrp?: boolean
   barcode?: boolean
   dedupeKey?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
+  isActive?: boolean
   deletedAt?: boolean
   deletedReason?: boolean
   deletedById?: boolean
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  createdAt?: boolean
+  updatedAt?: boolean
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Medicine$deletedByArgs<ExtArgs>
 }, ExtArgs["result"]["medicine"]>
 
 export type MedicineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   name?: boolean
   strength?: boolean
+  brandName?: boolean
   genericName?: boolean
   manufacturer?: boolean
   category?: boolean
-  unit?: boolean
+  packSize?: boolean
+  baseUnit?: boolean
+  allowLoose?: boolean
   gstRate?: boolean
   mrp?: boolean
   barcode?: boolean
   dedupeKey?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
+  isActive?: boolean
   deletedAt?: boolean
   deletedReason?: boolean
   deletedById?: boolean
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  createdAt?: boolean
+  updatedAt?: boolean
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Medicine$deletedByArgs<ExtArgs>
 }, ExtArgs["result"]["medicine"]>
 
 export type MedicineSelectScalar = {
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   name?: boolean
   strength?: boolean
+  brandName?: boolean
   genericName?: boolean
   manufacturer?: boolean
   category?: boolean
-  unit?: boolean
+  packSize?: boolean
+  baseUnit?: boolean
+  allowLoose?: boolean
   gstRate?: boolean
   mrp?: boolean
   barcode?: boolean
   dedupeKey?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
+  isActive?: boolean
   deletedAt?: boolean
   deletedReason?: boolean
   deletedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type MedicineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "shopId" | "name" | "strength" | "genericName" | "manufacturer" | "category" | "unit" | "gstRate" | "mrp" | "barcode" | "dedupeKey" | "createdAt" | "updatedAt" | "deletedAt" | "deletedReason" | "deletedById", ExtArgs["result"]["medicine"]>
+export type MedicineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ShopId" | "name" | "strength" | "brandName" | "genericName" | "manufacturer" | "category" | "packSize" | "baseUnit" | "allowLoose" | "gstRate" | "mrp" | "barcode" | "dedupeKey" | "isActive" | "deletedAt" | "deletedReason" | "deletedById" | "createdAt" | "updatedAt", ExtArgs["result"]["medicine"]>
 export type MedicineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Medicine$deletedByArgs<ExtArgs>
+  location?: boolean | Prisma.Medicine$locationArgs<ExtArgs>
+  stocks?: boolean | Prisma.Medicine$stocksArgs<ExtArgs>
+  aliases?: boolean | Prisma.Medicine$aliasesArgs<ExtArgs>
+  purchaseInvoiceItems?: boolean | Prisma.Medicine$purchaseInvoiceItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.MedicineCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MedicineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Medicine$deletedByArgs<ExtArgs>
 }
 export type MedicineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   deletedBy?: boolean | Prisma.Medicine$deletedByArgs<ExtArgs>
 }
 
 export type $MedicinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Medicine"
   objects: {
-    shop: Prisma.$ShopPayload<ExtArgs>
+    Shop: Prisma.$ShopPayload<ExtArgs>
     deletedBy: Prisma.$UserPayload<ExtArgs> | null
+    location: Prisma.$MedicineLocationPayload<ExtArgs> | null
+    stocks: Prisma.$MedicineStockPayload<ExtArgs>[]
+    aliases: Prisma.$MedicineAliasPayload<ExtArgs>[]
+    purchaseInvoiceItems: Prisma.$PurchaseInvoiceItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    shopId: string
+    ShopId: string
     name: string
     strength: string | null
+    brandName: string | null
     genericName: string | null
     manufacturer: string | null
-    category: string | null
-    unit: string
-    gstRate: runtime.Decimal
+    category: $Enums.MedicineCategory
+    packSize: number
+    baseUnit: string
+    allowLoose: boolean
+    gstRate: runtime.Decimal | null
     mrp: runtime.Decimal | null
     barcode: string | null
     dedupeKey: string
-    createdAt: Date
-    updatedAt: Date
+    isActive: boolean
     deletedAt: Date | null
     deletedReason: string | null
     deletedById: string | null
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["medicine"]>
   composites: {}
 }
@@ -1568,8 +2423,12 @@ readonly fields: MedicineFieldRefs;
  */
 export interface Prisma__MedicineClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  shop<T extends Prisma.ShopDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShopDefaultArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  Shop<T extends Prisma.ShopDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShopDefaultArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   deletedBy<T extends Prisma.Medicine$deletedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$deletedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  location<T extends Prisma.Medicine$locationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$locationArgs<ExtArgs>>): Prisma.Prisma__MedicineLocationClient<runtime.Types.Result.GetResult<Prisma.$MedicineLocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  stocks<T extends Prisma.Medicine$stocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$stocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicineStockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aliases<T extends Prisma.Medicine$aliasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$aliasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicineAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  purchaseInvoiceItems<T extends Prisma.Medicine$purchaseInvoiceItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$purchaseInvoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1600,22 +2459,26 @@ export interface Prisma__MedicineClient<T, Null = never, ExtArgs extends runtime
  */
 export interface MedicineFieldRefs {
   readonly id: Prisma.FieldRef<"Medicine", 'String'>
-  readonly shopId: Prisma.FieldRef<"Medicine", 'String'>
+  readonly ShopId: Prisma.FieldRef<"Medicine", 'String'>
   readonly name: Prisma.FieldRef<"Medicine", 'String'>
   readonly strength: Prisma.FieldRef<"Medicine", 'String'>
+  readonly brandName: Prisma.FieldRef<"Medicine", 'String'>
   readonly genericName: Prisma.FieldRef<"Medicine", 'String'>
   readonly manufacturer: Prisma.FieldRef<"Medicine", 'String'>
-  readonly category: Prisma.FieldRef<"Medicine", 'String'>
-  readonly unit: Prisma.FieldRef<"Medicine", 'String'>
+  readonly category: Prisma.FieldRef<"Medicine", 'MedicineCategory'>
+  readonly packSize: Prisma.FieldRef<"Medicine", 'Int'>
+  readonly baseUnit: Prisma.FieldRef<"Medicine", 'String'>
+  readonly allowLoose: Prisma.FieldRef<"Medicine", 'Boolean'>
   readonly gstRate: Prisma.FieldRef<"Medicine", 'Decimal'>
   readonly mrp: Prisma.FieldRef<"Medicine", 'Decimal'>
   readonly barcode: Prisma.FieldRef<"Medicine", 'String'>
   readonly dedupeKey: Prisma.FieldRef<"Medicine", 'String'>
-  readonly createdAt: Prisma.FieldRef<"Medicine", 'DateTime'>
-  readonly updatedAt: Prisma.FieldRef<"Medicine", 'DateTime'>
+  readonly isActive: Prisma.FieldRef<"Medicine", 'Boolean'>
   readonly deletedAt: Prisma.FieldRef<"Medicine", 'DateTime'>
   readonly deletedReason: Prisma.FieldRef<"Medicine", 'String'>
   readonly deletedById: Prisma.FieldRef<"Medicine", 'String'>
+  readonly createdAt: Prisma.FieldRef<"Medicine", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Medicine", 'DateTime'>
 }
     
 
@@ -2033,6 +2896,97 @@ export type Medicine$deletedByArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Medicine.location
+ */
+export type Medicine$locationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicineLocation
+   */
+  select?: Prisma.MedicineLocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MedicineLocation
+   */
+  omit?: Prisma.MedicineLocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MedicineLocationInclude<ExtArgs> | null
+  where?: Prisma.MedicineLocationWhereInput
+}
+
+/**
+ * Medicine.stocks
+ */
+export type Medicine$stocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicineStock
+   */
+  select?: Prisma.MedicineStockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MedicineStock
+   */
+  omit?: Prisma.MedicineStockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MedicineStockInclude<ExtArgs> | null
+  where?: Prisma.MedicineStockWhereInput
+  orderBy?: Prisma.MedicineStockOrderByWithRelationInput | Prisma.MedicineStockOrderByWithRelationInput[]
+  cursor?: Prisma.MedicineStockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MedicineStockScalarFieldEnum | Prisma.MedicineStockScalarFieldEnum[]
+}
+
+/**
+ * Medicine.aliases
+ */
+export type Medicine$aliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicineAlias
+   */
+  select?: Prisma.MedicineAliasSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MedicineAlias
+   */
+  omit?: Prisma.MedicineAliasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MedicineAliasInclude<ExtArgs> | null
+  where?: Prisma.MedicineAliasWhereInput
+  orderBy?: Prisma.MedicineAliasOrderByWithRelationInput | Prisma.MedicineAliasOrderByWithRelationInput[]
+  cursor?: Prisma.MedicineAliasWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MedicineAliasScalarFieldEnum | Prisma.MedicineAliasScalarFieldEnum[]
+}
+
+/**
+ * Medicine.purchaseInvoiceItems
+ */
+export type Medicine$purchaseInvoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseInvoiceItem
+   */
+  select?: Prisma.PurchaseInvoiceItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseInvoiceItem
+   */
+  omit?: Prisma.PurchaseInvoiceItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseInvoiceItemInclude<ExtArgs> | null
+  where?: Prisma.PurchaseInvoiceItemWhereInput
+  orderBy?: Prisma.PurchaseInvoiceItemOrderByWithRelationInput | Prisma.PurchaseInvoiceItemOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseInvoiceItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseInvoiceItemScalarFieldEnum | Prisma.PurchaseInvoiceItemScalarFieldEnum[]
 }
 
 /**

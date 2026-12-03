@@ -58,9 +58,9 @@ const toStaff = (row: StaffRow): Staff => ({
   updatedAt: row.updatedAt,
 });
 
-const staffScope = (shopId: string, id?: string): Prisma.MembershipWhereInput => ({
+const staffScope = (ShopId: string, id?: string): Prisma.MembershipWhereInput => ({
   ...(id ? { id } : {}),
-  shopId,
+  ShopId,
   role: "STAFF",
   deletedAt: null,
 });
@@ -130,7 +130,7 @@ export const createStaffService = async (
       });
       const setupToken = await createPasswordSetupToken(tx, email);
       const membership = await tx.membership.create({
-        data: { userId: user.id, role: "STAFF", shopId, title: input.title, permissions },
+        data: { userId: user.id, role: "STAFF", ShopId: shopId, title: input.title, permissions },
         select: staffSelect,
       });
       return { staff: membership, setupToken };

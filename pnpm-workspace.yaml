@@ -4,4 +4,7 @@ packages:
 allowBuilds:
   '@prisma/engines': false
   esbuild: false
+  onnxruntime-node: false
   prisma: false
+  protobufjs: false
+  tesseract.js: false

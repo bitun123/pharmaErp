@@ -36,15 +36,15 @@ model User {
   dateOfBirth   DateTime?
   address       String?
   membership    Membership?
-  shop          Shop?
-  shopStatusActions ShopStatusLog[]
+  Shop          Shop?
+  ShopStatusActions ShopStatusLog[]
   staffStatusActions StaffStatusLog[]
-  deletedMedicines   Medicine[]
-
+  createdPurchaseInvoices  PurchaseInvoice[] @relation("InvoiceCreatedBy")
+  approvedPurchaseInvoices PurchaseInvoice[] @relation("InvoiceApprovedBy")
   // Sign-in needs an emailed code while this is true (Better Auth two-factor plugin).
   twoFactorEnabled Boolean? @default(false)
   twoFactors       TwoFactor[]
-
+  deletedMedicines Medicine[] @relation("MedicineDeletedBy")
   @@unique([email])
   @@map("user")
 }
@@ -111,8 +111,8 @@ model Membership {
   deletedAt DateTime?
 
   // Shop this member belongs to. Null for platform-level users (SUPER_ADMIN).
-  shopId String?
-  shop   Shop?   @relation(fields: [shopId], references: [id], onDelete: SetNull)
+  ShopId String?
+  Shop   Shop?   @relation(fields: [ShopId], references: [id], onDelete: SetNull)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -121,28 +121,29 @@ model Membership {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([shopId])
+  @@index([ShopId])
   @@map("membership")
 }
 
 model Shop {
   id       String @id @default(cuid())
-  shopCode String @unique @default(dbgenerated("generate_shop_code()"))
+  ShopCode String @unique @default(dbgenerated("generate_Shop_code()"))
 
   name    String
   slug    String  @unique
   logo    String? // Shop logo URL (always derived server-side from logoFileId)
   address String?
 
-  // ImageKit file id of the logo, so the file can be deleted when the logo is replaced or the shop is removed.
+  // ImageKit file id of the logo, so the file can be deleted when the logo is replaced or the Shop is removed.
   logoFileId String? @unique
-
-  // Null once the shop is soft-deleted, which frees the admin to be assigned to another shop.
+  vendors Vendor[] // <-- Add this line
+  // Null once the Shop is soft-deleted, which frees the admin to be assigned to another Shop.
   // Postgres allows many NULLs under a unique index.
   adminId String? @unique
   admin   User?   @relation(fields: [adminId], references: [id])
 
   members Membership[]
+  medicineLocations MedicineLocation[]
 
   isActive Boolean @default(true)
 
@@ -152,6 +153,10 @@ model Shop {
 
   statusLogs ShopStatusLog[]
   medicines  Medicine[]
+  medicineStock MedicineStock[]
+  medicineAlias MedicineAlias[]
+  purchaseInvoice PurchaseInvoice[]
+  purchaseInvoiceItems  PurchaseInvoiceItem[]
 }
 
 enum ShopStatusAction {
@@ -160,20 +165,20 @@ enum ShopStatusAction {
   DELETED
 }
 
-// History of every block / unblock / delete of a shop, with the reason and who did it.
+// History of every block / unblock / delete of a Shop, with the reason and who did it.
 // Shops are only soft-deleted, so Restrict keeps this history safe from a hard delete.
 model ShopStatusLog {
   id            String           @id @default(cuid())
-  shopId        String
-  shop          Shop             @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  ShopId        String
+  Shop          Shop             @relation(fields: [ShopId], references: [id], onDelete: Restrict)
   action        ShopStatusAction
   reason        String? // Required for DEACTIVATED and DELETED, optional for ACTIVATED (enforced in code)
   performedById String?
   performedBy   User?            @relation(fields: [performedById], references: [id], onDelete: SetNull)
   createdAt     DateTime         @default(now())
 
-  @@index([shopId, createdAt])
-  @@map("shop_status_log")
+  @@index([ShopId, createdAt])
+  @@map("Shop_status_log")
 }
 
 // Required by the Better Auth two-factor plugin. Codes are emailed, so only its
@@ -215,37 +220,250 @@ model StaffStatusLog {
   @@map("staff_status_log")
 }
 
-// A medicine in one shop's catalog (inventory module). Each shop has its own catalog.
+//vendor  table
+model Vendor {
+  id     String @id @default(cuid())
+  ShopId String
+  Shop   Shop   @relation(fields: [ShopId], references: [id], onDelete: Restrict)
+  name   String
+  normalizedName String
+  gstin   String?
+  phone  String?
+  address String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  medicineStocks  MedicineStock[]
+  medicineAliases MedicineAlias[]
+
+  // Relations
+  invoices       PurchaseInvoice[]
+  @@unique([ShopId, normalizedName])
+  @@index([ShopId, isActive])
+  @@map("vendors")
+}
+
+
+enum MedicineCategory {
+  TABLET
+  CAPSULE
+  SYRUP
+  INJECTION
+  OINTMENT
+  DROPS
+  OTHER
+}
+
+
+// A medicine in one Shop's catalog (inventory module). Each Shop has its own catalog.
 // Medicines are only soft-deleted: deletedAt / deletedReason / deletedById record who removed it and why.
 model Medicine {
-  id     String @id @default(cuid())
-  shopId String
-  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  id           String   @id @default(cuid())
+  ShopId       String
+  Shop         Shop     @relation(fields: [ShopId], references: [id], onDelete: Cascade)
 
-  name         String
-  strength     String? // e.g. "500 mg". Blank = none.
+  // ---- Naam wala hisab ----
+  name         String   // Jaise "Paracetamol", "Pan"
+  strength     String?  // Jaise "650 mg", "40 mg". Blank = none.
+  brandName    String?  // Jaise "Paracetamol 650", bill pe dikhane ke liye
   genericName  String?
   manufacturer String?
-  category     String? // e.g. Tablet, Syrup, Injection
-  unit         String // free text, e.g. "strip", "bottle"
-  gstRate      Decimal @db.Decimal(5, 2) // percent, 0 to 100
-  mrp          Decimal? @db.Decimal(12, 2)
-  barcode      String? // unique within a shop when given
+  category     MedicineCategory @default(TABLET)
 
-  // Lower-cased "name|strength|manufacturer", built in code. Unique per shop, so the same medicine cannot be added
-  // twice. On delete it is renamed (and the barcode cleared) to free them for reuse, like a deleted shop's slug.
-  dedupeKey String
+  // ---- Unit aur Loose wala rule ----
+  packSize     Int      @default(10) // 1 strip me kitne tablet hai, sirf default
+  baseUnit     String   @default("TABLET") // TABLET, BOTTLE, VIAL, TUBE, free text nahi hai
+  allowLoose   Boolean  @default(false) // Sirf TABLET aur CAPSULE me true hoga
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  // ---- Paise wala hisab, Decimal me, Float me nahi ----
+  gstRate      Decimal? @db.Decimal(5, 2) // Percent, 0 to 100, jaise 12.00
+  mrp          Decimal? @db.Decimal(12, 2) // 1 strip ka MRP, jaise 45.00
 
-  deletedAt     DateTime?
-  deletedReason String?
-  deletedById   String?
-  deletedBy     User?     @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+  // ---- Barcode ----
+  barcode      String? // Dabbe pe jo barcode hai, Shop me unique hoga jab diya hoga
 
-  @@unique([shopId, dedupeKey])
-  @@unique([shopId, barcode])
-  @@index([shopId, deletedAt])
-  @@map("medicine")
+  // ---- Duplicate rokne ke liye ----
+  // Lower-cased "name|strength|manufacturer", code me banega
+  // Jaise "paracetamol|650 mg|cipla"
+  // Ek Shop me ek dedupeKey ek hi baar aayegi
+  dedupeKey    String
+
+  // ---- Soft delete ----
+  isActive     Boolean  @default(true)
+  deletedAt    DateTime?
+  deletedReason String? // Kyu band ki, jaise "Company ne band kar di"
+  deletedById  String?
+  deletedBy    User?   @relation("MedicineDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+
+  // Relations
+  location     MedicineLocation?
+  stocks       MedicineStock[]
+  aliases      MedicineAlias[]
+  purchaseInvoiceItems PurchaseInvoiceItem[]
+  // saleItems    SaleItem[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([ShopId, dedupeKey])
+  @@unique([ShopId, barcode])
+  @@index([ShopId, isActive])
+  @@index([ShopId, deletedAt])
+  @@index([ShopId, category])
+  @@map("medicines")
+}
+
+//medicine location
+
+model MedicineLocation {
+   id         String   @id @default(cuid())
+   ShopId     String
+   Shop       Shop     @relation(fields: [ShopId], references: [id], onDelete: Cascade)
+   medicineId String   @unique
+   medicine   Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+   rack       String?
+   shelf      String?
+   binOrBox   String?
+   updatedAt  DateTime @updatedAt
+   createdAt  DateTime @default(now())
+   @@index([ShopId])
+   @@map("medicine_locations")
+}
+
+
+//medicine stock 
+model MedicineStock {
+  id              String   @id @default(cuid())
+  ShopId          String
+  Shop            Shop     @relation(fields: [ShopId], references: [id], onDelete: Cascade)
+  medicineId      String
+  medicine        Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  batchNumber     String?
+  normalizedBatch String?
+  quantity        Int      @default(0)
+  unitsPerPack    Int      @default(10)
+  openedQty       Int      @default(0)
+
+
+  purchasePrice   Float    @default(0) // 1 strip ka rate
+  mrp             Float    @default(0) // 1 strip ka MRP
+  vendorId        String?
+  vendor          Vendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  purchaseDate    DateTime?
+  expiryDate      DateTime // Is batch ki expiry, hamesha month ka last day
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([ShopId, medicineId, normalizedBatch])
+  @@index([ShopId, medicineId, expiryDate])
+  @@index([ShopId, expiryDate])
+  @@index([ShopId, quantity])
+  @@map("medicine_stocks")
+}
+
+//medicine aliases
+
+model MedicineAlias{
+  id              String   @id @default(cuid())
+  ShopId          String
+  Shop            Shop     @relation(fields: [ShopId], references: [id], onDelete: Cascade)
+  medicineId      String
+  medicine        Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+    vendorId        String?
+  vendor          Vendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  aliasName       String   // Vendor ne kya likha tha, jaise "PERA 650"
+  normalizedAlias String   // Saaf karke, jaise "PERA650"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([ShopId, vendorId, normalizedAlias])
+  @@index([ShopId, normalizedAlias])
+  @@map("medicine_aliases")
+}
+
+//PurchaseInvoice
+
+
+enum InvoiceSource {
+  SCANNED_BILL
+  MANUAL_ENTRY
+  BULK_CSV
+  MANUAL_STOCK
+}
+
+enum InvoiceStatus {
+  UPLOADING
+  PROCESSING
+  DRAFT
+  APPROVED
+  REJECTED
+  FAILED
+}
+
+enum PurchaseItemStatus {
+  NEEDS_REVIEW
+  MATCHED
+  
+}
+
+model PurchaseInvoice {
+    id              String   @id @default(cuid())
+  ShopId          String
+  Shop            Shop     @relation(fields: [ShopId], references: [id], onDelete: Cascade)
+  vendorId        String?
+  vendor          Vendor?  @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  invoiceNumber   String?
+  invoiceDate     DateTime?
+  totalAmount     Float    @default(0)
+  source          InvoiceSource @default(MANUAL_ENTRY)
+  createdByStaffId  String?
+  createdByStaff    User?  @relation("InvoiceCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  approvedByStaffId String?
+  approvedByStaff   User?  @relation("InvoiceApprovedBy", fields: [approvedByStaffId], references: [id], onDelete: SetNull)
+  approvedAt        DateTime?
+    billImageUrl    String?
+  billFileName    String?
+
+  status          InvoiceStatus @default(DRAFT)
+  note            String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  items           PurchaseInvoiceItem[]
+
+  @@unique([ShopId, vendorId, invoiceNumber])
+  @@index([ShopId, status])
+  @@index([ShopId, vendorId])
+  @@index([ShopId, invoiceDate])
+  @@map("purchase_invoices")
+}
+
+//purchase_invoice_items
+
+model PurchaseInvoiceItem {
+  id            String   @id @default(cuid())
+  invoiceId     String
+  invoice       PurchaseInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  ShopId        String
+  Shop          Shop     @relation(fields: [ShopId], references: [id], onDelete: Cascade)
+  medicineId    String?  
+  medicine      Medicine? @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  name          String   
+  batchNumber   String
+  normalizedBatch String
+  quantity      Int      @default(0) 
+  boxes         Int      @default(0) // Bill pe box count, jaise 32*4 me 4
+  unitsPerPack  Int      @default(10)
+  matchConfidence Float  @default(0) // Medicine match ka score, 0 se 1
+  status        PurchaseItemStatus @default(NEEDS_REVIEW)
+  purchasePrice Float    @default(0) // 1 strip ka rate
+  mrp           Float    @default(0) // 1 strip ka MRP
+  expiryDate    DateTime?
+  expiryRaw     String?  // Bill pe jaisa likha tha, "12/27"
+  freeQty       Int      @default(0) // Vendor ne free diya, jaise 10+1 me 1
+  totalAmount   Float    @default(0)
+  createdAt     DateTime @default(now())
+  @@index([invoiceId])
+  @@index([ShopId, medicineId])
+  @@map("purchase_invoice_items")
 }

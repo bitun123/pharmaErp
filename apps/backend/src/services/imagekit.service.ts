@@ -8,7 +8,7 @@ import { logger } from "../config/logger.js";
  * The only ImageKit folders this API will write to, read from or delete in.
  * Anything else in the ImageKit account (other apps' assets) stays untouchable.
  */
-export const MANAGED_FOLDERS = ["/shops/logos", "/users/avatars", "/general"] as const;
+export const MANAGED_FOLDERS = ["/shops/logos", "/shops/bills", "/users/avatars", "/general"] as const;
 
 /** Uploaded but not yet attached to a record. A cleanup script removes stale ones. */
 export const PENDING_TAG = "pending";

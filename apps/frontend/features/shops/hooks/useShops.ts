@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/client";
 import { createShop, deleteShop, getShop, listShops, setShopStatus, updateShop } from "../api/shop.api";
 import { findShopInLists, isValidShopIdentifier } from "../lib/shop-detail";
 import { toListShopsQuery, type ShopListParams } from "../lib/shop-list-params";
+import { useShopListParams } from "./useShopListParams";
 
 /**
  * Every shop hook lives in this file: list, read one, create, update, block / unblock and delete.
@@ -61,7 +62,8 @@ export function useShops(params: ShopListParams) {
     queryFn: ({ signal }) => listShops(query, signal),
     placeholderData: keepPreviousData,
     staleTime: SHOP_STALE_MS,
-    refetchOnWindowFocus: true,
+    retry: false,
+    refetchOnWindowFocus: false,
     meta: { silent: true },
   });
 }
@@ -71,7 +73,7 @@ export function useShops(params: ShopListParams) {
  * - An id that cannot exist is never sent to the server.
  * - If the shop is already in a cached list, the page opens with it right away
  *   (`isPlaceholderData` is true until the fresh copy arrives), so there is no empty flash.
- * - 404 and other 4xx answers are not retried. Errors are not toasted: the page shows its own.
+ * - Errors are not retried automatically and not toasted: the page shows its own Retry button.
  */
 export function useShop(id: string) {
   const queryClient = useQueryClient();
@@ -81,7 +83,8 @@ export function useShop(id: string) {
     queryFn: ({ signal }) => getShop(id, signal),
     enabled: isValidShopIdentifier(id),
     staleTime: SHOP_STALE_MS,
-    refetchOnWindowFocus: true,
+    retry: false,
+    refetchOnWindowFocus: false,
     meta: { silent: true },
     placeholderData: () =>
       findShopInLists(queryClient.getQueriesData<PaginatedShopResponse>({ queryKey: shopKeys.lists() }), id),
@@ -89,21 +92,24 @@ export function useShop(id: string) {
 }
 
 /**
- * The three numbers on the dashboard: all, active and blocked shops. Each one asks the shop list for a single row
- * and reads the total from its pagination, so no new backend endpoint is needed. They sit under the list keys,
- * so creating, editing, blocking or deleting a shop refreshes them together with the lists.
+ * The three numbers on the dashboard: all, active and blocked shops.
+ * Reuses the exact same `useShops(params)` query as `ShopListPage`, so `/dashboard`
+ * makes only 1 `GET /api/shop` call instead of 4.
  */
 export type ShopCountKey = "total" | "active" | "blocked";
-const COUNT_FILTERS: Record<ShopCountKey, ListShopsQuery["isActive"]> = { total: "all", active: "true", blocked: "false" };
 
 export function useShopCount(key: ShopCountKey) {
+  const { params } = useShopListParams();
+  const query = toListShopsQuery(params);
+
   return useQuery({
-    queryKey: [...shopKeys.lists(), "count", key] as const,
-    queryFn: ({ signal }) =>
-      listShops({ page: 1, limit: 1, sortBy: "createdAt", sortOrder: "desc", isActive: COUNT_FILTERS[key] }, signal),
-    select: (response: PaginatedShopResponse) => response.pagination.total,
+    queryKey: shopKeys.list(query),
+    queryFn: ({ signal }) => listShops(query, signal),
+    placeholderData: keepPreviousData,
+    select: (response: PaginatedShopResponse) => response.counts?.[key] ?? response.pagination.total,
     staleTime: SHOP_STALE_MS,
-    refetchOnWindowFocus: true,
+    retry: false,
+    refetchOnWindowFocus: false,
     meta: { silent: true },
   });
 }

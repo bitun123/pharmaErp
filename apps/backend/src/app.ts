@@ -7,9 +7,14 @@ import mediaRoutes from './module/media/routes.js';
 import shopRoutes from './module/shop/routes.js';
 import myShopRoutes from './module/my-shop/routes.js';
 import staffRoutes from './module/staff/routes.js';
-import inventoryRoutes from './module/inventory/routes.js';
+import vendorRoutes from './module/vendor/routes.js';
+import purchaseRoutes from './module/purchase/routes.js';
+
 import { errorHandler } from './middlewares/error-handler.js';
 import { httpLogger } from './config/logger.js';
+import { serve } from 'inngest/express';
+import { inngest } from './utils/inngest/client.js';
+import { processBill } from './utils/inngest/process-bill.js';
 const app = express();
 
 // FRONTEND_URL can hold several origins, comma-separated.
@@ -46,8 +51,12 @@ app.use('/api/my-shop', myShopRoutes);
 // Staff of the signed-in shop admin's own shop - all under /api/staff
 app.use('/api/staff', staffRoutes);
 
-// Inventory (the signed-in user's own shop catalog) - all under /api/inventory
-app.use('/api/inventory', inventoryRoutes);
+// Vendors & Purchase Invoices (Bill OCR) - scoped to the signed-in user's shop
+app.use('/api/vendors', vendorRoutes);
+app.use('/api/purchase-invoices', purchaseRoutes);
+
+// Inngest background job endpoint
+app.use('/api/inngest', serve({ client: inngest, functions: [processBill] }));
 
 // Global Error Handler
 app.use(errorHandler);

@@ -26,7 +26,7 @@ export type AggregateShopStatusLog = {
 
 export type ShopStatusLogMinAggregateOutputType = {
   id: string | null
-  shopId: string | null
+  ShopId: string | null
   action: $Enums.ShopStatusAction | null
   reason: string | null
   performedById: string | null
@@ -35,7 +35,7 @@ export type ShopStatusLogMinAggregateOutputType = {
 
 export type ShopStatusLogMaxAggregateOutputType = {
   id: string | null
-  shopId: string | null
+  ShopId: string | null
   action: $Enums.ShopStatusAction | null
   reason: string | null
   performedById: string | null
@@ -44,7 +44,7 @@ export type ShopStatusLogMaxAggregateOutputType = {
 
 export type ShopStatusLogCountAggregateOutputType = {
   id: number
-  shopId: number
+  ShopId: number
   action: number
   reason: number
   performedById: number
@@ -55,7 +55,7 @@ export type ShopStatusLogCountAggregateOutputType = {
 
 export type ShopStatusLogMinAggregateInputType = {
   id?: true
-  shopId?: true
+  ShopId?: true
   action?: true
   reason?: true
   performedById?: true
@@ -64,7 +64,7 @@ export type ShopStatusLogMinAggregateInputType = {
 
 export type ShopStatusLogMaxAggregateInputType = {
   id?: true
-  shopId?: true
+  ShopId?: true
   action?: true
   reason?: true
   performedById?: true
@@ -73,7 +73,7 @@ export type ShopStatusLogMaxAggregateInputType = {
 
 export type ShopStatusLogCountAggregateInputType = {
   id?: true
-  shopId?: true
+  ShopId?: true
   action?: true
   reason?: true
   performedById?: true
@@ -155,7 +155,7 @@ export type ShopStatusLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type ShopStatusLogGroupByOutputType = {
   id: string
-  shopId: string
+  ShopId: string
   action: $Enums.ShopStatusAction
   reason: string | null
   performedById: string | null
@@ -185,23 +185,23 @@ export type ShopStatusLogWhereInput = {
   OR?: Prisma.ShopStatusLogWhereInput[]
   NOT?: Prisma.ShopStatusLogWhereInput | Prisma.ShopStatusLogWhereInput[]
   id?: Prisma.StringFilter<"ShopStatusLog"> | string
-  shopId?: Prisma.StringFilter<"ShopStatusLog"> | string
+  ShopId?: Prisma.StringFilter<"ShopStatusLog"> | string
   action?: Prisma.EnumShopStatusActionFilter<"ShopStatusLog"> | $Enums.ShopStatusAction
   reason?: Prisma.StringNullableFilter<"ShopStatusLog"> | string | null
   performedById?: Prisma.StringNullableFilter<"ShopStatusLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ShopStatusLog"> | Date | string
-  shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
+  Shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
   performedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type ShopStatusLogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   performedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  shop?: Prisma.ShopOrderByWithRelationInput
+  Shop?: Prisma.ShopOrderByWithRelationInput
   performedBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -210,18 +210,18 @@ export type ShopStatusLogWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ShopStatusLogWhereInput | Prisma.ShopStatusLogWhereInput[]
   OR?: Prisma.ShopStatusLogWhereInput[]
   NOT?: Prisma.ShopStatusLogWhereInput | Prisma.ShopStatusLogWhereInput[]
-  shopId?: Prisma.StringFilter<"ShopStatusLog"> | string
+  ShopId?: Prisma.StringFilter<"ShopStatusLog"> | string
   action?: Prisma.EnumShopStatusActionFilter<"ShopStatusLog"> | $Enums.ShopStatusAction
   reason?: Prisma.StringNullableFilter<"ShopStatusLog"> | string | null
   performedById?: Prisma.StringNullableFilter<"ShopStatusLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ShopStatusLog"> | Date | string
-  shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
+  Shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
   performedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type ShopStatusLogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   performedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -236,7 +236,7 @@ export type ShopStatusLogScalarWhereWithAggregatesInput = {
   OR?: Prisma.ShopStatusLogScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ShopStatusLogScalarWhereWithAggregatesInput | Prisma.ShopStatusLogScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ShopStatusLog"> | string
-  shopId?: Prisma.StringWithAggregatesFilter<"ShopStatusLog"> | string
+  ShopId?: Prisma.StringWithAggregatesFilter<"ShopStatusLog"> | string
   action?: Prisma.EnumShopStatusActionWithAggregatesFilter<"ShopStatusLog"> | $Enums.ShopStatusAction
   reason?: Prisma.StringNullableWithAggregatesFilter<"ShopStatusLog"> | string | null
   performedById?: Prisma.StringNullableWithAggregatesFilter<"ShopStatusLog"> | string | null
@@ -248,13 +248,13 @@ export type ShopStatusLogCreateInput = {
   action: $Enums.ShopStatusAction
   reason?: string | null
   createdAt?: Date | string
-  shop: Prisma.ShopCreateNestedOneWithoutStatusLogsInput
+  Shop: Prisma.ShopCreateNestedOneWithoutStatusLogsInput
   performedBy?: Prisma.UserCreateNestedOneWithoutShopStatusActionsInput
 }
 
 export type ShopStatusLogUncheckedCreateInput = {
   id?: string
-  shopId: string
+  ShopId: string
   action: $Enums.ShopStatusAction
   reason?: string | null
   performedById?: string | null
@@ -266,13 +266,13 @@ export type ShopStatusLogUpdateInput = {
   action?: Prisma.EnumShopStatusActionFieldUpdateOperationsInput | $Enums.ShopStatusAction
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shop?: Prisma.ShopUpdateOneRequiredWithoutStatusLogsNestedInput
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutStatusLogsNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutShopStatusActionsNestedInput
 }
 
 export type ShopStatusLogUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.EnumShopStatusActionFieldUpdateOperationsInput | $Enums.ShopStatusAction
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -281,7 +281,7 @@ export type ShopStatusLogUncheckedUpdateInput = {
 
 export type ShopStatusLogCreateManyInput = {
   id?: string
-  shopId: string
+  ShopId: string
   action: $Enums.ShopStatusAction
   reason?: string | null
   performedById?: string | null
@@ -297,7 +297,7 @@ export type ShopStatusLogUpdateManyMutationInput = {
 
 export type ShopStatusLogUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.EnumShopStatusActionFieldUpdateOperationsInput | $Enums.ShopStatusAction
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -316,7 +316,7 @@ export type ShopStatusLogOrderByRelationAggregateInput = {
 
 export type ShopStatusLogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   performedById?: Prisma.SortOrder
@@ -325,7 +325,7 @@ export type ShopStatusLogCountOrderByAggregateInput = {
 
 export type ShopStatusLogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   performedById?: Prisma.SortOrder
@@ -334,7 +334,7 @@ export type ShopStatusLogMaxOrderByAggregateInput = {
 
 export type ShopStatusLogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  shopId?: Prisma.SortOrder
+  ShopId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   performedById?: Prisma.SortOrder
@@ -434,12 +434,12 @@ export type ShopStatusLogCreateWithoutPerformedByInput = {
   action: $Enums.ShopStatusAction
   reason?: string | null
   createdAt?: Date | string
-  shop: Prisma.ShopCreateNestedOneWithoutStatusLogsInput
+  Shop: Prisma.ShopCreateNestedOneWithoutStatusLogsInput
 }
 
 export type ShopStatusLogUncheckedCreateWithoutPerformedByInput = {
   id?: string
-  shopId: string
+  ShopId: string
   action: $Enums.ShopStatusAction
   reason?: string | null
   createdAt?: Date | string
@@ -476,7 +476,7 @@ export type ShopStatusLogScalarWhereInput = {
   OR?: Prisma.ShopStatusLogScalarWhereInput[]
   NOT?: Prisma.ShopStatusLogScalarWhereInput | Prisma.ShopStatusLogScalarWhereInput[]
   id?: Prisma.StringFilter<"ShopStatusLog"> | string
-  shopId?: Prisma.StringFilter<"ShopStatusLog"> | string
+  ShopId?: Prisma.StringFilter<"ShopStatusLog"> | string
   action?: Prisma.EnumShopStatusActionFilter<"ShopStatusLog"> | $Enums.ShopStatusAction
   reason?: Prisma.StringNullableFilter<"ShopStatusLog"> | string | null
   performedById?: Prisma.StringNullableFilter<"ShopStatusLog"> | string | null
@@ -527,7 +527,7 @@ export type ShopStatusLogUpdateManyWithWhereWithoutShopInput = {
 
 export type ShopStatusLogCreateManyPerformedByInput = {
   id?: string
-  shopId: string
+  ShopId: string
   action: $Enums.ShopStatusAction
   reason?: string | null
   createdAt?: Date | string
@@ -538,12 +538,12 @@ export type ShopStatusLogUpdateWithoutPerformedByInput = {
   action?: Prisma.EnumShopStatusActionFieldUpdateOperationsInput | $Enums.ShopStatusAction
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shop?: Prisma.ShopUpdateOneRequiredWithoutStatusLogsNestedInput
+  Shop?: Prisma.ShopUpdateOneRequiredWithoutStatusLogsNestedInput
 }
 
 export type ShopStatusLogUncheckedUpdateWithoutPerformedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.EnumShopStatusActionFieldUpdateOperationsInput | $Enums.ShopStatusAction
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -551,7 +551,7 @@ export type ShopStatusLogUncheckedUpdateWithoutPerformedByInput = {
 
 export type ShopStatusLogUncheckedUpdateManyWithoutPerformedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
+  ShopId?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.EnumShopStatusActionFieldUpdateOperationsInput | $Enums.ShopStatusAction
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -593,69 +593,69 @@ export type ShopStatusLogUncheckedUpdateManyWithoutShopInput = {
 
 export type ShopStatusLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   action?: boolean
   reason?: boolean
   performedById?: boolean
   createdAt?: boolean
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   performedBy?: boolean | Prisma.ShopStatusLog$performedByArgs<ExtArgs>
 }, ExtArgs["result"]["shopStatusLog"]>
 
 export type ShopStatusLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   action?: boolean
   reason?: boolean
   performedById?: boolean
   createdAt?: boolean
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   performedBy?: boolean | Prisma.ShopStatusLog$performedByArgs<ExtArgs>
 }, ExtArgs["result"]["shopStatusLog"]>
 
 export type ShopStatusLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   action?: boolean
   reason?: boolean
   performedById?: boolean
   createdAt?: boolean
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   performedBy?: boolean | Prisma.ShopStatusLog$performedByArgs<ExtArgs>
 }, ExtArgs["result"]["shopStatusLog"]>
 
 export type ShopStatusLogSelectScalar = {
   id?: boolean
-  shopId?: boolean
+  ShopId?: boolean
   action?: boolean
   reason?: boolean
   performedById?: boolean
   createdAt?: boolean
 }
 
-export type ShopStatusLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "shopId" | "action" | "reason" | "performedById" | "createdAt", ExtArgs["result"]["shopStatusLog"]>
+export type ShopStatusLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ShopId" | "action" | "reason" | "performedById" | "createdAt", ExtArgs["result"]["shopStatusLog"]>
 export type ShopStatusLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   performedBy?: boolean | Prisma.ShopStatusLog$performedByArgs<ExtArgs>
 }
 export type ShopStatusLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   performedBy?: boolean | Prisma.ShopStatusLog$performedByArgs<ExtArgs>
 }
 export type ShopStatusLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
+  Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   performedBy?: boolean | Prisma.ShopStatusLog$performedByArgs<ExtArgs>
 }
 
 export type $ShopStatusLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ShopStatusLog"
   objects: {
-    shop: Prisma.$ShopPayload<ExtArgs>
+    Shop: Prisma.$ShopPayload<ExtArgs>
     performedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    shopId: string
+    ShopId: string
     action: $Enums.ShopStatusAction
     reason: string | null
     performedById: string | null
@@ -1054,7 +1054,7 @@ readonly fields: ShopStatusLogFieldRefs;
  */
 export interface Prisma__ShopStatusLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  shop<T extends Prisma.ShopDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShopDefaultArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  Shop<T extends Prisma.ShopDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShopDefaultArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   performedBy<T extends Prisma.ShopStatusLog$performedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShopStatusLog$performedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1086,7 +1086,7 @@ export interface Prisma__ShopStatusLogClient<T, Null = never, ExtArgs extends ru
  */
 export interface ShopStatusLogFieldRefs {
   readonly id: Prisma.FieldRef<"ShopStatusLog", 'String'>
-  readonly shopId: Prisma.FieldRef<"ShopStatusLog", 'String'>
+  readonly ShopId: Prisma.FieldRef<"ShopStatusLog", 'String'>
   readonly action: Prisma.FieldRef<"ShopStatusLog", 'ShopStatusAction'>
   readonly reason: Prisma.FieldRef<"ShopStatusLog", 'String'>
   readonly performedById: Prisma.FieldRef<"ShopStatusLog", 'String'>

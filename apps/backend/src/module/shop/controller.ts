@@ -81,8 +81,10 @@ export const listShopsController = async (
       success: true,
       data: result.data,
       pagination: result.pagination,
+      counts: result.counts,
     });
   } catch (error) {
+    console.log("Error in listShopsController:", error);
     next(error);
   }
 };

@@ -181,5 +181,6 @@ export const auth = betterAuth({
     advanced: {
         // DEV ONLY: skips the Origin/CSRF check so Postman works without an Origin header
         disableCSRFCheck: !isProduction,
+        
     },
 })

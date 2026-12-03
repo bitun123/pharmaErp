@@ -60,7 +60,13 @@ export const ModelName = {
   ShopStatusLog: 'ShopStatusLog',
   TwoFactor: 'TwoFactor',
   StaffStatusLog: 'StaffStatusLog',
-  Medicine: 'Medicine'
+  Vendor: 'Vendor',
+  Medicine: 'Medicine',
+  MedicineLocation: 'MedicineLocation',
+  MedicineStock: 'MedicineStock',
+  MedicineAlias: 'MedicineAlias',
+  PurchaseInvoice: 'PurchaseInvoice',
+  PurchaseInvoiceItem: 'PurchaseInvoiceItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -150,7 +156,7 @@ export const MembershipScalarFieldEnum = {
   permissions: 'permissions',
   isActive: 'isActive',
   deletedAt: 'deletedAt',
-  shopId: 'shopId',
+  ShopId: 'ShopId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -160,7 +166,7 @@ export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof
 
 export const ShopScalarFieldEnum = {
   id: 'id',
-  shopCode: 'shopCode',
+  ShopCode: 'ShopCode',
   name: 'name',
   slug: 'slug',
   logo: 'logo',
@@ -178,7 +184,7 @@ export type ShopScalarFieldEnum = (typeof ShopScalarFieldEnum)[keyof typeof Shop
 
 export const ShopStatusLogScalarFieldEnum = {
   id: 'id',
-  shopId: 'shopId',
+  ShopId: 'ShopId',
   action: 'action',
   reason: 'reason',
   performedById: 'performedById',
@@ -213,27 +219,143 @@ export const StaffStatusLogScalarFieldEnum = {
 export type StaffStatusLogScalarFieldEnum = (typeof StaffStatusLogScalarFieldEnum)[keyof typeof StaffStatusLogScalarFieldEnum]
 
 
+export const VendorScalarFieldEnum = {
+  id: 'id',
+  ShopId: 'ShopId',
+  name: 'name',
+  normalizedName: 'normalizedName',
+  gstin: 'gstin',
+  phone: 'phone',
+  address: 'address',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorScalarFieldEnum = (typeof VendorScalarFieldEnum)[keyof typeof VendorScalarFieldEnum]
+
+
 export const MedicineScalarFieldEnum = {
   id: 'id',
-  shopId: 'shopId',
+  ShopId: 'ShopId',
   name: 'name',
   strength: 'strength',
+  brandName: 'brandName',
   genericName: 'genericName',
   manufacturer: 'manufacturer',
   category: 'category',
-  unit: 'unit',
+  packSize: 'packSize',
+  baseUnit: 'baseUnit',
+  allowLoose: 'allowLoose',
   gstRate: 'gstRate',
   mrp: 'mrp',
   barcode: 'barcode',
   dedupeKey: 'dedupeKey',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
+  isActive: 'isActive',
   deletedAt: 'deletedAt',
   deletedReason: 'deletedReason',
-  deletedById: 'deletedById'
+  deletedById: 'deletedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type MedicineScalarFieldEnum = (typeof MedicineScalarFieldEnum)[keyof typeof MedicineScalarFieldEnum]
+
+
+export const MedicineLocationScalarFieldEnum = {
+  id: 'id',
+  ShopId: 'ShopId',
+  medicineId: 'medicineId',
+  rack: 'rack',
+  shelf: 'shelf',
+  binOrBox: 'binOrBox',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MedicineLocationScalarFieldEnum = (typeof MedicineLocationScalarFieldEnum)[keyof typeof MedicineLocationScalarFieldEnum]
+
+
+export const MedicineStockScalarFieldEnum = {
+  id: 'id',
+  ShopId: 'ShopId',
+  medicineId: 'medicineId',
+  batchNumber: 'batchNumber',
+  normalizedBatch: 'normalizedBatch',
+  quantity: 'quantity',
+  unitsPerPack: 'unitsPerPack',
+  openedQty: 'openedQty',
+  purchasePrice: 'purchasePrice',
+  mrp: 'mrp',
+  vendorId: 'vendorId',
+  purchaseDate: 'purchaseDate',
+  expiryDate: 'expiryDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MedicineStockScalarFieldEnum = (typeof MedicineStockScalarFieldEnum)[keyof typeof MedicineStockScalarFieldEnum]
+
+
+export const MedicineAliasScalarFieldEnum = {
+  id: 'id',
+  ShopId: 'ShopId',
+  medicineId: 'medicineId',
+  vendorId: 'vendorId',
+  aliasName: 'aliasName',
+  normalizedAlias: 'normalizedAlias',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MedicineAliasScalarFieldEnum = (typeof MedicineAliasScalarFieldEnum)[keyof typeof MedicineAliasScalarFieldEnum]
+
+
+export const PurchaseInvoiceScalarFieldEnum = {
+  id: 'id',
+  ShopId: 'ShopId',
+  vendorId: 'vendorId',
+  invoiceNumber: 'invoiceNumber',
+  invoiceDate: 'invoiceDate',
+  totalAmount: 'totalAmount',
+  source: 'source',
+  createdByStaffId: 'createdByStaffId',
+  approvedByStaffId: 'approvedByStaffId',
+  approvedAt: 'approvedAt',
+  billImageUrl: 'billImageUrl',
+  billFileName: 'billFileName',
+  status: 'status',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PurchaseInvoiceScalarFieldEnum = (typeof PurchaseInvoiceScalarFieldEnum)[keyof typeof PurchaseInvoiceScalarFieldEnum]
+
+
+export const PurchaseInvoiceItemScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  ShopId: 'ShopId',
+  medicineId: 'medicineId',
+  name: 'name',
+  batchNumber: 'batchNumber',
+  normalizedBatch: 'normalizedBatch',
+  quantity: 'quantity',
+  boxes: 'boxes',
+  unitsPerPack: 'unitsPerPack',
+  matchConfidence: 'matchConfidence',
+  status: 'status',
+  purchasePrice: 'purchasePrice',
+  mrp: 'mrp',
+  expiryDate: 'expiryDate',
+  expiryRaw: 'expiryRaw',
+  freeQty: 'freeQty',
+  totalAmount: 'totalAmount',
+  createdAt: 'createdAt'
+} as const
+
+export type PurchaseInvoiceItemScalarFieldEnum = (typeof PurchaseInvoiceItemScalarFieldEnum)[keyof typeof PurchaseInvoiceItemScalarFieldEnum]
 
 
 export const SortOrder = {

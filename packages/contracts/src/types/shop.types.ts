@@ -103,10 +103,17 @@ export interface PaginationMeta {
   hasPrevPage: boolean;
 }
 
+export interface ShopCounts {
+  total: number;
+  active: number;
+  blocked: number;
+}
+
 export interface PaginatedShopResponse {
   success: boolean;
   data: Shop[];
   pagination: PaginationMeta;
+  counts?: ShopCounts;
 }
 
 export interface ShopListResponse {
