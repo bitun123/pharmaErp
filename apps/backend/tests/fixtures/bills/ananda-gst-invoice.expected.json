@@ -1,0 +1,19 @@
+{
+  "image": "ananda-gst-invoice.jpg",
+  "header": {
+    "vendorContains": "ANANDA",
+    "gstin": "19ABLPH2280B2ZV",
+    "invoiceNumber": "A016353",
+    "invoiceDate": "2026-12-04",
+    "totalAmount": 503.0
+  },
+  "items": [
+    { "kind": "MEDICINE", "name": "PANRIL 40MG TAB", "batchNumber": "AT26-0793B", "expiryRaw": "04/28", "quantity": 40, "unitsPerPack": 10, "mrp": 135.0, "purchasePrice": 100.79, "totalAmount": 411.4 },
+    { "kind": "MEDICINE", "name": "CYRA D CAP", "batchNumber": "3CD1379", "expiryRaw": "06/28", "quantity": 20, "unitsPerPack": 10, "mrp": 51.0, "purchasePrice": 38.08, "totalAmount": 77.72 }
+  ],
+  "ownerToVerify": [
+    "gstin: 19ABLPH2280B2ZV was read by eye from the rotated photo and it PASSES the GSTIN check character, so it is almost certainly right (OCR reads 19ARLPH2280R2ZY).",
+    "purchasePrice: this bill has no Net Rate column, so it is Rate x (1 - Dis%/100): 102.85 x 0.98 = 100.79 and 38.86 x 0.98 = 38.08. Confirm the discount applies per row.",
+    "quantity: Qty x pack size ('10 TAB', '10 CAP'). 4 x 10 = 40 and 2 x 10 = 20 (owner decision: base units)."
+  ]
+}

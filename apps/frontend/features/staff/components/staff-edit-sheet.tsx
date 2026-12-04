@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useWatch, type Resolver } from "react-hook-form";
+import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { Briefcase, Mail, Phone, User } from "lucide-react";
 import type { Staff } from "@repo/contracts";
 import { FormInput } from "@/components/fromInput/input";
 import { toast } from "@/components/ui/toast";
 import { FormSectionTitle, ShopFormFooter, ShopFormFrame } from "@/features/shops/components/shop-form-parts";
+import { StaffPermissionsField } from "./staff-permissions-field";
 import { useUpdateStaff } from "../hooks/useStaff";
 import {
   editStaff,
@@ -25,7 +26,7 @@ type Props = {
 };
 
 /**
- * "Edit staff member" form in a right-hand sheet: name, phone and title. Only what the user changed is sent.
+ * "Edit staff member" form in a right-hand sheet: name, phone, title and what they can do. Only what the user changed is sent.
  * The email is shown but cannot be changed.
  *
  * Mount a fresh one each time it opens (give it a new `key`): it keeps a snapshot to compare against, so a
@@ -52,7 +53,12 @@ export function StaffEditSheet({ staff, open, onOpenChange }: Props) {
   const [gone, setGone] = React.useState(false);
 
   const values = useWatch({ control });
-  const current: EditStaffFormValues = { name: values.name ?? "", phone: values.phone ?? "", title: values.title ?? "" };
+  const current: EditStaffFormValues = {
+    name: values.name ?? "",
+    phone: values.phone ?? "",
+    title: values.title ?? "",
+    permissions: values.permissions ?? [],
+  };
   const changed = hasStaffChanges(initial, current);
 
   const closeNow = () => {
@@ -99,6 +105,7 @@ export function StaffEditSheet({ staff, open, onOpenChange }: Props) {
       title="Edit Staff Member"
       description={`Change the details of ${initial.name}.`}
       onSubmit={handleSubmit(onSubmit)}
+      wide
       formError={formError}
       footer={
         <ShopFormFooter
@@ -164,6 +171,14 @@ export function StaffEditSheet({ staff, open, onOpenChange }: Props) {
           {...register("title")}
         />
       </section>
+
+      <Controller
+        control={control}
+        name="permissions"
+        render={({ field }) => (
+          <StaffPermissionsField value={field.value} onChange={field.onChange} disabled={disabled} error={errors.permissions?.message} />
+        )}
+      />
     </ShopFormFrame>
   );
 }

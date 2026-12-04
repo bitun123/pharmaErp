@@ -1,0 +1,26 @@
+{
+  "image": "mondal-dot-matrix.jpg",
+  "header": {
+    "vendorContains": null,
+    "gstin": null,
+    "invoiceNumber": null,
+    "invoiceDate": "2026-10-09",
+    "totalAmount": 2425.0
+  },
+  "items": [
+    { "kind": "MEDICINE", "name": "OLI COLD NASAL INHALER", "batchNumber": "SL60105", "expiryRaw": "01/29", "quantity": 32, "unitsPerPack": null, "mrp": 64.69, "purchasePrice": 20.0, "totalAmount": 640.0 },
+    { "kind": "MEDICINE", "name": null, "batchNumber": null, "expiryRaw": "09/28", "quantity": 9, "unitsPerPack": null, "mrp": 45.94, "purchasePrice": 23.35, "totalAmount": 210.15 },
+    { "kind": "MEDICINE", "name": null, "batchNumber": null, "expiryRaw": "06/28", "quantity": 9, "unitsPerPack": null, "mrp": 125.0, "purchasePrice": 25.26, "totalAmount": 227.34 },
+    { "kind": "MEDICINE", "name": null, "batchNumber": null, "expiryRaw": "03/27", "quantity": 18, "unitsPerPack": null, "mrp": 76.87, "purchasePrice": 23.15, "totalAmount": 416.7 },
+    { "kind": "MEDICINE", "name": null, "batchNumber": null, "expiryRaw": "06/27", "quantity": 18, "unitsPerPack": null, "mrp": 66.0, "purchasePrice": 22.15, "totalAmount": 398.7 },
+    { "kind": "MEDICINE", "name": null, "batchNumber": "SL22628", "expiryRaw": "05/29", "quantity": 18, "unitsPerPack": null, "mrp": 37.5, "purchasePrice": 23.17, "totalAmount": 417.06 }
+  ],
+  "ownerToVerify": [
+    "name and batchNumber: the dot-matrix print is faded. Only rows 1 and 6 batch numbers and row 1 name are filled in, everything else is null. Fill in the rest from the paper bill.",
+    "vendorContains and invoiceNumber: not readable from the photo. Fill in.",
+    "gstin: left null. I first read '19ATGPM5239D1ZC' (also quoted in a code comment), but that FAILS the GSTIN check character: the first 14 characters give a check character of 'M', so the printed value is probably 19ATGPM5239D1ZM. Read it off the paper bill and fill it in.",
+    "unitsPerPack: left null. Owner rule 'pieces + boxes' gives 32/4 = 8, 9/1 = 9, 18/2 = 9, but the Packing column prints '10S', '1', '100ML', '0'. Decide which wins.",
+    "quantity: first number of the Qty column (32+4 -> 32), owner decision 'pieces + boxes', never multiplied.",
+    "purchasePrice: the Rate column (Disc is 0.00 on every row). This bill prices per piece (32 x 20.00 = 640.00). Confirm the price unit."
+  ]
+}

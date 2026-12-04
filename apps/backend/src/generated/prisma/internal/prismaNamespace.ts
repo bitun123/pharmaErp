@@ -1922,6 +1922,7 @@ export const PurchaseInvoiceItemScalarFieldEnum = {
   expiryRaw: 'expiryRaw',
   freeQty: 'freeQty',
   totalAmount: 'totalAmount',
+  reviewFlags: 'reviewFlags',
   createdAt: 'createdAt'
 } as const
 

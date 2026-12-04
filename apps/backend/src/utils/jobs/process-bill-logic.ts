@@ -1,10 +1,23 @@
 import { NonRetriableError } from "inngest";
 import { logger } from "../../config/logger.js";
 import { extractBillResultFromImage } from "../ocr/extract-bill.js";
-import { makeNormalizedBatch, makeNormalizedName } from "../inventory/normalize.js";
+import { makeNormalizedBatch } from "../inventory/normalize.js";
+import { matchMedicine, matchVendor, nameKeys, pickVendorName } from "./match-bill.js";
 import { prisma } from "../../module/auth/config/database.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { InvoiceStatus, PurchaseItemStatus } from "../../generated/prisma/enums.js";
+
+const HEADER_FLAG_TEXT: Record<string, string> = {
+  GSTIN_MISSING: "GSTIN not found",
+  GSTIN_INVALID: "GSTIN looks misread",
+  GSTIN_UNCONFIRMED: "GSTIN not confirmed against a saved vendor",
+  VENDOR_MISSING: "vendor name not found",
+  VENDOR_NAME_UNCERTAIN: "vendor name is unclear",
+  INVOICE_NUMBER_MISSING: "invoice number not found",
+  INVOICE_DATE_MISSING: "invoice date not found",
+  TOTAL_MISSING: "invoice total not found",
+  TOTAL_MISMATCH: "invoice total does not match the item rows",
+};
 
 export async function processBillLogic(invoiceId: string, shopId: string) {
   const cleanInvoiceId = invoiceId?.trim();
@@ -64,129 +77,61 @@ export async function processBillLogic(invoiceId: string, shopId: string) {
       detectedInvoiceNumber,
       detectedInvoiceDate,
       detectedTotalAmount,
+      headerFlags,
       headerLines,
       rawText,
     } = ocrResult;
     logger.info({ invoiceId: cleanInvoiceId, count: extractedItems.length }, "Extracted bill items");
 
-    // Step 2.5: Auto-match Vendor in DB by GSTIN (exact/fuzzy), Phone, or normalized Name
+    // Step 2.5: Auto-match the vendor (GSTIN, phone, name). Several candidates = no match.
+    const shop = await prisma.shop.findUnique({ where: { id: cleanShopId }, select: { name: true } });
+    const shopName = shop?.name ?? null;
     let resolvedVendorId = invoice.vendorId;
     if (!resolvedVendorId) {
       const shopVendors = await prisma.vendor.findMany({
         where: { ShopId: cleanShopId, isActive: true },
         select: { id: true, normalizedName: true, gstin: true, phone: true },
       });
-
-      const normalizedFullText = makeNormalizedName(rawText);
-      const normalizedGstin = detectedGstin ? makeNormalizedName(detectedGstin) : "";
-      const digitsInText = rawText.replace(/\D/g, "");
-
-      // 1. Exact GSTIN match
-      const byExactGstin =
-        (normalizedGstin &&
-          shopVendors.find((v) => v.gstin && makeNormalizedName(v.gstin) === normalizedGstin)) ||
-        shopVendors.find(
-          (v) => v.gstin && v.gstin.trim().length >= 10 && normalizedFullText.includes(makeNormalizedName(v.gstin)),
-        );
-
-      // 2. Fuzzy GSTIN match (handles 1-3 OCR char misreads in 15-char GSTIN like 19ATGrW3239912c vs 19ATGPM5239D1ZC)
-      const byFuzzyGstin =
-        !byExactGstin &&
-        shopVendors.find((v) => {
-          const target = v.gstin ? makeNormalizedName(v.gstin) : "";
-          if (target.length !== 15) return false;
-          // Slide a 15-char window over alphanumeric header text or compare against detectedGstin
-          const candidates = [
-            ...(normalizedGstin.length === 15 ? [normalizedGstin] : []),
-            ...Array.from(
-              { length: Math.max(0, makeNormalizedName(headerLines.join("")).length - 14) },
-              (_, i) => makeNormalizedName(headerLines.join("")).slice(i, i + 15),
-            ),
-          ];
-          return candidates.some((cand) => {
-            let matches = 0;
-            for (let i = 0; i < 15; i++) {
-              if (cand[i] === target[i]) matches++;
-            }
-            return matches >= 11; // >= 11/15 characters match
-          });
-        });
-
-      // 3. Phone number match (last 10 digits)
-      const byPhone =
-        !byExactGstin &&
-        !byFuzzyGstin &&
-        shopVendors.find((v) => {
-          const vDigits = (v.phone ?? "").replace(/\D/g, "").slice(-10);
-          if (vDigits.length < 10) return false;
-          return detectedPhones.includes(vDigits) || digitsInText.includes(vDigits);
-        });
-
-      const matchedByMeta = byExactGstin || byFuzzyGstin || byPhone;
-      if (matchedByMeta) {
-        resolvedVendorId = matchedByMeta.id;
-      } else {
-        // 4. Vendor Name match (header first, then anywhere in OCR text)
-        const normalizedCandidate = makeNormalizedName(detectedVendorName);
-        const normalizedHeader = makeNormalizedName(headerLines.join(" "));
-
-        const matchedVendor =
-          shopVendors.find((v) => v.normalizedName === normalizedCandidate) ??
-          shopVendors.find(
-            (v) =>
-              v.normalizedName.length >= 3 &&
-              (normalizedCandidate.includes(v.normalizedName) ||
-                normalizedHeader.includes(v.normalizedName) ||
-                normalizedFullText.includes(v.normalizedName)),
-          );
-
-        if (matchedVendor) {
-          resolvedVendorId = matchedVendor.id;
-        }
-      }
+      resolvedVendorId = matchVendor(
+        { gstin: detectedGstin, phones: detectedPhones, vendorName: detectedVendorName, headerLines, rawText },
+        shopVendors,
+        shopName,
+      );
     }
+    // The shop is the buyer, so its own name is never the vendor name shown in the note.
+    const vendorNameForNote = pickVendorName(detectedVendorName, headerLines, shopName);
 
-    // Step 3: Match each extracted item against active shop medicines or vendor aliases
+    // Step 3: Match each extracted item against the shop's medicines or the vendor's saved aliases.
+    const catalogue = await prisma.medicine.findMany({
+      where: { ShopId: cleanShopId, deletedAt: null },
+      select: { id: true, name: true, strength: true, brandName: true },
+    });
     const draftItems: Prisma.PurchaseInvoiceItemCreateManyInput[] = [];
     for (const item of extractedItems) {
-      let medicine = await prisma.medicine.findFirst({
-        where: {
-          ShopId: cleanShopId,
-          deletedAt: null,
-          name: { mode: "insensitive", equals: item.rawName },
-        },
-        select: { id: true },
-      });
-
-      let confidence = medicine ? 1 : 0;
-
-      if (!medicine) {
-        const normalizedAlias = makeNormalizedName(item.rawName);
-        if (normalizedAlias) {
-          const aliasMatch = await prisma.medicineAlias.findFirst({
+      // Fee rows (COD, platform, delivery) are not medicines: never match them to stock.
+      const keys = item.kind === "NOT_MEDICINE" ? [] : nameKeys(item.rawName);
+      const aliases = keys.length
+        ? await prisma.medicineAlias.findMany({
             where: {
               ShopId: cleanShopId,
-              normalizedAlias,
+              normalizedAlias: { in: keys },
               medicine: { deletedAt: null },
-              ...(resolvedVendorId
-                ? { OR: [{ vendorId: resolvedVendorId }, { vendorId: null }] }
-                : {}),
+              ...(resolvedVendorId ? { OR: [{ vendorId: resolvedVendorId }, { vendorId: null }] } : {}),
             },
-            orderBy: { vendorId: "desc" },
-            select: { medicineId: true },
-          });
-
-          if (aliasMatch) {
-            medicine = { id: aliasMatch.medicineId };
-            confidence = 0.9;
-          }
-        }
-      }
+            select: { medicineId: true, vendorId: true },
+          })
+        : [];
+      // An alias saved for this vendor wins over a shop-wide one.
+      const vendorAliases = aliases.filter((a) => a.vendorId !== null);
+      const aliasIds = (vendorAliases.length > 0 ? vendorAliases : aliases).map((a) => a.medicineId);
+      const { medicineId, confidence } = keys.length
+        ? matchMedicine(item.rawName, catalogue, aliasIds)
+        : { medicineId: null, confidence: 0 };
 
       draftItems.push({
         invoiceId: invoice.id,
         ShopId: cleanShopId,
-        ...(medicine ? { medicineId: medicine.id } : {}),
+        ...(medicineId ? { medicineId } : {}),
         name: item.rawName,
         batchNumber: item.batchNumber,
         normalizedBatch: makeNormalizedBatch(item.batchNumber),
@@ -199,8 +144,14 @@ export async function processBillLogic(invoiceId: string, shopId: string) {
         totalAmount: item.totalAmount,
         expiryRaw: item.expiryRaw,
         expiryDate: item.expiryDate,
-        status: medicine ? PurchaseItemStatus.MATCHED : PurchaseItemStatus.NEEDS_REVIEW,
+        status:
+          item.kind === "NOT_MEDICINE"
+            ? PurchaseItemStatus.NOT_MEDICINE
+            : medicineId
+              ? PurchaseItemStatus.MATCHED
+              : PurchaseItemStatus.NEEDS_REVIEW,
         matchConfidence: confidence,
+        reviewFlags: item.reviewFlags ?? [],
       });
     }
 
@@ -223,12 +174,19 @@ export async function processBillLogic(invoiceId: string, shopId: string) {
       }
     }
 
-    const vendorMissingNote =
+    // A vendor matched to a saved record confirms who it is, so the "read the vendor yourself" checks are dropped.
+    const invoiceChecks = (headerFlags ?? [])
+      .filter((flag) => !(resolvedVendorId && /^(GSTIN|VENDOR)_/.test(flag)))
+      .map((flag) => HEADER_FLAG_TEXT[flag] ?? flag);
+    const noteParts = [
       !resolvedVendorId && !invoice.note
-        ? detectedVendorName
-          ? `Vendor "${detectedVendorName}" not found in shop. Please create or select the vendor before approving.`
+        ? vendorNameForNote
+          ? `Vendor "${vendorNameForNote}" not found in shop. Please create or select the vendor before approving.`
           : "Vendor could not be matched automatically. Please create or select a vendor before approving."
-        : invoice.note;
+        : invoice.note,
+      invoiceChecks.length > 0 ? `Check on the bill: ${invoiceChecks.join("; ")}.` : null,
+    ].filter((part): part is string => Boolean(part));
+    const vendorMissingNote = noteParts.length > 0 ? noteParts.join(" ") : invoice.note;
 
     // Step 4: Replace any prior draft items (retry-safe) and move invoice to DRAFT atomically
     await prisma.$transaction(async (tx) => {

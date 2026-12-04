@@ -2,14 +2,13 @@ import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
-import { requireAdminAreaPermission } from "@/lib/dal";
-import { SHOP_ADMIN_AREA_PERMISSION } from "@/lib/permissions";
+import { requireAdminArea } from "@/lib/dal";
 import { toClientAuthSession } from "@/lib/user";
 
 // Checks the session on the server before anything renders, then reads the sidebar's
 // saved open/collapsed state (cookie set by the shadcn sidebar).
 async function AuthorizedAdminShell({ children }: { children: ReactNode }) {
-  const session = await requireAdminAreaPermission(SHOP_ADMIN_AREA_PERMISSION);
+  const session = await requireAdminArea();
   const store = await cookies();
   const defaultOpen = store.get("sidebar_state")?.value !== "false";
 

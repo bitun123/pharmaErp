@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Ban, CheckCircle2, Loader2, Mail, Pencil, Phone, RefreshCw, SearchX, ShieldAlert, Trash2, UserX, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { permissionLabel } from "../lib/staff-permissions";
 import { CARD_CLASS, StateMessage, StatusBadge, formatShopDateTime } from "@/features/shops/components/shop-parts";
 import { cn } from "@/lib/utils";
 import { StaffDetailSkeleton } from "../components/staff-skeletons";
@@ -213,13 +214,13 @@ export function StaffDetailPage({
             {member.permissions.length > 0 ? (
               <span className="flex flex-wrap gap-1.5">
                 {member.permissions.map((permission) => (
-                  <code key={permission} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
-                    {permission}
-                  </code>
+                  <span key={permission} className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+                    {permissionLabel(permission)}
+                  </span>
                 ))}
               </span>
             ) : (
-              <span className="font-normal text-muted-foreground">No extra permissions</span>
+              <span className="font-normal text-muted-foreground">No permissions yet. They can sign in but see nothing.</span>
             )}
           </Field>
           <Field label="Added">{formatShopDateTime(member.createdAt)}</Field>

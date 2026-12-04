@@ -1,6 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isInvoiceBusy } from "../lib/invoice-status";
 import { toast } from "@/components/ui/toast";
 import type {
   ApprovePurchaseInvoiceInput,
@@ -26,14 +27,20 @@ export const purchaseKeys = {
 
 export function usePurchaseInvoices(
   query: Partial<ListPurchaseInvoicesQuery> = {},
-  options?: { enabled?: boolean },
+  /** `liveList`: keep the old page while the next loads, and refresh while a bill is being read (the main list only). */
+  options?: { enabled?: boolean; liveList?: boolean },
 ) {
+  const liveList = options?.liveList ?? false;
   return useQuery({
     queryKey: purchaseKeys.list(query),
     queryFn: ({ signal }) => listPurchaseInvoices(query, signal),
     enabled: options?.enabled ?? true,
     staleTime: 15_000,
     retry: false,
+    placeholderData: liveList ? keepPreviousData : undefined,
+    refetchInterval: liveList
+      ? (state) => (state.state.data?.data.some((invoice) => isInvoiceBusy(invoice.status)) ? 5_000 : false)
+      : false,
   });
 }
 
@@ -58,7 +65,6 @@ export function useScanBill() {
       toast.add({ type: "success", title: res.message || "Bill uploaded and queued for OCR." });
       void qc.invalidateQueries({ queryKey: purchaseKeys.all });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to upload bill." }),
   });
 }
 
@@ -71,7 +77,6 @@ export function useUpdatePurchaseItem(invoiceId: string) {
       toast.add({ type: "success", title: res.message || "Draft item saved." });
       void qc.invalidateQueries({ queryKey: purchaseKeys.detail(invoiceId) });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to save draft item." }),
   });
 }
 
@@ -97,7 +102,6 @@ export function useApprovePurchaseInvoice(invoiceId: string) {
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allStock });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to approve invoice." }),
   });
 }
 
@@ -109,7 +113,6 @@ export function useRejectPurchaseInvoice(invoiceId: string) {
       toast.add({ type: "success", title: res.message || "Invoice rejected." });
       void qc.invalidateQueries({ queryKey: purchaseKeys.all });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to reject invoice." }),
   });
 }
 
@@ -122,6 +125,5 @@ export function useRetryBillOcr(invoiceId: string) {
       void qc.invalidateQueries({ queryKey: purchaseKeys.detail(invoiceId) });
       void qc.invalidateQueries({ queryKey: purchaseKeys.all });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to retry OCR." }),
   });
 }

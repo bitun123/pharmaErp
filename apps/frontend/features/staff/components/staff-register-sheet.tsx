@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, type Resolver } from "react-hook-form";
 import { AtSign, Briefcase, Phone, User } from "lucide-react";
 import { FormInput } from "@/components/fromInput/input";
 import { toast } from "@/components/ui/toast";
 import { FormSectionTitle, ShopFormFooter, ShopFormFrame } from "@/features/shops/components/shop-form-parts";
+import { StaffPermissionsField } from "./staff-permissions-field";
 import { useCreateStaff } from "../hooks/useStaff";
 import {
   REGISTER_STAFF_DEFAULTS,
@@ -31,6 +32,7 @@ export function StaffRegisterSheet({ open, onOpenChange }: Props) {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     getValues,
     setError,
@@ -84,6 +86,7 @@ export function StaffRegisterSheet({ open, onOpenChange }: Props) {
       title="Add Staff Member"
       description="They get an email with a link to choose their own password."
       onSubmit={handleSubmit(onSubmit)}
+      wide
       formError={formError}
       footer={
         <ShopFormFooter
@@ -156,6 +159,19 @@ export function StaffRegisterSheet({ open, onOpenChange }: Props) {
           {...register("title")}
         />
       </section>
+
+      <Controller
+        control={control}
+        name="permissions"
+        render={({ field }) => (
+          <StaffPermissionsField
+            value={field.value}
+            onChange={field.onChange}
+            disabled={isSubmitting}
+            error={errors.permissions?.message}
+          />
+        )}
+      />
     </ShopFormFrame>
   );
 }

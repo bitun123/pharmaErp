@@ -84,6 +84,10 @@ export const approvePurchaseItemSchema = z
     expiryDate: z.coerce.date({ error: "Valid expiry date is required for stock." }),
     freeQty: z.coerce.number().int().nonnegative().default(0),
     saveAlias: z.boolean().optional().default(false),
+    // The scanned row this item came from. Leave out for a row added by hand.
+    draftItemId: z.string().trim().min(1).optional(),
+    // The reviewer checked this row against the bill. Required for flagged or expired rows.
+    confirmed: z.boolean().optional().default(false),
   })
   .refine((item) => item.quantity + item.freeQty > 0, {
     message: "Total stock quantity (quantity + freeQty) must be greater than 0.",

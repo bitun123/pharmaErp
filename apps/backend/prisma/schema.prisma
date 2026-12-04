@@ -403,7 +403,7 @@ enum InvoiceStatus {
 enum PurchaseItemStatus {
   NEEDS_REVIEW
   MATCHED
-  
+  NOT_MEDICINE // A service row on the bill (COD charges, platform fee, delivery). Never touches stock.
 }
 
 model PurchaseInvoice {
@@ -462,6 +462,7 @@ model PurchaseInvoiceItem {
   expiryRaw     String?  // Bill pe jaisa likha tha, "12/27"
   freeQty       Int      @default(0) // Vendor ne free diya, jaise 10+1 me 1
   totalAmount   Float    @default(0)
+  reviewFlags   String[] @default([]) // Why a human must check this row, e.g. "expiry_invalid". Empty = nothing to check.
   createdAt     DateTime @default(now())
   @@index([invoiceId])
   @@index([ShopId, medicineId])

@@ -17,6 +17,7 @@ import { httpLogger } from './config/logger.js';
 import { serve } from 'inngest/express';
 import { inngest } from './utils/inngest/client.js';
 import { processBill } from './utils/inngest/process-bill.js';
+import { staleBillSweep } from './utils/inngest/stale-bills.js';
 import { expiryStockAlert, lowStockAlert } from './utils/inngest/stock-alerts.js';
 const app = express();
 
@@ -61,7 +62,7 @@ app.use('/api/medicines', medicineRoutes);
 app.use('/api/inventory', inventoryRoutes);
 
 // Inngest background job endpoint
-app.use('/api/inngest', serve({ client: inngest, functions: [processBill, expiryStockAlert, lowStockAlert] }));
+app.use('/api/inngest', serve({ client: inngest, functions: [processBill, staleBillSweep, expiryStockAlert, lowStockAlert] }));
 
 // Global Error Handler
 app.use(errorHandler);

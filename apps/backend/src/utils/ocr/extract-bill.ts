@@ -1,7 +1,11 @@
-import sharp from "sharp";
 import { PaddleOcrService } from "ppu-paddle-ocr";
 import { logger } from "../../config/logger.js";
+import { makeExpiryDate } from "../inventory/normalize.js";
 import { parseQty } from "../inventory/qty.js";
+import { readBillPage } from "./read-page.js";
+import { checkHeader, flagLowConfidencePage } from "./validate-bill.js";
+import { cleanAsciiText, interpretRow } from "./row-interpreter.js";
+import { findAmountRightOfLabel, parseTableLayout, type ColumnRole } from "./table-layout.js";
 
 export type ExtractedBillData = {
   rawName: string;
@@ -16,6 +20,10 @@ export type ExtractedBillData = {
   totalAmount: number;
   expiryRaw: string | null;
   expiryDate: Date | null;
+  /** NOT_MEDICINE = a fee row (COD, platform, delivery). Missing means MEDICINE. */
+  kind?: "MEDICINE" | "NOT_MEDICINE";
+  /** Why a person must check this row. Empty or missing = nothing to check. */
+  reviewFlags?: string[];
 };
 
 export type ExtractedBillResult = {
@@ -26,14 +34,19 @@ export type ExtractedBillResult = {
   detectedInvoiceNumber: string | null;
   detectedInvoiceDate: Date | null;
   detectedTotalAmount: number;
+  /** Why a person must check the invoice-level values (GSTIN, vendor, total...). */
+  headerFlags?: string[];
   headerLines: string[];
   rawText: string;
   confidence: number;
 };
 
-const GSTIN_REGEX = /\b([0-9]{2}[A-Z0-9]{11}[0-9A-Z]Z[0-9A-Z])\b/i;
+const GSTIN_REGEX = /(?:^|[^A-Z0-9])([0-9]{2}[A-Z0-9]{10}[0-9A-Z]Z[0-9A-Z])\b/i;
 const INVOICE_NO_REGEX = /(?:INV(?:OICE)?|BILL)[\s.]*(?:NO\.?|#|NUMBER)[\s:.-]*([A-Z0-9][A-Z0-9\/-]*(?:\s+(?=[A-Z0-9\/-]*\d)[A-Z0-9\/-]{1,12})?)/i;
-const INVOICE_DATE_REGEX = /(?:D\s*A\s*T\s*E|DT)[\s:.-]*(\d{1,2}\s*[\/-]\s*\d{1,2}(?:\.\d)?\s*[\/-]\s*\d{2,4})|(\b\d{2}\/\d{2}\/\d{4}\b)/i;
+const INVOICE_DATE_REGEX = /(?:D\s*A\s*T\s*E\s*D?|DT)[\s:.-]*(\d{1,2}\s*[\/-]\s*\d{1,2}(?:\.\d)?\s*[\/-]\s*\d{2,4})|(\b\d{2}\/\d{2}\/\d{4}\b)/i;
+
+// Most specific label first.
+const INVOICE_TOTAL_LABELS = [/^(invtotal|invoicetotal|grandtotal)$/, /^(netamt|netamount|amountpayable)/];
 
 let ocrServicePromise: Promise<PaddleOcrService> | null = null;
 let ocrQueue: Promise<void> = Promise.resolve();
@@ -95,36 +108,6 @@ async function fetchImageBuffer(imagePath: string): Promise<Buffer> {
   return buf;
 }
 
-/**
- * Preprocesses image with sharp:
- * - Auto-orients from EXIF or rotates by explicit angle (90/180/270)
- * - Caps max dimension at 2200px to avoid ONNX OOM on huge phone photos
- * - Grayscale + CLAHE local contrast + sharpen -> PNG
- */
-async function preprocessWithSharp(rawBuffer: Buffer, angle?: number): Promise<ArrayBuffer> {
-  try {
-    const pipeline = angle ? sharp(rawBuffer).rotate(angle) : sharp(rawBuffer).rotate();
-    const processed = await pipeline
-      .resize({ width: 2200, height: 2200, fit: "inside", withoutEnlargement: true })
-      .grayscale()
-      .clahe({ width: 64, height: 64, maxSlope: 3 })
-      .sharpen({ sigma: 1.2 })
-      .png()
-      .toBuffer();
-    return processed.buffer.slice(processed.byteOffset, processed.byteOffset + processed.byteLength) as ArrayBuffer;
-  } catch (err: any) {
-    throw new Error(`Invalid or corrupted bill image: ${err?.message || "sharp failed"}`);
-  }
-}
-
-function cleanAsciiText(raw: string): string {
-  return raw
-    .replace(/[^\x20-\x7E]/g, " ")
-    .replace(/^[*$.,:\-|\s]+/, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}
-
 function parseOcrText(text: string, confidence: number): ExtractedBillResult {
   if (!text.trim()) {
     return {
@@ -146,7 +129,7 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
     .map((line) => cleanAsciiText(line))
     .filter((line) => line.length > 0);
 
-  const headerLines = lines.slice(0, 10);
+  const headerLines = lines.slice(0, 16);
   const headerText = headerLines.join("\n");
 
   const gstinMatch = text.match(GSTIN_REGEX);
@@ -168,7 +151,7 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
       (line) =>
         line.length >= 3 &&
         /[A-Za-z]{3,}/.test(line) &&
-        !/^(P\.?\s*O|DIST|PIN|AT|VILL|TAX\s*INVOICE|INVOICE|GSTIN|G5|BILL|DATE|QTY|ITEM|DESCRIPTION|DL\.?\s*NO|M\/S)/i.test(
+        !/^(P\.?\s*O|PAGE\s*(?:NO\.?)?\s*\d+|DIST|PIN|AT|VILL|TAX\s*INVOICE|INVOICE|GSTIN|G5|BILL|DATE|QTY|ITEM|DESCRIPTION|DL\.?\s*NO|M\/S)/i.test(
           line,
         ),
     ) ?? null;
@@ -177,10 +160,11 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
 
   for (const line of lines) {
     if (
-      /^(GROSS|LESS|ADD|NET\s*AMT|OUTSTANDING|RUPEES|TAX\s*INVOICE|INVOICE|GSTIN|DL\.?\s*NO|QTY|PACKING|DESCRIPTION|ALL\s*SUBJECT)/i.test(
+      /^(GROSS|LESS|ADD|NET\s*AMT|OUTSTANDING|RUPEES|TAX\s*INVOICE|INVOICE|GSTIN|DL\.?\s*NO|QTY|PACKING|DESCRIPTION|ALL\s*SUBJECT|SUBTOTAL|SUB\s*TOTAL|TOTAL|TAX%|INV\s*TOTAL)/i.test(
         line,
       ) ||
-      /\b(CG[S5]T|SG[S5]T|IGST|ROUND\s*OFF|GROSS\s*AMOUNT|NET\s*AMT|LESS\s*DISCOUNT)\b/i.test(line)
+      /^\d+(?:\.\d+)?\s*%/.test(line) ||
+      /\b(CG[S5]T|SG[S5]T|IGST|ROUND\s*OFF|GROSS\s*AMOUNT|NET\s*AMT|LESS\s*DISCOUNT|COD\s*CHARGES|PLATFORM\s*FEES|ONLINE\s*PAID|WALLET\s*PAID)\b/i.test(line)
     ) {
       continue;
     }
@@ -198,6 +182,9 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
     let freeQty = 0;
     let rawName = "";
     let remainder = line;
+
+    let batchNumber = "";
+    let explicitExpiryRaw: string | null = null;
 
     if (starMatch) {
       const parsed = parseQty(starMatch[0]);
@@ -233,25 +220,51 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
       if (afterQty.length >= beforeQty.length) {
         const withoutPacking = afterQty.replace(/^(?:\d+\*\d+[A-Z]*|\d+[A-Z]*\.?)\s+/i, "").trim();
         const tailIdx = withoutPacking.search(
-          /\b[A-Z]{2}\s+[0-9@]{6,8}\b|\b\d{6,8}\b|\b\d{2}\/\d{2}\b|\b\d+\.\d{2}\b/i,
+          /\b[A-Z]{2}\s+[0-9@]{6,8}\b|\b\d{6,8}\b|\b\d{1,2}\/\d{2}\b|\b\d+\.\d{2}\b/i,
         );
         rawName = (tailIdx > 2 ? withoutPacking.slice(0, tailIdx) : withoutPacking).trim();
       } else {
         rawName = beforeQty;
       }
     } else {
-      const firstNumIdx = line.search(/\b\d{2}\/\d{2}\b|\b\d+\.\d{1,2}\b/);
-      rawName = (firstNumIdx > 0 ? line.slice(0, firstNumIdx) : line).replace(/^\d+\s+/, "").trim();
-      quantity = 1;
-      boxes = 1;
+      // Structured GST invoice row: "<Sr> <Name> (<Pack>) <HSN> <Qty> <Unit> <Batch> [MKT] <Exp> <Prices...>"
+      const structuredGst = line.match(
+        /\b(\d{6,8})\s+(\d+)\s+(?:STRIP\.?|BOX(?:ES)?|BOTTLE|VIAL|TUBE|TAB(?:LET)?S?|CAP(?:SULE)?S?|NOS?|PCS?)\s+([A-Z0-9-]{4,18})(?:\s+[A-Z]{2,4})?\s+([A-Z0-9]{1,2}\/\d{2})\b/i,
+      );
+      if (structuredGst) {
+        const hsnIdx = line.indexOf(structuredGst[0]);
+        rawName = line.slice(0, hsnIdx).replace(/^\d+\s+/, "").trim();
+        const packInName = rawName.match(/\(\s*(\d+)\s*[.,]?\s*(?:TAB|CAP|T|C|S|ML)?[A-Z]*\s*\)\s*$/i);
+        if (packInName?.[1]) {
+          const parsedPack = Number.parseInt(packInName[1], 10);
+          if (Number.isFinite(parsedPack) && parsedPack > 0 && parsedPack <= 200) {
+            unitsPerPack = parsedPack;
+          }
+          rawName = rawName.slice(0, packInName.index).trim();
+        }
+        const parsedQty = Number.parseInt(structuredGst[2], 10);
+        quantity = Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1;
+        boxes = quantity;
+        batchNumber = structuredGst[3].toUpperCase();
+        const normExp = structuredGst[4].replace(/^[nNoODQ]/, "0");
+        const [em, ey] = normExp.split("/");
+        if (/^\d{1,2}$/.test(em) && /^\d{2}$/.test(ey)) {
+          explicitExpiryRaw = `${em.padStart(2, "0")}/${ey}`;
+        }
+        remainder = line.slice(hsnIdx + structuredGst[0].length).trim();
+      } else {
+        const firstNumIdx = line.search(/\b\d{1,2}\/\d{2}\b|\b\d+\.\d{1,2}\b/);
+        rawName = (firstNumIdx > 0 ? line.slice(0, firstNumIdx) : line).replace(/^\d+\s+/, "").trim();
+        quantity = 1;
+        boxes = 1;
+      }
     }
 
     // Extract batchNumber: explicit label OR trailing batch token(s) before Mfg/HSN
-    let batchNumber = "";
     const explicitBatch = line.match(/(?:BATCH|B\.?\s*NO|BN)[\s:.\-]*([A-Z0-9-]+)/i);
-    if (explicitBatch?.[1]) {
+    if (!batchNumber && explicitBatch?.[1]) {
       batchNumber = explicitBatch[1].trim();
-    } else {
+    } else if (!batchNumber) {
       // Strip trailing 2-letter Mfg code first (e.g. " SY")
       rawName = rawName.replace(/\s+[A-Z]{2}$/i, "").trim();
       const singleBatch = rawName.match(/\s+([A-Z0-9.:-]{4,14})$/i);
@@ -268,21 +281,47 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
       }
     }
 
+    // Strip trailing 6-8 digit HSN code and leading "B. 10 TAB " prefix if present
+    rawName = rawName
+      .replace(/\s+\d{6,8}$/, "")
+      .replace(/^B\.\s*\d+\s+(?:TAB|CAP|SYP|INJ|OINT|DROP)\s+/i, "")
+      .trim();
     rawName = cleanAsciiText(rawName);
-    if (!rawName || rawName.length < 3) continue;
+    if (!rawName || rawName.length < 3 || /^(?:OTH|OTHER|TOTAL)$/i.test(rawName)) continue;
 
-    const expiryMatch = line.match(/\b(\d{2}\/\d{2})\b/);
-    const expiryRaw = expiryMatch?.[1] ?? null;
+    const expiryMatch = !explicitExpiryRaw ? line.match(/\b(\d{1,2}\/\d{2})\b/) : null;
+    let expiryRaw: string | null = explicitExpiryRaw;
+    if (!expiryRaw && expiryMatch?.[1]) {
+      const [expMonth, expYear] = expiryMatch[1].split("/");
+      expiryRaw = `${expMonth.padStart(2, "0")}/${expYear}`;
+    }
 
-    // Extract MRP, Rate (purchasePrice), Total from the decimal numbers after expiry
-    const afterExpiry = expiryMatch ? line.slice(line.indexOf(expiryMatch[0]) + expiryMatch[0].length) : remainder;
+    // Extract MRP, Rate (purchasePrice), Total (last decimal on the row) from prices after expiry
+    const rawAfterExpiry = explicitExpiryRaw
+      ? remainder
+      : expiryMatch
+        ? line.slice(line.indexOf(expiryMatch[0]) + expiryMatch[0].length)
+        : remainder;
+    const afterExpiry = rawAfterExpiry.replace(/\b(\d+),(\d{2})\b/g, "$1.$2");
     const priceTokens = [...afterExpiry.matchAll(/\b(\d+(?:,\d{3})*\.\d{1,2})\b/g)].map((m) =>
       Number.parseFloat(m[1].replace(/,/g, "")),
     );
 
     const mrp = priceTokens[0] !== undefined && Number.isFinite(priceTokens[0]) ? priceTokens[0] : null;
     const purchasePrice = priceTokens[1] !== undefined && Number.isFinite(priceTokens[1]) ? priceTokens[1] : 0;
-    const totalAmount = priceTokens[2] !== undefined && Number.isFinite(priceTokens[2]) ? priceTokens[2] : 0;
+    const rawTotal =
+      looksLikeGstItemRow && priceTokens.length >= 4
+        ? priceTokens[priceTokens.length - 1]
+        : priceTokens[2];
+    const totalAmount = rawTotal !== undefined && Number.isFinite(rawTotal) ? rawTotal : 0;
+
+    if (looksLikeGstItemRow && quantity === 1 && totalAmount > 0 && purchasePrice > 0) {
+      const inferredQty = totalAmount / purchasePrice;
+      if (inferredQty >= 1 && Math.abs(inferredQty - Math.round(inferredQty)) < 0.08) {
+        quantity = Math.round(inferredQty);
+        boxes = Math.round(inferredQty);
+      }
+    }
 
     items.push({
       rawName: rawName.slice(0, 150),
@@ -302,7 +341,7 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
 
   const netAmtMatch = lines
     .join("\n")
-    .match(/(?:NET\s*AMT\.?|NET\s*AMOUNT|GRAND\s*TOTAL)\s*[:.-]?\s*(\d[\d,]*(?:\.\d{1,2})?)/i);
+    .match(/(?:NET\s*AMT\.?|NET\s*AMOUNT|GRAND\s*TOTAL|INV(?:OICE)?\s*TOTAL|AMOUNT\s*PAYABLE)\s*[:.-]?\s*(\d[\d,]*(?:\.\d{1,2})?)/i);
   const grossAmtMatch = lines
     .join("\n")
     .match(/(?:GROSS\s*AMOUNT|SUB\s*TOTAL)\s*[:.-]?\s*(\d[\d,]*(?:\.\d{1,2})?)/i);
@@ -330,6 +369,29 @@ function parseOcrText(text: string, confidence: number): ExtractedBillResult {
   };
 }
 
+/** Item rows from the table layout. Falls back to the older text parser (every row flagged) when no table is found. */
+function buildResult(page: Awaited<ReturnType<typeof readBillPage>>): ExtractedBillResult {
+  const result = parseOcrText(page.text, page.confidence);
+  const table = parseTableLayout(page.lines);
+  const roles = new Set<ColumnRole>(table?.columns.map((column) => column.role));
+  const tableItems = (table?.rows ?? [])
+    .map((row) => interpretRow(row, roles))
+    .filter((item): item is ExtractedBillData => item !== null);
+
+  const items =
+    tableItems.length > 0
+      ? tableItems
+      : result.items.map((item) => ({ ...item, kind: "MEDICINE" as const, reviewFlags: ["LAYOUT_NOT_RECOGNISED"] }));
+  // The invoice total sits to the right of its label. Reading it by position beats searching the flat text.
+  const labelledTotal = INVOICE_TOTAL_LABELS.map((label) => findAmountRightOfLabel(page.lines, label)).find((v) => v !== null);
+  const checked = {
+    ...result,
+    detectedTotalAmount: labelledTotal ?? result.detectedTotalAmount,
+    items: flagLowConfidencePage(items, page.confidence),
+  };
+  return { ...checked, headerFlags: checkHeader(checked) };
+}
+
 export async function extractBillResultFromImage(imagePath: string): Promise<ExtractedBillResult> {
   const cleanPath = typeof imagePath === "string" ? imagePath.trim() : "";
   if (!cleanPath) {
@@ -338,31 +400,7 @@ export async function extractBillResultFromImage(imagePath: string): Promise<Ext
 
   try {
     const rawBuffer = await fetchImageBuffer(cleanPath);
-
-    return await runSerializedOcr(async (ocr) => {
-      const firstInput = await preprocessWithSharp(rawBuffer);
-      const firstPass = await ocr.recognize(firstInput);
-      let best = parseOcrText(firstPass.text ?? "", firstPass.confidence ?? 0);
-
-      if (best.items.length === 0 || best.confidence < 0.7) {
-        for (const angle of [90, 270, 180]) {
-          const rotatedInput = await preprocessWithSharp(rawBuffer, angle);
-          const pass = await ocr.recognize(rotatedInput);
-          const candidate = parseOcrText(pass.text ?? "", pass.confidence ?? 0);
-          if (
-            candidate.items.length > best.items.length ||
-            (candidate.items.length === best.items.length && candidate.confidence > best.confidence)
-          ) {
-            best = candidate;
-          }
-          if (best.items.length > 0 && best.confidence >= 0.78) {
-            break;
-          }
-        }
-      }
-
-      return best;
-    });
+    return await runSerializedOcr(async (ocr) => buildResult(await readBillPage(ocr, rawBuffer)));
   } catch (error) {
     logger.error({ err: error }, "Error extracting bill data with PP-OCRv6 + sharp");
     throw error;
@@ -380,7 +418,7 @@ function parseBillDate(raw: string): Date | null {
   if (parts.length !== 3) return null;
   const [day, month, rawYear] = parts;
   if (!day || !month || !rawYear) return null;
-  const year = rawYear < 100 ? 2000 + rawYear : rawYear;
+  const year = rawYear < 100 ? 2000 + rawYear : rawYear > 2100 ? 2000 + (rawYear % 100) : rawYear;
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
   const date = new Date(Date.UTC(year, month - 1, day));
   if (
@@ -392,20 +430,4 @@ function parseBillDate(raw: string): Date | null {
     return null;
   }
   return date;
-}
-
-function makeExpiryDate(expiryRaw: string): Date | null {
-  const parts = expiryRaw.split("/");
-  if (parts.length !== 2) return null;
-
-  const month = Number(parts[0]);
-  const year = Number(parts[1]);
-
-  if (!Number.isInteger(month) || !Number.isInteger(year) || month < 1 || month > 12 || year < 0 || year > 99) {
-    return null;
-  }
-
-  const fullYear = 2000 + year;
-  const date = new Date(Date.UTC(fullYear, month, 0));
-  return Number.isNaN(date.getTime()) ? null : date;
 }

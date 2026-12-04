@@ -2,7 +2,14 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AuthSession } from "@repo/contracts";
-import { SUPER_ADMIN_AREA_PERMISSION, SUPER_ADMIN_HOME, hasPermission, landingPathFor } from "@/lib/permissions";
+import {
+  SUPER_ADMIN_AREA_PERMISSION,
+  SUPER_ADMIN_HOME,
+  canEnterAdminArea,
+  hasPermission,
+  landingPathFor,
+  type PermissionMap,
+} from "@/lib/permissions";
 
 /**
  * Data Access Layer: the one place the server reads the session.
@@ -57,19 +64,33 @@ export async function requirePermission(
   const permissions = session.membership?.permissions ?? {};
   if (!hasPermission(permissions, permission)) redirect(landingPathFor(permissions));
 
-  if (options?.requireShopId && !session.membership?.shopId) {
-    // Super Admins have "*" wildcard permission and no single shopId; send them to their home instead of signing out.
-    if (hasPermission(permissions, SUPER_ADMIN_AREA_PERMISSION)) {
-      redirect(SUPER_ADMIN_HOME);
-    }
-    redirect("/signin");
-  }
+  if (options?.requireShopId) requireShopId(session, permissions);
 
   return session;
 }
 
+/** A shop-area page needs a shop on the membership. Super Admins have none, so they go home instead of being signed out. */
+function requireShopId(session: AuthSession, permissions: PermissionMap): void {
+  if (session.membership?.shopId) return;
+  if (hasPermission(permissions, SUPER_ADMIN_AREA_PERMISSION)) redirect(SUPER_ADMIN_HOME);
+  redirect("/signin");
+}
+
 /**
- * requireUser() plus a permission and shopId check for the shop admin area.
+ * The gate for the whole shop area (its layout): signed in, a shop, and at least one page of the area allowed.
+ * A shop admin gets in through the shop permission, staff through whatever their admin turned on. Anyone else goes
+ * where they belong (the "no access" page when nothing is allowed).
+ */
+export async function requireAdminArea(): Promise<AuthSession> {
+  const session = await requireUser();
+  const permissions = session.membership?.permissions ?? {};
+  if (!canEnterAdminArea(permissions)) redirect(landingPathFor(permissions));
+  requireShopId(session, permissions);
+  return session;
+}
+
+/**
+ * requireUser() plus a permission and shopId check for one page of the shop admin area.
  */
 export async function requireAdminAreaPermission(permission: string): Promise<AuthSession> {
   return requirePermission(permission, { requireShopId: true });

@@ -1,4 +1,5 @@
 import { createStaffSchema, zodResolver, type CreateStaffInput, type Staff, type StaffResponse } from "@repo/contracts";
+import { onlyGrantable } from "./staff-permissions";
 import { mapStaffFormError, type StaffFormFailure } from "./staff-form-errors";
 
 /** Everything the "Add staff member" form holds. Text boxes are always strings (possibly empty). */
@@ -9,9 +10,11 @@ export type RegisterStaffFormValues = {
   phone: string;
   /** Optional, for example "Pharmacist". */
   title: string;
+  /** What the staff member may do (keys the backend allows admins to give). Empty by default. */
+  permissions: string[];
 };
 
-export const REGISTER_STAFF_DEFAULTS: RegisterStaffFormValues = { name: "", email: "", phone: "", title: "" };
+export const REGISTER_STAFF_DEFAULTS: RegisterStaffFormValues = { name: "", email: "", phone: "", title: "", permissions: [] };
 
 /** Hardest limits straight from the shared schema, used for maxLength. */
 export const STAFF_LIMITS = { name: 100, email: 254, phone: 40, title: 100 } as const;
@@ -20,11 +23,15 @@ type FieldErrors = Record<string, { type: string; message: string }>;
 
 /** True when the user has typed anything (used to ask before throwing the form away). */
 export const isRegisterStaffFormFilled = (values: RegisterStaffFormValues): boolean =>
-  Object.values(values).some((value) => value.trim() !== "");
+  [values.name, values.email, values.phone, values.title].some((value) => value.trim() !== "") || values.permissions.length > 0;
 
 /** An empty text box means "not provided". Everything else is passed through as typed. */
-const emptyTextAsUndefined = (values: RegisterStaffFormValues) =>
-  Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim() === "" ? undefined : value]));
+const emptyTextAsUndefined = (values: RegisterStaffFormValues) => ({
+  ...Object.fromEntries(
+    (["name", "email", "phone", "title"] as const).map((key) => [key, values[key].trim() === "" ? undefined : values[key]]),
+  ),
+  permissions: onlyGrantable(values.permissions),
+});
 
 /**
  * Validation with the same rules as the backend (the shared createStaffSchema). An empty phone or title
@@ -43,8 +50,8 @@ export const registerStaffResolver = async (values: RegisterStaffFormValues) => 
 
 /**
  * The exact request body for POST /api/staff. It goes through the same shared schema as the validation, so what is
- * sent is trimmed, lowercased where needed and free of empty strings. No permissions are sent: the backend
- * does not allow admins to give staff any yet. Call it only for values that already passed validation.
+ * sent is trimmed, lowercased where needed and free of empty strings. Permissions are limited to the keys the
+ * backend lets an admin give. Call it only for values that already passed validation.
  */
 export const toCreateStaffInput = (values: RegisterStaffFormValues): CreateStaffInput =>
   createStaffSchema.parse(emptyTextAsUndefined(values));

@@ -35,14 +35,19 @@ type FrameProps = {
   /** A message for the top of the form, or null. */
   formError: { message: string; signIn: boolean } | null;
   footer: React.ReactNode;
+  /** A wider panel with slightly smaller text, for forms with many fields. Other forms keep the default size. */
+  wide?: boolean;
   children: React.ReactNode;
 };
 
 /** The right-hand sheet: header, error banner, scrolling body and a fixed footer. */
-export function ShopFormFrame({ open, onOpenChange, title, description, onSubmit, formError, footer, children }: FrameProps) {
+export function ShopFormFrame({ open, onOpenChange, title, description, onSubmit, formError, footer, wide = false, children }: FrameProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg" aria-label={title}>
+      <SheetContent
+        className={`gap-0 p-0 data-[side=right]:w-full ${wide ? "data-[side=right]:sm:max-w-2xl" : "data-[side=right]:sm:max-w-lg"}`}
+        aria-label={title}
+      >
         <form onSubmit={onSubmit} noValidate className="flex h-full min-h-0 flex-col">
           <SheetHeader className="border-b border-border px-4 py-4 pr-14 sm:px-6">
             <SheetTitle className="text-base font-semibold">{title}</SheetTitle>
@@ -69,7 +74,13 @@ export function ShopFormFrame({ open, onOpenChange, title, description, onSubmit
             </div>
           )}
 
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-6">{children}</div>
+          <div
+            className={`min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-6 ${
+              wide ? "text-[13px] [&_input]:h-10 [&_input]:text-[13px] [&_label]:text-[13px]" : ""
+            }`}
+          >
+            {children}
+          </div>
 
           <div className="border-t border-border bg-popover px-4 py-3 sm:px-6">{footer}</div>
         </form>

@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Boxes, Loader2, Plus, Search, Upload } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, AlertTriangle, Boxes, Loader2, Plus, RefreshCw, SearchX, Upload } from "lucide-react";
+import { ListPagination } from "@/components/common/list-pagination";
+import { SearchInput } from "@/components/common/search-input";
+import { StateMessage } from "@/components/common/state-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,187 +14,153 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { useUrlListParams } from "@/hooks/use-url-list-params";
+import { ApiError } from "@/lib/client";
+import { CSV_MAX_BYTES, hasCsvDataRows, validateCsvFile } from "@/lib/csv-file";
+import { getErrorFriendlyMessage } from "@/lib/errorFriendlyMessage";
+import { formatBytes } from "@/lib/image-file";
 import type { BulkStockResponse } from "../api/inventory.api";
+import { useBulkStockUpdate, useStockList } from "../hooks/useInventory";
 import {
-  useBulkStockUpdate,
-  useManualStockUpdate,
-  useMedicines,
-  useStockList,
-} from "../hooks/useInventory";
+  EXPIRY_OPTIONS,
+  LEVEL_OPTIONS,
+  SEARCH_MAX_LENGTH,
+  buildStockListSearch,
+  clampPage,
+  hasActiveFilters,
+  parseStockListParams,
+  toListStockQuery,
+  type StockExpiryFilter,
+  type StockLevelFilter,
+  type StockListParams,
+} from "../lib/stock-list-params";
+import { StockManualDialog } from "./stock-manual-dialog";
 
-const EXPIRY_LABELS: Record<"all" | "expired" | "expiringSoon" | "healthy", string> = {
-  all: "All Expiry Statuses",
-  expired: "Expired",
-  expiringSoon: "Expiring ≤ 5 Days",
-  healthy: "Healthy",
-};
+const NOUN = { one: "batch", other: "batches" };
+const CSV_TEMPLATE = "medicineName,batchNumber,quantity,mrp,expiryRaw\n";
+const expiryItems = EXPIRY_OPTIONS.map(({ value, label }) => ({ value, label }));
+const levelItems = LEVEL_OPTIONS.map(({ value, label }) => ({ value, label }));
 
-const LOW_STOCK_LABELS: Record<"all" | "true" | "false", string> = {
-  all: "All Stock Levels",
-  true: "Low Stock (< 10)",
-  false: "Normal (≥ 10)",
-};
+function describeError(error: unknown, what: string): { message: string; signIn: boolean } {
+  if (error instanceof ApiError && error.status === 401) return { message: "Your session has expired. Please sign in again.", signIn: true };
+  if (error instanceof ApiError && error.status === 403) return { message: `You don't have permission to view ${what}.`, signIn: false };
+  return { message: getErrorFriendlyMessage(error), signIn: false };
+}
 
 export function StockView({ canUpdate }: { canUpdate: boolean }) {
-  const [page, setPage] = React.useState(1);
-  const [searchInput, setSearchInput] = React.useState("");
-  const [search, setSearch] = React.useState("");
-  const [expiryStatus, setExpiryStatus] = React.useState<"all" | "expired" | "expiringSoon" | "healthy">("all");
-  const [lowStock, setLowStock] = React.useState<"all" | "true" | "false">("all");
-
   const [manualOpen, setManualOpen] = React.useState(false);
-  const [medicineId, setMedicineId] = React.useState("");
-  const [batchNumber, setBatchNumber] = React.useState("");
-  const [mode, setMode] = React.useState<"ADJUST" | "SET">("ADJUST");
-  const [quantity, setQuantity] = React.useState("0");
-  const [expiryRaw, setExpiryRaw] = React.useState("");
-  const [mrp, setMrp] = React.useState("");
-  const [purchasePrice, setPurchasePrice] = React.useState("");
 
   const [bulkOpen, setBulkOpen] = React.useState(false);
   const [bulkMode, setBulkMode] = React.useState<"SET" | "ADJUST">("SET");
   const [csvFile, setCsvFile] = React.useState<File | null>(null);
-  const [csvText, setCsvText] = React.useState("medicineName,batchNumber,quantity,mrp,expiryRaw\n");
+  const [fileInputKey, setFileInputKey] = React.useState(0);
+  const [csvText, setCsvText] = React.useState(CSV_TEMPLATE);
   const [bulkResult, setBulkResult] = React.useState<BulkStockResponse | null>(null);
+  const [bulkError, setBulkError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    const t = setTimeout(() => {
-      setSearch(searchInput.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [searchInput]);
-
-  const { data, isLoading, isError, error } = useStockList({ page, limit: 20, search, expiryStatus, lowStock });
-  const { data: medsData } = useMedicines({ page: 1, limit: 100 });
-  const manualMut = useManualStockUpdate();
+  const { params, update, reset, hrefFor } = useUrlListParams<StockListParams>(parseStockListParams, buildStockListSearch);
+  const { data, error, isPending, isError, isFetching, isPlaceholderData, refetch } = useStockList(toListStockQuery(params));
   const bulkMut = useBulkStockUpdate();
+  const filtersOn = hasActiveFilters(params);
 
-  const handleManualSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedQty = Number(quantity);
-    if (!Number.isInteger(parsedQty)) return;
-    await manualMut.mutateAsync({
-      medicineId,
-      batchNumber: batchNumber.trim(),
-      mode,
-      quantity: parsedQty,
-      expiryRaw: expiryRaw.trim() || undefined,
-      mrp: mrp.trim() ? Number(mrp) : undefined,
-      purchasePrice: purchasePrice.trim() ? Number(purchasePrice) : undefined,
-      reason: undefined,
-    });
-    setManualOpen(false);
+  const openBulk = () => {
+    setBulkResult(null);
+    setBulkError(null);
+    setCsvFile(null);
+    setCsvText(CSV_TEMPLATE);
+    setFileInputKey((key) => key + 1);
+    setBulkOpen(true);
+  };
+
+  // The dialog cannot be closed while the import is running, so the result is never lost.
+  const handleBulkOpenChange = (open: boolean) => {
+    if (!open && bulkMut.isPending) return;
+    setBulkOpen(open);
+  };
+
+  const handleCsvFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    setBulkResult(null);
+    const problem = file ? validateCsvFile(file) : null;
+    if (problem) {
+      setBulkError(problem);
+      setCsvFile(null);
+      setFileInputKey((key) => key + 1); // clears the chosen file so the same one can be picked again
+      return;
+    }
+    setBulkError(null);
+    setCsvFile(file);
   };
 
   const handleBulkSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await bulkMut.mutateAsync({
-      file: csvFile ?? undefined,
-      csv: csvFile ? undefined : csvText,
-      mode: bulkMode,
-    });
-    setBulkResult(res);
+    if (bulkMut.isPending) return;
+    if (!csvFile && !hasCsvDataRows(csvText)) {
+      setBulkError("Add at least one data row under the header line, or choose a CSV file.");
+      return;
+    }
+    setBulkError(null);
+    setBulkResult(null);
+    try {
+      const res = await bulkMut.mutateAsync({ file: csvFile ?? undefined, csv: csvFile ? undefined : csvText, mode: bulkMode });
+      setBulkResult(res);
+    } catch (err) {
+      setBulkError(getErrorFriendlyMessage(err));
+    }
   };
 
   const stocks = data?.data ?? [];
   const pagination = data?.pagination;
-  const medicines = medsData?.data ?? [];
-  const selectedMedName = medicines.find((m) => m.id === medicineId)?.name;
 
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-            <Boxes className="size-5 text-primary" /> Batch Stock (FEFO)
-          </h1>
-          <p className="text-sm text-muted-foreground">Monitor batch quantities, expiry alerts (≤ 5 days), and low stock (&lt; 10).</p>
-        </div>
-        {canUpdate && (
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setBulkResult(null);
-                setCsvFile(null);
-                setBulkOpen(true);
-              }}
-            >
-              <Upload className="mr-1.5 size-4" /> Bulk CSV
-            </Button>
-            <Button onClick={() => setManualOpen(true)}>
-              <Plus className="mr-1.5 size-4" /> Manual Stock
-            </Button>
-          </div>
-        )}
+  // A page past the end (stock removed, or a hand-edited URL) moves to the last page. `replace` keeps Back clean.
+  React.useEffect(() => {
+    if (!pagination || isPlaceholderData) return;
+    const fixed = clampPage(params.page, pagination.totalPages);
+    if (fixed !== params.page) update({ page: fixed }, "replace");
+  }, [pagination, isPlaceholderData, params.page, update]);
+
+  let body: React.ReactNode;
+  if (isPending) {
+    body = (
+      <div className="space-y-2">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full" />
+        ))}
       </div>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-              <Input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search medicine, batch, or vendor..."
-                className="pl-8"
-              />
-            </div>
-            <Select
-              value={expiryStatus}
-              onValueChange={(v) => {
-                setExpiryStatus((v as typeof expiryStatus) ?? "all");
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue>{EXPIRY_LABELS[expiryStatus]}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Expiry Statuses</SelectItem>
-                <SelectItem value="expired">Expired</SelectItem>
-                <SelectItem value="expiringSoon">Expiring ≤ 5 Days</SelectItem>
-                <SelectItem value="healthy">Healthy</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              value={lowStock}
-              onValueChange={(v) => {
-                setLowStock((v as typeof lowStock) ?? "all");
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[160px]">
-                <SelectValue>{LOW_STOCK_LABELS[lowStock]}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Stock Levels</SelectItem>
-                <SelectItem value="true">Low Stock (&lt; 10)</SelectItem>
-                <SelectItem value="false">Normal (&ge; 10)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-12 w-full" />
-              ))}
-            </div>
-          ) : isError ? (
-            <div className="py-12 text-center text-sm text-destructive">
-              {error instanceof Error ? error.message : "Failed to load stock."}
-            </div>
-          ) : stocks.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              No stock batches match your current filters.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
+    );
+  } else if (isError) {
+    const { message, signIn } = describeError(error, "stock");
+    body = (
+      <StateMessage icon={AlertCircle} title="Couldn't load stock" text={message} role="alert" bordered={false}>
+        {signIn ? (
+          <Button render={<Link href="/signin" />}>Sign in</Button>
+        ) : (
+          <Button type="button" variant="outline" onClick={() => refetch()} disabled={isFetching} className="gap-2">
+            <RefreshCw className={isFetching ? "size-4 animate-spin" : "size-4"} />
+            Try again
+          </Button>
+        )}
+      </StateMessage>
+    );
+  } else if (stocks.length === 0) {
+    body = filtersOn ? (
+      <StateMessage icon={SearchX} title="No stock matches your filters" text="Try a different medicine, batch or vendor, or clear the filters." bordered={false}>
+        <Button type="button" variant="outline" onClick={reset}>
+          Clear filters
+        </Button>
+      </StateMessage>
+    ) : (
+      <StateMessage icon={Boxes} title="No stock yet" text={canUpdate ? "Add stock by hand, import a CSV, or approve a scanned purchase bill." : "Stock added to your shop will appear here."} bordered={false}>
+        {canUpdate && (
+          <Button onClick={() => setManualOpen(true)}>
+            <Plus className="mr-1.5 size-4" /> Manual Stock
+          </Button>
+        )}
+      </StateMessage>
+    );
+  } else {
+    body = (
+            <div className={`overflow-x-auto transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
@@ -262,96 +232,103 @@ export function StockView({ canUpdate }: { canUpdate: boolean }) {
                 </tbody>
               </table>
             </div>
-          )}
+    );
+  }
 
-          {pagination && pagination.totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
-              <span className="text-muted-foreground">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
-              </span>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>
-                  Previous
-                </Button>
-                <Button variant="outline" size="sm" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>
-                  Next
-                </Button>
-              </div>
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Boxes className="size-5 text-primary" /> Batch Stock (FEFO)
+          </h1>
+          <p className="text-sm text-muted-foreground">Monitor batch quantities, expiry alerts (≤ 5 days), and low stock (&lt; 10).</p>
+        </div>
+        {canUpdate && (
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={openBulk}
+            >
+              <Upload className="mr-1.5 size-4" /> Bulk CSV
+            </Button>
+            <Button onClick={() => setManualOpen(true)}>
+              <Plus className="mr-1.5 size-4" /> Manual Stock
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <SearchInput
+              value={params.search}
+              onSearch={(search) => update({ search, page: 1 }, "replace")}
+              placeholder="Search medicine, batch, or vendor..."
+              maxLength={SEARCH_MAX_LENGTH}
+              className="min-w-[220px] flex-1"
+            />
+            <Select
+              value={params.expiry}
+              items={expiryItems}
+              onValueChange={(value) => value && update({ expiry: value as StockExpiryFilter, page: 1 }, "push")}
+            >
+              <SelectTrigger aria-label="Filter by expiry" className="w-[210px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {EXPIRY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={params.level}
+              items={levelItems}
+              onValueChange={(value) => value && update({ level: value as StockLevelFilter, page: 1 }, "push")}
+            >
+              <SelectTrigger aria-label="Filter by stock level" className="w-[190px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LEVEL_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {filtersOn && (
+              <Button type="button" variant="ghost" size="sm" onClick={reset}>
+                Clear filters
+              </Button>
+            )}
+            {isFetching && !isPending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Updating" />}
+          </div>
+        </CardHeader>
+
+        <CardContent className="px-0">
+          <div className="px-6">{body}</div>
+          {pagination && stocks.length > 0 && (
+            <div className="mt-4">
+              <ListPagination
+                pagination={pagination}
+                noun={NOUN}
+                hrefForPage={(page) => hrefFor({ page })}
+                onPageChange={(page) => update({ page }, "push")}
+              />
             </div>
           )}
         </CardContent>
       </Card>
 
-      <Dialog open={manualOpen} onOpenChange={setManualOpen}>
-        <DialogContent>
-          <form onSubmit={handleManualSubmit}>
-            <DialogHeader>
-              <DialogTitle>Manual Stock Update</DialogTitle>
-              <DialogDescription>Add a new batch or adjust an existing batch quantity without an invoice.</DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-3 py-4">
-              <div className="grid gap-1.5">
-                <Label>Medicine *</Label>
-                <Select value={medicineId} onValueChange={(v) => setMedicineId(v ?? "")}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select medicine...">{selectedMedName || "Select medicine..."}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {medicines.map((m) => (
-                      <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5">
-                  <Label>Batch Number</Label>
-                  <Input value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} placeholder="B123" />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>Mode</Label>
-                  <Select value={mode} onValueChange={(v) => setMode((v as "ADJUST" | "SET") ?? "ADJUST")}>
-                    <SelectTrigger><SelectValue>{mode === "ADJUST" ? "ADJUST (+/-)" : "SET (Exact)"}</SelectValue></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ADJUST">ADJUST (+/-)</SelectItem>
-                      <SelectItem value="SET">SET (Exact)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5">
-                  <Label>Quantity *</Label>
-                  <Input type="number" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>Expiry (MM/YY)</Label>
-                  <Input value={expiryRaw} onChange={(e) => setExpiryRaw(e.target.value)} placeholder="05/29" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5">
-                  <Label>Purchase Rate (₹)</Label>
-                  <Input type="number" step="0.01" min={0} value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)} />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>MRP (₹)</Label>
-                  <Input type="number" step="0.01" min={0} value={mrp} onChange={(e) => setMrp(e.target.value)} />
-                </div>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setManualOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={manualMut.isPending || !medicineId}>
-                {manualMut.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-                Save Stock
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <StockManualDialog open={manualOpen} onClose={() => setManualOpen(false)} />
 
-      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+      <Dialog open={bulkOpen} onOpenChange={handleBulkOpenChange}>
         <DialogContent className="max-w-xl">
           <form onSubmit={handleBulkSubmit}>
             <DialogHeader>
@@ -364,7 +341,15 @@ export function StockView({ canUpdate }: { canUpdate: boolean }) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5">
                   <Label>CSV File (optional)</Label>
-                  <Input type="file" accept=".csv,text/csv" onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)} />
+                  <Input
+                    key={fileInputKey}
+                    type="file"
+                    accept=".csv,text/csv"
+                    disabled={bulkMut.isPending}
+                    aria-invalid={Boolean(bulkError)}
+                    onChange={handleCsvFileChange}
+                  />
+                  <p className="text-[11px] text-muted-foreground">CSV only, up to {formatBytes(CSV_MAX_BYTES)}.</p>
                 </div>
                 <div className="grid gap-1.5">
                   <Label>Default Mode</Label>
@@ -380,8 +365,14 @@ export function StockView({ canUpdate }: { canUpdate: boolean }) {
               {!csvFile && (
                 <div className="grid gap-1.5">
                   <Label>Or Paste CSV</Label>
-                  <Textarea rows={5} value={csvText} onChange={(e) => setCsvText(e.target.value)} className="font-mono text-xs" />
+                  <Textarea rows={5} value={csvText} disabled={bulkMut.isPending} onChange={(e) => setCsvText(e.target.value)} className="font-mono text-xs" />
                 </div>
+              )}
+
+              {bulkError && (
+                <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive">
+                  {bulkError}
+                </p>
               )}
 
               {bulkResult && (
@@ -402,7 +393,7 @@ export function StockView({ canUpdate }: { canUpdate: boolean }) {
               )}
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setBulkOpen(false)}>Close</Button>
+              <Button type="button" variant="outline" disabled={bulkMut.isPending} onClick={() => setBulkOpen(false)}>Close</Button>
               <Button type="submit" disabled={bulkMut.isPending}>
                 {bulkMut.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />}
                 Run Import

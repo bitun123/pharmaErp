@@ -20,27 +20,21 @@ import {
 } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSignOut } from "@/features/auth/hooks/useHooks";
-import {
-  INVENTORY_READ_PERMISSION,
-  PURCHASE_READ_PERMISSION,
-  SHOP_ADMIN_AREA_PERMISSION,
-  STAFF_READ_PERMISSION,
-  VENDOR_READ_PERMISSION,
-  hasPermission,
-} from "@/lib/permissions";
+import { ADMIN_AREA_ROUTES, firstAdminAreaPath, hasPermission } from "@/lib/permissions";
 import { formatRole, getInitials, type CurrentUser } from "@/lib/user";
 
-// `permission` hides an item from users who lack it (UI only: the API enforces it too).
-// `exact` keeps "Overview" from also lighting up on every page under /admin.
-const NAV: { href: string; label: string; icon: typeof Store; permission?: string; exact?: boolean }[] = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard, permission: SHOP_ADMIN_AREA_PERMISSION, exact: true },
-  { href: "/admin/shop", label: "My Shop", icon: Store, permission: SHOP_ADMIN_AREA_PERMISSION },
-  { href: "/admin/staff", label: "Staff", icon: Users, permission: STAFF_READ_PERMISSION },
-  { href: "/admin/vendors", label: "Vendors", icon: Truck, permission: VENDOR_READ_PERMISSION },
-  { href: "/admin/purchases", label: "Purchases", icon: FileText, permission: PURCHASE_READ_PERMISSION },
-  { href: "/admin/medicines", label: "Medicines", icon: Pill, permission: INVENTORY_READ_PERMISSION },
-  { href: "/admin/stock", label: "Stock", icon: Boxes, permission: INVENTORY_READ_PERMISSION },
-];
+// What each page looks like in the menu. Which pages exist, and the permission each needs, come from ADMIN_AREA_ROUTES
+// (UI only: the API enforces permissions too). `exact` keeps "Overview" from also lighting up on every page under /admin.
+const NAV_LOOK: Record<string, { label: string; icon: typeof Store; exact?: boolean }> = {
+  "/admin": { label: "Overview", icon: LayoutDashboard, exact: true },
+  "/admin/shop": { label: "My Shop", icon: Store },
+  "/admin/staff": { label: "Staff", icon: Users },
+  "/admin/vendors": { label: "Vendors", icon: Truck },
+  "/admin/purchases": { label: "Purchases", icon: FileText },
+  "/admin/medicines": { label: "Medicines", icon: Pill },
+  "/admin/stock": { label: "Stock", icon: Boxes },
+};
+const NAV = ADMIN_AREA_ROUTES.map((route) => ({ ...route, ...NAV_LOOK[route.href] }));
 
 /** The sidebar of the shop admin area. It is separate from the Super Admin sidebar on purpose. */
 export function AdminSidebar({ user }: { user: CurrentUser }) {
@@ -54,12 +48,14 @@ export function AdminSidebar({ user }: { user: CurrentUser }) {
   }, [pathname, isMobile, setOpenMobile]);
 
   const role = formatRole(user.role);
-  const visibleNav = NAV.filter((item) => !item.permission || hasPermission(user.permissions, item.permission));
+  const visibleNav = NAV.filter((item) => hasPermission(user.permissions, item.permission));
+  // Staff have no Overview, so the logo takes them to the first page they may open.
+  const homeHref = firstAdminAreaPath(user.permissions) ?? "/admin";
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-16 justify-center border-b border-sidebar-border">
-        <Link href="/admin" aria-label="Pharma ERP home" className="flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+        <Link href={homeHref} aria-label="Pharma ERP home" className="flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
           <span className="group-data-[collapsible=icon]:hidden">
             <Logo className="h-12" priority />
           </span>

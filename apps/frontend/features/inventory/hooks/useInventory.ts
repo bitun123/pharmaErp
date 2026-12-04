@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
 import type {
   CreateMedicineInput,
@@ -29,12 +29,15 @@ export const inventoryKeys = {
   stock: (query: Partial<ListStockQuery>) => ["stock", "list", query] as const,
 };
 
-export function useMedicines(query: Partial<ListMedicinesQuery> = {}) {
+export function useMedicines(query: Partial<ListMedicinesQuery> = {}, options?: { enabled?: boolean; keepPrevious?: boolean }) {
   return useQuery({
     queryKey: inventoryKeys.medicines(query),
     queryFn: ({ signal }) => listMedicines(query, signal),
+    enabled: options?.enabled ?? true,
     staleTime: 30_000,
     retry: false,
+    // The medicine list keeps the old page on screen while the next one loads. The picker does not need it.
+    placeholderData: options?.keepPrevious ? keepPreviousData : undefined,
   });
 }
 
@@ -47,7 +50,6 @@ export function useCreateMedicine() {
       toast.add({ type: "success", title: res.message || "Medicine created." });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to create medicine." }),
   });
 }
 
@@ -60,7 +62,6 @@ export function useUpdateMedicine() {
       toast.add({ type: "success", title: res.message || "Medicine updated." });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to update medicine." }),
   });
 }
 
@@ -73,7 +74,6 @@ export function useUpsertMedicineLocation() {
       toast.add({ type: "success", title: res.message || "Location updated." });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to update location." }),
   });
 }
 
@@ -86,7 +86,6 @@ export function useDeleteMedicine() {
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allStock });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to remove medicine." }),
   });
 }
 
@@ -96,6 +95,7 @@ export function useStockList(query: Partial<ListStockQuery> = {}) {
     queryFn: ({ signal }) => listStock(query, signal),
     staleTime: 20_000,
     retry: false,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -108,7 +108,6 @@ export function useManualStockUpdate() {
       void qc.invalidateQueries({ queryKey: inventoryKeys.allStock });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to update stock." }),
   });
 }
 
@@ -121,6 +120,5 @@ export function useBulkStockUpdate() {
       void qc.invalidateQueries({ queryKey: inventoryKeys.allStock });
       void qc.invalidateQueries({ queryKey: inventoryKeys.allMedicines });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Bulk stock update failed." }),
   });
 }

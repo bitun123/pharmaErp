@@ -1,19 +1,21 @@
 import { updateStaffSchema, zodResolver, type Staff, type StaffResponse, type UpdateStaffInput } from "@repo/contracts";
+import { onlyGrantable, samePermissions } from "./staff-permissions";
 import { mapStaffFormError, type StaffFormFailure } from "./staff-form-errors";
 
 /**
  * Rules for the "Edit staff member" form, with no React in them so every case can be tested directly.
  * The form starts with the staff member's current values and sends only what the user changed.
- * The email cannot be changed, and no permissions are sent (the backend allows none yet).
+ * The email cannot be changed. Permissions are sent as the full new set, only when they changed.
  */
 
-export type EditStaffFormValues = { name: string; phone: string; title: string };
+export type EditStaffFormValues = { name: string; phone: string; title: string; permissions: string[] };
 
 /** The form's starting values, taken from the staff member as the server knows them. */
 export const editValuesFromStaff = (staff: Staff): EditStaffFormValues => ({
   name: staff.name,
   phone: staff.phoneNumber ?? "",
   title: staff.title ?? "",
+  permissions: onlyGrantable(staff.permissions),
 });
 
 const text = (value: string) => value.trim();
@@ -33,6 +35,7 @@ function diffEdit(initial: EditStaffFormValues, current: EditStaffFormValues): R
   if (text(current.name) !== text(initial.name)) changes.name = text(current.name);
   if (phoneKey(current.phone) !== phoneKey(initial.phone)) changes.phone = text(current.phone) || null;
   if (text(current.title) !== text(initial.title)) changes.title = text(current.title) || null;
+  if (!samePermissions(current.permissions, initial.permissions)) changes.permissions = onlyGrantable(current.permissions);
   return changes;
 }
 

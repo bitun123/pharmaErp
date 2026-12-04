@@ -1,0 +1,25 @@
+{
+  "image": "sastasundar-tax-invoice.jpg",
+  "header": {
+    "vendorContains": "SASTASUNDAR",
+    "gstin": "19AAHCM0651P1Z0",
+    "invoiceNumber": null,
+    "invoiceDate": "2026-11-30",
+    "totalAmount": 1089.0
+  },
+  "items": [
+    { "kind": "MEDICINE", "name": "ALPRAX 0.5 MG TABLET", "batchNumber": "DE1026002A", "expiryRaw": "06/29", "quantity": 30, "unitsPerPack": 15, "mrp": 89.39, "purchasePrice": 64.02, "totalAmount": 134.45 },
+    { "kind": "MEDICINE", "name": "BRUFEN 200 MG TABLET", "batchNumber": "942776D7", "expiryRaw": "09/29", "quantity": 30, "unitsPerPack": 15, "mrp": 11.34, "purchasePrice": 8.12, "totalAmount": 17.04 },
+    { "kind": "MEDICINE", "name": "MEGALIS 20 MG TABLET", "batchNumber": "18263214A", "expiryRaw": "06/30", "quantity": 8, "unitsPerPack": 4, "mrp": 536.54, "purchasePrice": 192.13, "totalAmount": 403.46 },
+    { "kind": "MEDICINE", "name": "PANTOP DSR CAPSULE", "batchNumber": "SPJ261353", "expiryRaw": "08/28", "quantity": 30, "unitsPerPack": 15, "mrp": 247.85, "purchasePrice": 177.52, "totalAmount": 372.78 },
+    { "kind": "MEDICINE", "name": "STEMETIL MD 5 MG TABLET", "batchNumber": "SEA26028", "expiryRaw": "08/28", "quantity": 15, "unitsPerPack": 15, "mrp": 195.91, "purchasePrice": 140.3, "totalAmount": 147.3 },
+    { "kind": "NOT_MEDICINE", "name": "COD CHARGES", "batchNumber": null, "expiryRaw": null, "quantity": null, "unitsPerPack": null, "mrp": null, "purchasePrice": null, "totalAmount": 8.99 },
+    { "kind": "NOT_MEDICINE", "name": "PLATFORM FEES", "batchNumber": null, "expiryRaw": null, "quantity": null, "unitsPerPack": null, "mrp": null, "purchasePrice": null, "totalAmount": 5.0 }
+  ],
+  "ownerToVerify": [
+    "invoiceNumber: the printed number is blurry ('4.43TB3021364' by eye, OCR reads '413TB3021364'). Fill it in.",
+    "mrp: each row prints two values in the 'Old Mrp / Mrp' column. I used the lower line (the 'Mrp'). Confirm that is the one to save.",
+    "purchasePrice: the Net Rate column (Rate after the Disc % and before GST). Confirm.",
+    "quantity: Qty x pack size from '(15 TAB)'. 2 STRIP of 15 = 30 (owner decision: base units)."
+  ]
+}

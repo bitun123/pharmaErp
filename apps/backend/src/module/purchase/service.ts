@@ -4,8 +4,9 @@ import { logger } from "../../config/logger.js";
 import { deleteImage, uploadImage } from "../../services/imagekit.service.js";
 import { getImageKitConfig } from "../../config/imagekit.js";
 import { inngest } from "../../utils/inngest/client.js";
-import { makeDedupeKey, makeNormalizedBatch, makeNormalizedName } from "../../utils/inventory/normalize.js";
+import { makeDedupeKey, makeExpiryDate, makeNormalizedBatch, makeNormalizedName } from "../../utils/inventory/normalize.js";
 import { isUniqueViolation } from "../../utils/prisma-errors.js";
+import { checkApproveGate } from "../../utils/purchase/approve-gate.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { InvoiceSource, InvoiceStatus, MedicineCategory, PurchaseItemStatus } from "../../generated/prisma/enums.js";
 import type {
@@ -276,6 +277,30 @@ export const approvePurchaseInvoiceService = async (
     throw new AppError("INVOICE_REJECTED", "Rejected invoices cannot be approved.", 409);
   }
 
+  // Approve gate: flagged or expired rows must be confirmed by the reviewer. Fee rows never become stock.
+  const draftRows = await prisma.purchaseInvoiceItem.findMany({
+    where: { invoiceId: invoice.id, ShopId: shopId },
+    select: { id: true, name: true, status: true, reviewFlags: true },
+  });
+  const gate = checkApproveGate(draftRows, input.items, new Date());
+  if (gate.unknownDraftIds.length > 0) {
+    throw new AppError("INVALID_DRAFT_ITEM", "One or more items do not belong to this invoice.", 400);
+  }
+  if (gate.needConfirmation.length > 0) {
+    const shown = gate.needConfirmation.slice(0, 5).join(", ");
+    const more = gate.needConfirmation.length > 5 ? ` and ${gate.needConfirmation.length - 5} more` : "";
+    throw new AppError(
+      "UNCONFIRMED_REVIEW_ITEMS",
+      `Confirm these items against the bill before approving: ${shown}${more}.`,
+      400,
+    );
+  }
+  const stockItems = input.items.filter((i) => !(i.draftItemId && gate.notMedicineDraftIds.has(i.draftItemId)));
+  if (stockItems.length === 0) {
+    throw new AppError("NO_STOCK_ITEMS", "There is no medicine item to add to stock.", 400);
+  }
+  const flagsByDraftId = new Map(draftRows.map((d) => [d.id, d.reviewFlags]));
+
   const vendor = await prisma.vendor.findFirst({
     where: { id: input.vendorId, ShopId: shopId },
     select: { id: true, name: true, isActive: true },
@@ -305,7 +330,7 @@ export const approvePurchaseInvoiceService = async (
   }
 
   const providedMedicineIds = [
-    ...new Set(input.items.map((i) => i.medicineId).filter((id): id is string => Boolean(id))),
+    ...new Set(stockItems.map((i) => i.medicineId).filter((id): id is string => Boolean(id))),
   ];
   const validMedicines = providedMedicineIds.length
     ? await prisma.medicine.findMany({
@@ -325,7 +350,7 @@ export const approvePurchaseInvoiceService = async (
   const medicineById = new Map(validMedicines.map((m) => [m.id, m]));
   const computedTotal =
     input.totalAmount ??
-    input.items.reduce((sum, item) => sum + item.quantity * item.purchasePrice, 0);
+    stockItems.reduce((sum, item) => sum + item.quantity * item.purchasePrice, 0);
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -337,7 +362,7 @@ export const approvePurchaseInvoiceService = async (
         medicine: { id: string; name: string };
       }> = [];
 
-      for (const item of input.items) {
+      for (const item of stockItems) {
         let resolvedMedicine = item.medicineId ? medicineById.get(item.medicineId) : undefined;
 
         if (resolvedMedicine && item.category) {
@@ -460,7 +485,7 @@ export const approvePurchaseInvoiceService = async (
       }
 
     await tx.purchaseInvoiceItem.deleteMany({
-      where: { invoiceId: invoice.id, ShopId: shopId },
+      where: { invoiceId: invoice.id, ShopId: shopId, status: { not: PurchaseItemStatus.NOT_MEDICINE } },
     });
 
     await tx.purchaseInvoiceItem.createMany({
@@ -481,6 +506,7 @@ export const approvePurchaseInvoiceService = async (
         expiryDate: item.expiryDate,
         freeQty: item.freeQty,
         totalAmount: item.quantity * item.purchasePrice,
+        reviewFlags: (item.draftItemId && flagsByDraftId.get(item.draftItemId)) || [],
       })),
     });
 
@@ -658,18 +684,6 @@ export const retryBillOcrService = async (shopId: string, invoiceId: string) => 
   return updated;
 };
 
-const parseDraftExpiryRaw = (raw: string): Date | null => {
-  const match = raw.trim().match(/^(\d{1,2})\s*[\/-]\s*(\d{2,4})$/);
-  if (!match) return null;
-  const month = Number(match[1]);
-  const rawYear = Number(match[2]);
-  const fullYear = rawYear < 100 ? 2000 + rawYear : rawYear;
-  if (!Number.isInteger(month) || month < 1 || month > 12 || fullYear < 2000 || fullYear > 2100) {
-    return null;
-  }
-  return new Date(Date.UTC(fullYear, month, 0));
-};
-
 /** Edits a single draft/failed purchase invoice item during review before approval. */
 export const updatePurchaseInvoiceItemService = async (
   shopId: string,
@@ -735,7 +749,7 @@ export const updatePurchaseInvoiceItemService = async (
     if (input.expiryRaw === null) {
       nextExpiryDate = null;
     } else {
-      const parsed = parseDraftExpiryRaw(input.expiryRaw);
+      const parsed = makeExpiryDate(input.expiryRaw);
       if (!parsed) {
         throw new AppError("INVALID_EXPIRY_RAW", `Invalid expiryRaw '${input.expiryRaw}'. Expected MM/YY.`, 400);
       }

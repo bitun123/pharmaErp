@@ -1,24 +1,45 @@
 "use client";
 
 import * as React from "react";
-import { Edit2, Loader2, MapPin, Pill, Plus, Search, Trash2 } from "lucide-react";
-import { MEDICINE_CATEGORIES, type Medicine, type MedicineCategory } from "@repo/contracts";
+import Link from "next/link";
+import { AlertCircle, Edit2, Loader2, MapPin, Pill, Plus, RefreshCw, SearchX, Trash2 } from "lucide-react";
+import { MEDICINE_CATEGORIES, type Medicine } from "@repo/contracts";
+import { ListPagination } from "@/components/common/list-pagination";
+import { SearchInput } from "@/components/common/search-input";
+import { StateMessage } from "@/components/common/state-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { useUrlListParams } from "@/hooks/use-url-list-params";
+import { ApiError } from "@/lib/client";
+import { getErrorFriendlyMessage } from "@/lib/errorFriendlyMessage";
+import { useMedicines } from "../hooks/useInventory";
 import {
-  useCreateMedicine,
-  useDeleteMedicine,
-  useMedicines,
-  useUpdateMedicine,
-  useUpsertMedicineLocation,
-} from "../hooks/useInventory";
+  SEARCH_MAX_LENGTH,
+  buildMedicineListSearch,
+  clampPage,
+  hasActiveFilters,
+  parseMedicineListParams,
+  toListMedicinesQuery,
+  type MedicineCategoryFilter,
+  type MedicineListParams,
+} from "../lib/medicine-list-params";
+import { MedicineDeleteDialog } from "./medicine-delete-dialog";
+import { MedicineFormDialog } from "./medicine-form-dialog";
+import { MedicineLocationDialog } from "./medicine-location-dialog";
+
+const NOUN = { one: "medicine", other: "medicines" };
+const categoryItems = [
+  { value: "all", label: "All categories" },
+  ...MEDICINE_CATEGORIES.map((category) => ({ value: category, label: category })),
+];
+
+function describeError(error: unknown, what: string): { message: string; signIn: boolean } {
+  if (error instanceof ApiError && error.status === 401) return { message: "Your session has expired. Please sign in again.", signIn: true };
+  if (error instanceof ApiError && error.status === 403) return { message: `You don't have permission to view ${what}.`, signIn: false };
+  return { message: getErrorFriendlyMessage(error), signIn: false };
+}
 
 function formatStockBreakdown(total: number, perPack: number, baseUnit: string) {
   const unit = baseUnit.toLowerCase();
@@ -44,201 +65,79 @@ export function MedicinesView({
   canUpdate: boolean;
   canDelete: boolean;
 }) {
-  const [page, setPage] = React.useState(1);
-  const [searchInput, setSearchInput] = React.useState("");
-  const [search, setSearch] = React.useState("");
-  const [categoryFilter, setCategoryFilter] = React.useState<"all" | MedicineCategory>("all");
-
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Medicine | null>(null);
-  const [name, setName] = React.useState("");
-  const [strength, setStrength] = React.useState("");
-  const [manufacturer, setManufacturer] = React.useState("");
-  const [category, setCategory] = React.useState<MedicineCategory>("TABLET");
-  const [packSize, setPackSize] = React.useState("10");
-  const [mrp, setMrp] = React.useState("");
-  const [barcode, setBarcode] = React.useState("");
-  const [allowLoose, setAllowLoose] = React.useState(false);
-
   const [locTarget, setLocTarget] = React.useState<Medicine | null>(null);
-  const [rack, setRack] = React.useState("");
-  const [shelf, setShelf] = React.useState("");
-  const [binOrBox, setBinOrBox] = React.useState("");
-
   const [delTarget, setDelTarget] = React.useState<Medicine | null>(null);
-  const [delReason, setDelReason] = React.useState("");
 
-  React.useEffect(() => {
-    const t = setTimeout(() => {
-      setSearch(searchInput.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [searchInput]);
-
-  const { data, isLoading, isError, error } = useMedicines({ page, limit: 20, search, category: categoryFilter });
-  const createMut = useCreateMedicine();
-  const updateMut = useUpdateMedicine();
-  const locMut = useUpsertMedicineLocation();
-  const delMut = useDeleteMedicine();
+  const { params, update, reset, hrefFor } = useUrlListParams<MedicineListParams>(parseMedicineListParams, buildMedicineListSearch);
+  const { data, error, isPending, isError, isFetching, isPlaceholderData, refetch } = useMedicines(toListMedicinesQuery(params), { keepPrevious: true });
+  const filtersOn = hasActiveFilters(params);
 
   const openCreate = () => {
     setEditing(null);
-    setName("");
-    setStrength("");
-    setManufacturer("");
-    setCategory("TABLET");
-    setPackSize("10");
-    setMrp("");
-    setBarcode("");
-    setAllowLoose(false);
     setFormOpen(true);
   };
 
   const openEdit = (med: Medicine) => {
     setEditing(med);
-    setName(med.name);
-    setStrength(med.strength ?? "");
-    setManufacturer(med.manufacturer ?? "");
-    setCategory(med.category);
-    setPackSize(String(med.packSize));
-    setMrp(med.mrp !== null && med.mrp !== undefined ? String(med.mrp) : "");
-    setBarcode(med.barcode ?? "");
-    setAllowLoose(med.allowLoose);
     setFormOpen(true);
   };
 
-  const openLocation = (med: Medicine) => {
-    setLocTarget(med);
-    setRack(med.location?.rack ?? "");
-    setShelf(med.location?.shelf ?? "");
-    setBinOrBox(med.location?.binOrBox ?? "");
-  };
-
-  const handleSaveMedicine = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const canLoose = category === "TABLET" || category === "CAPSULE";
-    if (editing) {
-      await updateMut.mutateAsync({
-        id: editing.id,
-        input: {
-          name: name.trim(),
-          strength: strength.trim() || null,
-          manufacturer: manufacturer.trim() || null,
-          category,
-          packSize: Number(packSize) || 10,
-          mrp: mrp.trim() ? Number(mrp) : null,
-          barcode: barcode.trim() || null,
-          allowLoose: canLoose ? allowLoose : false,
-        },
-      });
-    } else {
-      await createMut.mutateAsync({
-        name: name.trim(),
-        strength: strength.trim() || undefined,
-        manufacturer: manufacturer.trim() || undefined,
-        category,
-        packSize: Number(packSize) || 10,
-        mrp: mrp.trim() ? Number(mrp) : undefined,
-        barcode: barcode.trim() || undefined,
-        allowLoose: canLoose ? allowLoose : false,
-      });
-    }
-    setFormOpen(false);
-  };
-
-  const handleSaveLocation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!locTarget) return;
-    await locMut.mutateAsync({
-      id: locTarget.id,
-      input: {
-        rack: rack.trim() || null,
-        shelf: shelf.trim() || null,
-        binOrBox: binOrBox.trim() || null,
-      },
-    });
-    setLocTarget(null);
-  };
-
-  const handleDelete = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!delTarget) return;
-    await delMut.mutateAsync({ id: delTarget.id, input: { reason: delReason.trim() } });
-    setDelTarget(null);
-    setDelReason("");
-  };
+  const openLocation = (med: Medicine) => setLocTarget(med);
 
   const medicines = data?.data ?? [];
   const pagination = data?.pagination;
 
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-            <Pill className="size-5 text-primary" /> Medicines
-          </h1>
-          <p className="text-sm text-muted-foreground">Shop medicine catalog, rack/shelf locations, and total stock.</p>
-        </div>
+  // A page past the end (medicines removed, or a hand-edited URL) moves to the last page. `replace` keeps Back clean.
+  React.useEffect(() => {
+    if (!pagination || isPlaceholderData) return;
+    const fixed = clampPage(params.page, pagination.totalPages);
+    if (fixed !== params.page) update({ page: fixed }, "replace");
+  }, [pagination, isPlaceholderData, params.page, update]);
+
+  let body: React.ReactNode;
+  if (isPending) {
+    body = (
+      <div className="space-y-2">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full" />
+        ))}
+      </div>
+    );
+  } else if (isError) {
+    const { message, signIn } = describeError(error, "medicines");
+    body = (
+      <StateMessage icon={AlertCircle} title="Couldn't load medicines" text={message} role="alert" bordered={false}>
+        {signIn ? (
+          <Button render={<Link href="/signin" />}>Sign in</Button>
+        ) : (
+          <Button type="button" variant="outline" onClick={() => refetch()} disabled={isFetching} className="gap-2">
+            <RefreshCw className={isFetching ? "size-4 animate-spin" : "size-4"} />
+            Try again
+          </Button>
+        )}
+      </StateMessage>
+    );
+  } else if (medicines.length === 0) {
+    body = filtersOn ? (
+      <StateMessage icon={SearchX} title="No medicines match your search" text="Try a different name, brand, generic or barcode, or clear the filters." bordered={false}>
+        <Button type="button" variant="outline" onClick={reset}>
+          Clear filters
+        </Button>
+      </StateMessage>
+    ) : (
+      <StateMessage icon={Pill} title="No medicines yet" text={canCreate ? "Add a medicine, or approve a scanned purchase bill to create them." : "Medicines added to your shop will appear here."} bordered={false}>
         {canCreate && (
           <Button onClick={openCreate}>
             <Plus className="mr-1.5 size-4" /> Add Medicine
           </Button>
         )}
-      </div>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-              <Input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search by medicine name, brand, generic, or barcode..."
-                className="pl-8"
-              />
-            </div>
-            <Select
-              value={categoryFilter}
-              onValueChange={(val) => {
-                setCategoryFilter((val as "all" | MedicineCategory) ?? "all");
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[170px]">
-                <SelectValue>{categoryFilter === "all" ? "All Categories" : categoryFilter}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {MEDICINE_CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-12 w-full" />
-              ))}
-            </div>
-          ) : isError ? (
-            <div className="py-12 text-center text-sm text-destructive">
-              {error instanceof Error ? error.message : "Failed to load medicines."}
-            </div>
-          ) : medicines.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              No medicines found. Add medicines manually or approve a scanned purchase bill.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
+      </StateMessage>
+    );
+  } else {
+    body = (
+            <div className={`overflow-x-auto transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
@@ -311,153 +210,79 @@ export function MedicinesView({
                 </tbody>
               </table>
             </div>
-          )}
+    );
+  }
 
-          {pagination && pagination.totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
-              <span className="text-muted-foreground">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
-              </span>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>
-                  Previous
-                </Button>
-                <Button variant="outline" size="sm" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>
-                  Next
-                </Button>
-              </div>
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Pill className="size-5 text-primary" /> Medicines
+          </h1>
+          <p className="text-sm text-muted-foreground">Shop medicine catalog, rack/shelf locations, and total stock.</p>
+        </div>
+        {canCreate && (
+          <Button onClick={openCreate}>
+            <Plus className="mr-1.5 size-4" /> Add Medicine
+          </Button>
+        )}
+      </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <SearchInput
+              value={params.search}
+              onSearch={(search) => update({ search, page: 1 }, "replace")}
+              placeholder="Search by medicine name, brand, generic, or barcode..."
+              maxLength={SEARCH_MAX_LENGTH}
+              className="min-w-[220px] flex-1"
+            />
+            <Select
+              value={params.category}
+              items={categoryItems}
+              onValueChange={(value) => value && update({ category: value as MedicineCategoryFilter, page: 1 }, "push")}
+            >
+              <SelectTrigger aria-label="Filter by category" className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryItems.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {filtersOn && (
+              <Button type="button" variant="ghost" size="sm" onClick={reset}>
+                Clear filters
+              </Button>
+            )}
+            {isFetching && !isPending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Updating" />}
+          </div>
+        </CardHeader>
+
+        <CardContent className="px-0">
+          <div className="px-6">{body}</div>
+          {pagination && medicines.length > 0 && (
+            <div className="mt-4">
+              <ListPagination
+                pagination={pagination}
+                noun={NOUN}
+                hrefForPage={(page) => hrefFor({ page })}
+                onPageChange={(page) => update({ page }, "push")}
+              />
             </div>
           )}
         </CardContent>
       </Card>
 
-      <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent>
-          <form onSubmit={handleSaveMedicine}>
-            <DialogHeader>
-              <DialogTitle>{editing ? "Edit Medicine" : "Add Medicine"}</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-3 py-4">
-              <div className="grid gap-1.5">
-                <Label>Name *</Label>
-                <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Paracetamol" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5">
-                  <Label>Strength</Label>
-                  <Input value={strength} onChange={(e) => setStrength(e.target.value)} placeholder="650 mg" />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>Manufacturer</Label>
-                  <Input value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} placeholder="Cipla" />
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="grid gap-1.5">
-                  <Label>Category</Label>
-                  <Select value={category} onValueChange={(v) => setCategory((v as MedicineCategory) ?? "TABLET")}>
-                    <SelectTrigger><SelectValue>{category}</SelectValue></SelectTrigger>
-                    <SelectContent>
-                      {MEDICINE_CATEGORIES.map((c) => (
-                        <SelectItem key={c} value={c}>{c}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>Pack Size</Label>
-                  <Input type="number" min={1} value={packSize} onChange={(e) => setPackSize(e.target.value)} />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label>MRP (₹)</Label>
-                  <Input type="number" step="0.01" min={0} value={mrp} onChange={(e) => setMrp(e.target.value)} />
-                </div>
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Barcode</Label>
-                <Input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="8901234567890" />
-              </div>
-              {(category === "TABLET" || category === "CAPSULE") && (
-                <div className="flex items-center justify-between rounded-md border p-2.5">
-                  <div>
-                    <p className="text-sm font-medium">Allow Loose Selling</p>
-                    <p className="text-xs text-muted-foreground">Permitted only for TABLET and CAPSULE.</p>
-                  </div>
-                  <Switch checked={allowLoose} onCheckedChange={setAllowLoose} />
-                </div>
-              )}
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createMut.isPending || updateMut.isPending || !name.trim()}>
-                {(createMut.isPending || updateMut.isPending) && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-                Save
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={Boolean(locTarget)} onOpenChange={(o) => !o && setLocTarget(null)}>
-        <DialogContent>
-          <form onSubmit={handleSaveLocation}>
-            <DialogHeader>
-              <DialogTitle>Rack / Shelf Location</DialogTitle>
-              <DialogDescription>{locTarget?.name}</DialogDescription>
-            </DialogHeader>
-            <div className="grid grid-cols-3 gap-3 py-4">
-              <div className="grid gap-1.5">
-                <Label>Rack</Label>
-                <Input value={rack} onChange={(e) => setRack(e.target.value)} placeholder="A1" />
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Shelf</Label>
-                <Input value={shelf} onChange={(e) => setShelf(e.target.value)} placeholder="S2" />
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Bin / Box</Label>
-                <Input value={binOrBox} onChange={(e) => setBinOrBox(e.target.value)} placeholder="B4" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setLocTarget(null)}>Cancel</Button>
-              <Button type="submit" disabled={locMut.isPending}>
-                {locMut.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-                Save Location
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={Boolean(delTarget)} onOpenChange={(o) => !o && setDelTarget(null)}>
-        <DialogContent>
-          <form onSubmit={handleDelete}>
-            <DialogHeader>
-              <DialogTitle>Remove Medicine</DialogTitle>
-              <DialogDescription>
-                Soft-delete <strong>{delTarget?.name}</strong> from active catalog (min 5 characters reason).
-              </DialogDescription>
-            </DialogHeader>
-            <div className="py-4">
-              <Textarea
-                required
-                minLength={5}
-                value={delReason}
-                onChange={(e) => setDelReason(e.target.value)}
-                placeholder="Reason for removing (e.g. Discontinued by manufacturer)..."
-              />
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDelTarget(null)}>Cancel</Button>
-              <Button type="submit" variant="destructive" disabled={delMut.isPending || delReason.trim().length < 5}>
-                {delMut.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-                Confirm Remove
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <MedicineFormDialog open={formOpen} medicine={editing} onClose={() => setFormOpen(false)} />
+      <MedicineLocationDialog medicine={locTarget} onClose={() => setLocTarget(null)} />
+      <MedicineDeleteDialog medicine={delTarget} onClose={() => setDelTarget(null)} />
     </div>
   );
 }

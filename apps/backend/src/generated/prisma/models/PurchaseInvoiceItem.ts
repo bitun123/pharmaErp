@@ -111,6 +111,7 @@ export type PurchaseInvoiceItemCountAggregateOutputType = {
   expiryRaw: number
   freeQty: number
   totalAmount: number
+  reviewFlags: number
   createdAt: number
   _all: number
 }
@@ -201,6 +202,7 @@ export type PurchaseInvoiceItemCountAggregateInputType = {
   expiryRaw?: true
   freeQty?: true
   totalAmount?: true
+  reviewFlags?: true
   createdAt?: true
   _all?: true
 }
@@ -310,6 +312,7 @@ export type PurchaseInvoiceItemGroupByOutputType = {
   expiryRaw: string | null
   freeQty: number
   totalAmount: number
+  reviewFlags: string[]
   createdAt: Date
   _count: PurchaseInvoiceItemCountAggregateOutputType | null
   _avg: PurchaseInvoiceItemAvgAggregateOutputType | null
@@ -355,6 +358,7 @@ export type PurchaseInvoiceItemWhereInput = {
   expiryRaw?: Prisma.StringNullableFilter<"PurchaseInvoiceItem"> | string | null
   freeQty?: Prisma.IntFilter<"PurchaseInvoiceItem"> | number
   totalAmount?: Prisma.FloatFilter<"PurchaseInvoiceItem"> | number
+  reviewFlags?: Prisma.StringNullableListFilter<"PurchaseInvoiceItem">
   createdAt?: Prisma.DateTimeFilter<"PurchaseInvoiceItem"> | Date | string
   invoice?: Prisma.XOR<Prisma.PurchaseInvoiceScalarRelationFilter, Prisma.PurchaseInvoiceWhereInput>
   Shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
@@ -380,6 +384,7 @@ export type PurchaseInvoiceItemOrderByWithRelationInput = {
   expiryRaw?: Prisma.SortOrderInput | Prisma.SortOrder
   freeQty?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  reviewFlags?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   invoice?: Prisma.PurchaseInvoiceOrderByWithRelationInput
   Shop?: Prisma.ShopOrderByWithRelationInput
@@ -408,6 +413,7 @@ export type PurchaseInvoiceItemWhereUniqueInput = Prisma.AtLeast<{
   expiryRaw?: Prisma.StringNullableFilter<"PurchaseInvoiceItem"> | string | null
   freeQty?: Prisma.IntFilter<"PurchaseInvoiceItem"> | number
   totalAmount?: Prisma.FloatFilter<"PurchaseInvoiceItem"> | number
+  reviewFlags?: Prisma.StringNullableListFilter<"PurchaseInvoiceItem">
   createdAt?: Prisma.DateTimeFilter<"PurchaseInvoiceItem"> | Date | string
   invoice?: Prisma.XOR<Prisma.PurchaseInvoiceScalarRelationFilter, Prisma.PurchaseInvoiceWhereInput>
   Shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
@@ -433,6 +439,7 @@ export type PurchaseInvoiceItemOrderByWithAggregationInput = {
   expiryRaw?: Prisma.SortOrderInput | Prisma.SortOrder
   freeQty?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  reviewFlags?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PurchaseInvoiceItemCountOrderByAggregateInput
   _avg?: Prisma.PurchaseInvoiceItemAvgOrderByAggregateInput
@@ -463,6 +470,7 @@ export type PurchaseInvoiceItemScalarWhereWithAggregatesInput = {
   expiryRaw?: Prisma.StringNullableWithAggregatesFilter<"PurchaseInvoiceItem"> | string | null
   freeQty?: Prisma.IntWithAggregatesFilter<"PurchaseInvoiceItem"> | number
   totalAmount?: Prisma.FloatWithAggregatesFilter<"PurchaseInvoiceItem"> | number
+  reviewFlags?: Prisma.StringNullableListFilter<"PurchaseInvoiceItem">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PurchaseInvoiceItem"> | Date | string
 }
 
@@ -482,6 +490,7 @@ export type PurchaseInvoiceItemCreateInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
   invoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutItemsInput
   Shop: Prisma.ShopCreateNestedOneWithoutPurchaseInvoiceItemsInput
@@ -507,6 +516,7 @@ export type PurchaseInvoiceItemUncheckedCreateInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -526,6 +536,7 @@ export type PurchaseInvoiceItemUpdateInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutItemsNestedInput
   Shop?: Prisma.ShopUpdateOneRequiredWithoutPurchaseInvoiceItemsNestedInput
@@ -551,6 +562,7 @@ export type PurchaseInvoiceItemUncheckedUpdateInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -573,6 +585,7 @@ export type PurchaseInvoiceItemCreateManyInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -592,6 +605,7 @@ export type PurchaseInvoiceItemUpdateManyMutationInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -614,6 +628,7 @@ export type PurchaseInvoiceItemUncheckedUpdateManyInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -625,6 +640,14 @@ export type PurchaseInvoiceItemListRelationFilter = {
 
 export type PurchaseInvoiceItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type PurchaseInvoiceItemCountOrderByAggregateInput = {
@@ -646,6 +669,7 @@ export type PurchaseInvoiceItemCountOrderByAggregateInput = {
   expiryRaw?: Prisma.SortOrder
   freeQty?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  reviewFlags?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -841,8 +865,17 @@ export type PurchaseInvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput = {
   deleteMany?: Prisma.PurchaseInvoiceItemScalarWhereInput | Prisma.PurchaseInvoiceItemScalarWhereInput[]
 }
 
+export type PurchaseInvoiceItemCreatereviewFlagsInput = {
+  set: string[]
+}
+
 export type EnumPurchaseItemStatusFieldUpdateOperationsInput = {
   set?: $Enums.PurchaseItemStatus
+}
+
+export type PurchaseInvoiceItemUpdatereviewFlagsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type PurchaseInvoiceItemCreateWithoutShopInput = {
@@ -861,6 +894,7 @@ export type PurchaseInvoiceItemCreateWithoutShopInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
   invoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutItemsInput
   medicine?: Prisma.MedicineCreateNestedOneWithoutPurchaseInvoiceItemsInput
@@ -884,6 +918,7 @@ export type PurchaseInvoiceItemUncheckedCreateWithoutShopInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -935,6 +970,7 @@ export type PurchaseInvoiceItemScalarWhereInput = {
   expiryRaw?: Prisma.StringNullableFilter<"PurchaseInvoiceItem"> | string | null
   freeQty?: Prisma.IntFilter<"PurchaseInvoiceItem"> | number
   totalAmount?: Prisma.FloatFilter<"PurchaseInvoiceItem"> | number
+  reviewFlags?: Prisma.StringNullableListFilter<"PurchaseInvoiceItem">
   createdAt?: Prisma.DateTimeFilter<"PurchaseInvoiceItem"> | Date | string
 }
 
@@ -954,6 +990,7 @@ export type PurchaseInvoiceItemCreateWithoutMedicineInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
   invoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutItemsInput
   Shop: Prisma.ShopCreateNestedOneWithoutPurchaseInvoiceItemsInput
@@ -977,6 +1014,7 @@ export type PurchaseInvoiceItemUncheckedCreateWithoutMedicineInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -1022,6 +1060,7 @@ export type PurchaseInvoiceItemCreateWithoutInvoiceInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
   Shop: Prisma.ShopCreateNestedOneWithoutPurchaseInvoiceItemsInput
   medicine?: Prisma.MedicineCreateNestedOneWithoutPurchaseInvoiceItemsInput
@@ -1045,6 +1084,7 @@ export type PurchaseInvoiceItemUncheckedCreateWithoutInvoiceInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -1092,6 +1132,7 @@ export type PurchaseInvoiceItemCreateManyShopInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -1111,6 +1152,7 @@ export type PurchaseInvoiceItemUpdateWithoutShopInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutItemsNestedInput
   medicine?: Prisma.MedicineUpdateOneWithoutPurchaseInvoiceItemsNestedInput
@@ -1134,6 +1176,7 @@ export type PurchaseInvoiceItemUncheckedUpdateWithoutShopInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1155,6 +1198,7 @@ export type PurchaseInvoiceItemUncheckedUpdateManyWithoutShopInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1176,6 +1220,7 @@ export type PurchaseInvoiceItemCreateManyMedicineInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -1195,6 +1240,7 @@ export type PurchaseInvoiceItemUpdateWithoutMedicineInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutItemsNestedInput
   Shop?: Prisma.ShopUpdateOneRequiredWithoutPurchaseInvoiceItemsNestedInput
@@ -1218,6 +1264,7 @@ export type PurchaseInvoiceItemUncheckedUpdateWithoutMedicineInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1239,6 +1286,7 @@ export type PurchaseInvoiceItemUncheckedUpdateManyWithoutMedicineInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1260,6 +1308,7 @@ export type PurchaseInvoiceItemCreateManyInvoiceInput = {
   expiryRaw?: string | null
   freeQty?: number
   totalAmount?: number
+  reviewFlags?: Prisma.PurchaseInvoiceItemCreatereviewFlagsInput | string[]
   createdAt?: Date | string
 }
 
@@ -1279,6 +1328,7 @@ export type PurchaseInvoiceItemUpdateWithoutInvoiceInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Shop?: Prisma.ShopUpdateOneRequiredWithoutPurchaseInvoiceItemsNestedInput
   medicine?: Prisma.MedicineUpdateOneWithoutPurchaseInvoiceItemsNestedInput
@@ -1302,6 +1352,7 @@ export type PurchaseInvoiceItemUncheckedUpdateWithoutInvoiceInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1323,6 +1374,7 @@ export type PurchaseInvoiceItemUncheckedUpdateManyWithoutInvoiceInput = {
   expiryRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freeQty?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewFlags?: Prisma.PurchaseInvoiceItemUpdatereviewFlagsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1347,6 +1399,7 @@ export type PurchaseInvoiceItemSelect<ExtArgs extends runtime.Types.Extensions.I
   expiryRaw?: boolean
   freeQty?: boolean
   totalAmount?: boolean
+  reviewFlags?: boolean
   createdAt?: boolean
   invoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
   Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
@@ -1372,6 +1425,7 @@ export type PurchaseInvoiceItemSelectCreateManyAndReturn<ExtArgs extends runtime
   expiryRaw?: boolean
   freeQty?: boolean
   totalAmount?: boolean
+  reviewFlags?: boolean
   createdAt?: boolean
   invoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
   Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
@@ -1397,6 +1451,7 @@ export type PurchaseInvoiceItemSelectUpdateManyAndReturn<ExtArgs extends runtime
   expiryRaw?: boolean
   freeQty?: boolean
   totalAmount?: boolean
+  reviewFlags?: boolean
   createdAt?: boolean
   invoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
   Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
@@ -1422,10 +1477,11 @@ export type PurchaseInvoiceItemSelectScalar = {
   expiryRaw?: boolean
   freeQty?: boolean
   totalAmount?: boolean
+  reviewFlags?: boolean
   createdAt?: boolean
 }
 
-export type PurchaseInvoiceItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "ShopId" | "medicineId" | "name" | "batchNumber" | "normalizedBatch" | "quantity" | "boxes" | "unitsPerPack" | "matchConfidence" | "status" | "purchasePrice" | "mrp" | "expiryDate" | "expiryRaw" | "freeQty" | "totalAmount" | "createdAt", ExtArgs["result"]["purchaseInvoiceItem"]>
+export type PurchaseInvoiceItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "ShopId" | "medicineId" | "name" | "batchNumber" | "normalizedBatch" | "quantity" | "boxes" | "unitsPerPack" | "matchConfidence" | "status" | "purchasePrice" | "mrp" | "expiryDate" | "expiryRaw" | "freeQty" | "totalAmount" | "reviewFlags" | "createdAt", ExtArgs["result"]["purchaseInvoiceItem"]>
 export type PurchaseInvoiceItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   invoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
   Shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
@@ -1468,6 +1524,7 @@ export type $PurchaseInvoiceItemPayload<ExtArgs extends runtime.Types.Extensions
     expiryRaw: string | null
     freeQty: number
     totalAmount: number
+    reviewFlags: string[]
     createdAt: Date
   }, ExtArgs["result"]["purchaseInvoiceItem"]>
   composites: {}
@@ -1913,6 +1970,7 @@ export interface PurchaseInvoiceItemFieldRefs {
   readonly expiryRaw: Prisma.FieldRef<"PurchaseInvoiceItem", 'String'>
   readonly freeQty: Prisma.FieldRef<"PurchaseInvoiceItem", 'Int'>
   readonly totalAmount: Prisma.FieldRef<"PurchaseInvoiceItem", 'Float'>
+  readonly reviewFlags: Prisma.FieldRef<"PurchaseInvoiceItem", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"PurchaseInvoiceItem", 'DateTime'>
 }
     

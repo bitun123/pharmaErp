@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
 import type { CreateVendorInput, ListVendorsQuery, UpdateVendorInput } from "@repo/contracts";
 import { createVendor, listVendors, updateVendor } from "../api/vendors.api";
@@ -10,12 +10,15 @@ export const vendorKeys = {
   list: (query: Partial<ListVendorsQuery>) => ["vendors", "list", query] as const,
 };
 
-export function useVendors(query: Partial<ListVendorsQuery> = {}) {
+export function useVendors(query: Partial<ListVendorsQuery> = {}, options?: { enabled?: boolean; keepPrevious?: boolean }) {
   return useQuery({
     queryKey: vendorKeys.list(query),
     queryFn: ({ signal }) => listVendors(query, signal),
+    enabled: options?.enabled ?? true,
     staleTime: 30_000,
     retry: false,
+    // The vendor list keeps the old page on screen while the next one loads. The picker does not need it.
+    placeholderData: options?.keepPrevious ? keepPreviousData : undefined,
   });
 }
 
@@ -27,7 +30,6 @@ export function useCreateVendor() {
       toast.add({ type: "success", title: res.message || "Vendor created." });
       void qc.invalidateQueries({ queryKey: vendorKeys.all });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to create vendor." }),
   });
 }
 
@@ -40,6 +42,5 @@ export function useUpdateVendor() {
       toast.add({ type: "success", title: res.message || "Vendor updated." });
       void qc.invalidateQueries({ queryKey: vendorKeys.all });
     },
-    onError: (err: Error) => toast.add({ type: "error", title: err.message || "Failed to update vendor." }),
   });
 }

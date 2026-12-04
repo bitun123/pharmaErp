@@ -52,6 +52,12 @@ const mrpNumber = z.coerce
   .max(9_999_999_999.99, "MRP is too large.")
   .refine(hasTwoDecimalsAtMost, "MRP can have at most 2 decimal places.");
 
+const packSizeField = z.coerce
+  .number({ error: "Pack size must be a number." })
+  .int("Pack size must be a whole number.")
+  .positive("Pack size must be at least 1.")
+  .max(1000, "Pack size cannot exceed 1000.");
+
 const barcodeText = z
   .string()
   .trim()
@@ -79,7 +85,7 @@ export const createMedicineSchema = z.object({
   genericName: optionalText("Generic name", 150),
   manufacturer: optionalText("Manufacturer", 120),
   category: medicineCategorySchema.default("TABLET"),
-  packSize: z.coerce.number().int().positive("Pack size must be at least 1.").max(1000).default(10),
+  packSize: packSizeField.default(10),
   baseUnit: baseUnitField.optional(),
   allowLoose: z.boolean().optional(),
   gstRate: z.preprocess(
@@ -109,7 +115,7 @@ export const updateMedicineSchema = z
     genericName: clearableText("Generic name", 150),
     manufacturer: clearableText("Manufacturer", 120),
     category: medicineCategorySchema.optional(),
-    packSize: z.coerce.number().int().positive("Pack size must be at least 1.").max(1000).optional(),
+    packSize: packSizeField.optional(),
     baseUnit: baseUnitField.optional(),
     allowLoose: z.boolean().optional(),
     gstRate: z.preprocess((val) => (val === "" ? null : val), gstRateField.nullable().optional()),

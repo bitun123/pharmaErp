@@ -73,7 +73,8 @@ export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus]
 
 export const PurchaseItemStatus = {
   NEEDS_REVIEW: 'NEEDS_REVIEW',
-  MATCHED: 'MATCHED'
+  MATCHED: 'MATCHED',
+  NOT_MEDICINE: 'NOT_MEDICINE'
 } as const
 
 export type PurchaseItemStatus = (typeof PurchaseItemStatus)[keyof typeof PurchaseItemStatus]

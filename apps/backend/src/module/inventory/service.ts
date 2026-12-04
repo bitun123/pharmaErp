@@ -1,6 +1,6 @@
 import { prisma } from "../auth/config/database.js";
 import { AppError } from "../../error/app-error.js";
-import { makeNormalizedBatch } from "../../utils/inventory/normalize.js";
+import { makeExpiryDate, makeNormalizedBatch } from "../../utils/inventory/normalize.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import {
   bulkStockRowSchema,
@@ -20,19 +20,6 @@ function getUtcExpiryBounds() {
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + EXPIRING_SOON_DAYS, 23, 59, 59, 999),
   );
   return { startOfToday, endOfSoonWindow };
-}
-
-function parseExpiryRaw(raw?: string | null): Date | null {
-  if (!raw) return null;
-  const match = raw.trim().match(/^(\d{1,2})\s*[\/-]\s*(\d{2,4})$/);
-  if (!match) return null;
-  const month = Number(match[1]);
-  const rawYear = Number(match[2]);
-  const fullYear = rawYear < 100 ? 2000 + rawYear : rawYear;
-  if (!Number.isInteger(month) || month < 1 || month > 12 || fullYear < 2000 || fullYear > 2100) {
-    return null;
-  }
-  return new Date(Date.UTC(fullYear, month, 0));
 }
 
 function classifyStock(quantity: number, expiryDate: Date, startOfToday: Date, endOfSoonWindow: Date) {
@@ -249,7 +236,7 @@ export const manualStockUpdateService = async (shopId: string, input: ManualStoc
   }
 
   const normalizedBatch = makeNormalizedBatch(input.batchNumber);
-  const parsedExpiry = input.expiryDate ?? parseExpiryRaw(input.expiryRaw);
+  const parsedExpiry = input.expiryDate ?? makeExpiryDate(input.expiryRaw);
   if (input.expiryRaw && !parsedExpiry) {
     throw new AppError("INVALID_EXPIRY_RAW", `Invalid expiryRaw '${input.expiryRaw}'. Expected MM/YY.`, 400);
   }

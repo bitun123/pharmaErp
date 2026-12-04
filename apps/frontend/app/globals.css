@@ -265,3 +265,27 @@
     @apply font-sans;
   }
 }
+
+/* Bill reading animation on the purchase review page: a scan beam over the photo and a shimmer on placeholder rows. */
+@theme {
+  --animate-bill-scan: bill-scan 2.2s ease-in-out infinite alternate;
+  --animate-bill-shimmer: bill-shimmer 1.6s linear infinite;
+
+  @keyframes bill-scan {
+    from {
+      top: -18%;
+    }
+    to {
+      top: 100%;
+    }
+  }
+
+  @keyframes bill-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}

@@ -52,13 +52,15 @@ export interface PurchaseInvoiceItem {
   boxes: number;
   unitsPerPack: number;
   matchConfidence: number;
-  status: "NEEDS_REVIEW" | "MATCHED";
+  status: "NEEDS_REVIEW" | "MATCHED" | "NOT_MEDICINE";
   purchasePrice: number;
   mrp: number;
   expiryDate: Date | string | null;
   expiryRaw: string | null;
   freeQty: number;
   totalAmount: number;
+  /** Why a human must check this row. Empty or missing = nothing to check. */
+  reviewFlags?: string[];
 }
 
 export interface PurchaseInvoice {

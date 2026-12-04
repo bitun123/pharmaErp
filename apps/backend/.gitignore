@@ -38,3 +38,10 @@ yarn-error.log*
 *.pem
 
 /generated/prisma
+
+# Real bill photos used by scripts/eval-ocr.ts (they hold phone numbers and GSTINs).
+# The *.expected.json files next to them are committed.
+tests/fixtures/bills/*.jpg
+tests/fixtures/bills/*.jpeg
+tests/fixtures/bills/*.png
+tests/fixtures/bills/*.pdf

@@ -55,11 +55,33 @@ export const SHOP_ADMIN_HOME = "/admin";
 export const NO_ACCESS_PATH = "/forbidden";
 
 /**
- * Where a signed-in person belongs: the Super Admin area, the shop admin area, or the "no access" page.
+ * The pages of the shop area and the permission each one needs, in the order they are offered. This one list drives
+ * the sidebar, the landing page and the area gate, so they cannot drift apart. Each page still checks its own
+ * permission on the server (the area gate only decides who may come in at all).
+ */
+export const ADMIN_AREA_ROUTES = [
+  { href: "/admin", permission: SHOP_ADMIN_AREA_PERMISSION },
+  { href: "/admin/shop", permission: SHOP_ADMIN_AREA_PERMISSION },
+  { href: "/admin/staff", permission: STAFF_READ_PERMISSION },
+  { href: "/admin/vendors", permission: VENDOR_READ_PERMISSION },
+  { href: "/admin/purchases", permission: PURCHASE_READ_PERMISSION },
+  { href: "/admin/medicines", permission: INVENTORY_READ_PERMISSION },
+  { href: "/admin/stock", permission: INVENTORY_READ_PERMISSION },
+] as const;
+
+/** The first shop-area page this person may open, or null when none is allowed. */
+export const firstAdminAreaPath = (permissions: PermissionMap): string | null =>
+  ADMIN_AREA_ROUTES.find((route) => hasPermission(permissions, route.permission))?.href ?? null;
+
+/** True when at least one page of the shop area is allowed (a shop admin, or staff given some access). */
+export const canEnterAdminArea = (permissions: PermissionMap): boolean => firstAdminAreaPath(permissions) !== null;
+
+/**
+ * Where a signed-in person belongs: the Super Admin area, the first shop-area page they may open (a shop admin gets
+ * the Overview, staff get the first page their admin turned on), or the "no access" page.
  * The Super Admin check comes first, so a Super Admin always lands exactly where they did before.
  */
 export const landingPathFor = (permissions: PermissionMap): string => {
   if (hasPermission(permissions, SUPER_ADMIN_AREA_PERMISSION)) return SUPER_ADMIN_HOME;
-  if (hasPermission(permissions, SHOP_ADMIN_AREA_PERMISSION)) return SHOP_ADMIN_HOME;
-  return NO_ACCESS_PATH;
+  return firstAdminAreaPath(permissions) ?? NO_ACCESS_PATH;
 };

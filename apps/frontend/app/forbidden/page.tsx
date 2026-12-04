@@ -16,7 +16,7 @@ async function ForbiddenContent() {
   return (
     <AuthCard title="No access yet" subtitle="Your account doesn't have a dashboard available right now.">
       <p className="mb-4 text-center text-sm text-muted-foreground">
-        Please contact your administrator if you think this is a mistake.
+        Your administrator may not have turned on any access for you yet. Please contact them if you think this is a mistake.
       </p>
       <SignOutButton />
     </AuthCard>
